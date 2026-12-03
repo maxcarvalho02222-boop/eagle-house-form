@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お問い合わせ・無料お見積り | 株式会社イーグルハウス</title>
+<style>
+  body { font-family: "Hiragino Sans", "Yu Gothic", sans-serif; margin: 0; background: #fdf9ef; color: #222; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 14px 10px; }
+  .faixa { width: 100%; display: block; border-radius: 0 0 10px 10px; }
+  .brand { text-align: center; margin: 14px 0 2px; font-size: 13px; letter-spacing: 2px; color: #8a5a00; font-weight: bold; }
+  h1 { font-size: 21px; text-align: center; margin: 4px 0; }
+  .sub { text-align: center; font-size: 13px; color: #555; margin-bottom: 16px; line-height: 1.6; }
+
+  /* 電話ボックス（一心建設モデルの大きな連絡ボックス） */
+  .callbox { background: #fff; border: 2px solid #c9a227; border-radius: 10px; text-align: center;
+             padding: 14px 12px 12px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.10); }
+  .callbox .cap { font-size: 14px; font-weight: bold; color: #555; }
+  .callbox a.num { display: block; font-size: 32px; font-weight: bold; color: #1a1a2e;
+                   text-decoration: none; letter-spacing: 1px; margin: 2px 0; }
+  .callbox .who { font-size: 12px; color: #666; }
+
+  .card { background: #fff; border-radius: 10px; padding: 20px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .sect { font-size: 17px; font-weight: bold; border-left: 5px solid #c9a227; padding-left: 9px; margin: 0 0 16px; }
+  .row { margin-bottom: 20px; }
+  label.t { display: block; font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+  .req { color: #c00; font-size: 13px; margin-right: 5px; }
+  input[type=text], input[type=tel], textarea {
+    width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px;
+    border: 1px solid #bbb; border-radius: 8px; background: #fff;
+  }
+  .hint { font-size: 12px; color: #666; margin-top: 4px; }
+  .opts label { display: block; font-size: 15px; padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 8px; background: #fafafa; cursor: pointer; }
+  .opts small { display: block; color: #666; font-size: 12px; margin-top: 2px; }
+  .btn { display: block; width: 100%; background: #1a1a2e; color: #fff; border: none;
+         padding: 17px; font-size: 19px; font-weight: bold; border-radius: 10px; margin-top: 8px; cursor: pointer; letter-spacing: 2px; }
+  .privacy { font-size: 11px; color: #888; line-height: 1.6; margin-top: 12px; text-align: center; }
+  .foot { text-align: center; font-size: 12px; color: #777; margin: 16px 0 30px; line-height: 1.7; }
+  .hidden { display: none; }
+
+  /* バー（画面下に固定・スクロールしても常に表示） */
+  .fixbar { position: fixed; left: 0; right: 0; bottom: 0; background: #fffdf5;
+            border-top: 2px solid #c9a227; box-shadow: 0 -2px 8px rgba(0,0,0,.15); z-index: 20; }
+  .fixin { max-width: 640px; margin: 0 auto; padding: 8px 12px 10px; }
+  .fixcap { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; color: #333; margin-bottom: 7px; }
+  .fixcap span { font-weight: normal; color: #666; font-size: 12px; }
+  .fixbtns { display: flex; gap: 8px; }
+  .fixbtns a { flex: 1; text-align: center; text-decoration: none; border-radius: 8px;
+               padding: 9px 4px; font-weight: bold; font-size: 16px; line-height: 1.25; }
+  .fixbtns a small { font-size: 11px; font-weight: normal; }
+  .fixbtns .tel { background: #0b4d86; color: #fff; }
+  .fixbtns .frm { background: #1a1a2e; color: #fff; }
+  body { padding-bottom: 118px; }
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="faixa" src="faixa.jpg" alt="解体工事は株式会社イーグルハウスへ｜工事費用3％～10％割引キャンペーン中">
+  <div class="brand">EAGLE GROUP</div>
+  <h1>株式会社イーグルハウス</h1>
+  <div class="sub">お問い合わせ・無料お見積り<br>分かる範囲でご記入ください。まずはお気軽にご相談ください。</div>
+
+  <!-- FormSubmit: as respostas sao enviadas por e-mail para
+       eaglehouse@mdc-inc.jp (tabela). Campos iguais aos da versao Netlify. -->
+  <form class="card" id="form" method="POST" action="https://formsubmit.co/eaglehouse@mdc-inc.jp">
+    <input type="hidden" name="_subject" value="工事のご相談・お見積り（Webフォームより）">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="https://maxcarvalho02222-boop.github.io/eagle-house-form/obrigado.html">
+    <input type="text" name="_honey" style="display:none">
+
+    <div class="sect">お客様の情報</div>
+
+    <div class="row">
+      <label class="t"><span class="req">※</span>ご希望の工事（1つお選びください）</label>
+      <div class="opts">
+        <label><input type="radio" name="ご希望の工事" value="解体工事" required> 解体工事<small>家屋・店舗・マンションなどの解体、更地化</small></label>
+        <label><input type="radio" name="ご希望の工事" value="外構工事"> 外構工事<small>ブロック塀・土間・擁壁・フェンス・カーポートなど</small></label>
+        <label><input type="radio" name="ご希望の工事" value="リフォーム／リノベーション"> リフォーム／リノベーション<small>内装・水回り・外壁などの改修</small></label>
+        <label><input type="radio" name="ご希望の工事" value="土木工事"> 土木工事<small>造成・舗装・排水など</small></label>
+        <label><input type="radio" name="ご希望の工事" value="その他／まだ決まっていない・相談したい"> その他／まだ決まっていない<small>まずは相談したい方もこちら</small></label>
+      </div>
+    </div>
+
+    <div class="row">
+      <label class="t"><span class="req">※</span>お名前</label>
+      <input type="text" name="お名前" placeholder="例）山田 太郎" required>
+    </div>
+
+    <div class="row">
+      <label class="t"><span class="req">※</span>電話番号（携帯推奨）</label>
+      <input type="tel" name="お電話番号" placeholder="例）09012345678" required>
+      <div class="hint">ご連絡の取りやすい番号をお願いいたします。</div>
+    </div>
+
+    <div class="row">
+      <label class="t">ご連絡の希望日時・時間帯</label>
+      <input type="text" name="ご連絡の希望日時・時間帯" placeholder="例）平日の午前中／11月5日 15時ごろ">
+      <div class="hint">こちらからお電話する日・時間帯のご希望です。</div>
+    </div>
+
+    <div class="row">
+      <label class="t">工事の場所</label>
+      <input type="text" name="工事の場所" placeholder="例）藤沢市（市・区までで大丈夫です）">
+    </div>
+
+    <div class="sect">ご相談内容（自由項目）</div>
+
+    <div class="row">
+      <textarea name="ひとこと・ご相談" rows="4" placeholder="※ご自由にご入力ください"></textarea>
+    </div>
+
+    <button class="btn" type="submit">送信する</button>
+    <div class="privacy">ご記入いただいた情報は、お問い合わせへの対応・お見積りのご連絡のためにのみ使用いたします。<br>個人情報保護方針について</div>
+  </form>
+
+  <div class="foot">株式会社イーグルハウス（EAGLE GROUP）<br>〒252-0822 神奈川県藤沢市葛原1670-1　TEL：0466-52-7474</div>
+</div>
+
+<div class="fixbar">
+  <div class="fixin">
+    <div class="fixcap">無料相談・無料お見積り <span>担当：田代</span></div>
+    <div class="fixbtns">
+      <a class="tel" href="tel:+817043892260">電話する<br><small>070-4389-2260</small></a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
