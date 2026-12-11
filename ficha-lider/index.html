@@ -501,7 +501,14 @@ function montarFlex(f) {
     altText: ("解体工事 週間作業記録 — " + limpo(f["Líder"]) + " — " +
       limpo(f["Nome da obra e endereço"])).slice(0, 400),
     contents: { type: "bubble", size: "giga",
-      body: { type: "box", layout: "vertical", spacing: "sm", contents: conteudo } }
+      body: { type: "box", layout: "vertical", spacing: "sm", contents: conteudo },
+      /* Botão no fim de TODA ficha: ninguém precisa rolar pra cima atrás
+         do link fixado — a última ficha do grupo sempre abre a próxima. */
+      footer: { type: "box", layout: "vertical", paddingAll: "12px", contents: [
+        { type: "button", style: "primary", color: "#06C755", height: "md",
+          action: { type: "uri", label: "班長日報 / Nova ficha",
+            uri: "https://liff.line.me/2013135548-dg65KFaK" } }
+      ] } }
   };
 }
 
