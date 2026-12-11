@@ -603,7 +603,8 @@ function renderDemoPhotos(){const e=document.getElementById('demo');if(e)e.inner
 function syncObra(){
  const sel=document.getElementById('obra-escolha'),site=document.querySelector('#ficha [name="Nome da obra e endereço"]'),lead=document.querySelector('#ficha [name="Líder"]');
  const w=works.find(x=>x.id===sel.value);
- if(w){site.value=w.name+' · '+w.address;lead.value=w.leader}else{site.value='';site.focus()}
+ lead.value=''; /* Líder sempre em branco: a pessoa escreve */
+ if(w){site.value=w.name+' · '+w.address}else{site.value='';site.focus()}
 }
 function setupNova(){
  const sel=document.getElementById('obra-escolha');

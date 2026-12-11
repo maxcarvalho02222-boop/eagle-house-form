@@ -345,8 +345,8 @@ async function initLiff() {
       try {
         const p = await liff.getProfile();
         lineDisplayName = (p && p.displayName) || "";
-        const campo = document.querySelector('[name="Líder"]');
-        if (campo && !campo.value && lineDisplayName) campo.value = lineDisplayName;
+        /* Campo Líder abre em branco (pedido do Max): nome do LINE só vai
+           como metadado do e-mail, nunca preenche a ficha. */
       } catch (_) {}
     }
   } catch (_) { liffReady = false; }
