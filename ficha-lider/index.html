@@ -25,7 +25,6 @@ textarea{min-height:92px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12p
 .checks label{margin:0;padding:13px 10px;border:2px solid #cbd6e0;border-radius:11px;font-size:15px;display:flex;gap:9px;align-items:center;line-height:1.3}
 .checks input{width:24px;height:24px;min-height:24px;flex:0 0 auto;accent-color:#06c755}
 .checks.tres{grid-template-columns:1fr 1fr 1fr}.checks.uma{grid-template-columns:1fr}
-.rodape{font-weight:700;line-height:1.6;background:#fff;border:1px solid #cbd6e0;border-radius:14px;padding:16px 18px}
 input[name="Dinheiro (ienes)"]{font-size:25px;font-weight:800;color:#b91c1c;border-color:#dc2626;background:#fff7f7}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:12px}
 button{display:block;width:min(640px,100%);margin:auto;min-height:64px;border:0;border-radius:14px;background:#06c755;color:#fff;font-size:21px;font-weight:800}
@@ -153,8 +152,6 @@ button:disabled{background:#9ca3af}#status{font-size:18px;font-weight:700;text-a
 <label data-i18n="use"></label><input name="Uso">
 </section>
 
-<p class="rodape" data-i18n="footer"></p>
-
 <div id="status" role="status"></div><pre id="relatorio"></pre><button id="copiar" type="button" data-i18n="copy"></button>
 <div class="bar"><button id="send" type="submit" data-i18n="send"></button></div>
 </form></main>
@@ -194,7 +191,6 @@ finalStage:"Confirmar na etapa final da obra",wiring:"Fiação",faucet:"Torneira
 notRemoved:"Não retirado",none:"Não tem",equipment:"Equipamentos",useRental:"Uso / aluguel",
 returnedStorage:"Devolvido / local guardado",nextDay:"Dia seguinte",workGoal:"Trabalho e meta",
 tools:"Ferramentas",money:"Dinheiro (ienes)",use:"Uso",
-footer:"Deixar o compensado como está. Lados do andaime: frente, atrás, esquerda, direita.",
 copy:"COPIAR RELATÓRIO",send:"ENVIAR",sending:"ENVIANDO...",sentBtn:"ENVIADO",sendAgain:"ENVIAR DE NOVO",
 copied:"COPIADO ✅",copyManual:"Selecione o texto acima e copie manualmente.",
 sentBoth:"✅ Enviado no grupo e por e-mail. Obrigado!",
@@ -217,8 +213,7 @@ dismantle:"解体",completed:"完了",sidesDone:"作業済みの面",metal:"搬�
 metalNote:"（鉄・アルミ・その他）",finalStage:"工事の最終段階で確認",wiring:"配線",faucet:"蛇口",
 removed:"撤去済",notRemoved:"未撤去",none:"なし",equipment:"機材",useRental:"使用・レンタル",
 returnedStorage:"返却済み・保管場所",nextDay:"翌日",workGoal:"作業・目標",tools:"工具",
-money:"現金（円）",use:"用途",footer:"ベニヤはそのまま残す。足場の面：正面・裏・左・右。",
-copy:"コピー",send:"送信",sending:"送信中...",sentBtn:"送信済み",sendAgain:"再送信",
+money:"現金（円）",use:"用途",copy:"コピー",send:"送信",sending:"送信中...",sentBtn:"送信済み",sendAgain:"再送信",
 copied:"コピーしました ✅",copyManual:"上の文章を選んでコピーしてください。",
 sentBoth:"✅ グループとメールに送信しました。ありがとうございました。",
 sentEmail:"✅ メールで送信しました。\nLINEの外ではグループに入りません。下の文章をコピーしてグループに貼ってください。",
@@ -244,7 +239,6 @@ finalStage:"Periksa pada tahap akhir",wiring:"Kabel",faucet:"Keran",removed:"Sud
 notRemoved:"Belum dicabut",none:"Tidak ada",equipment:"Peralatan",useRental:"Pakai / sewa",
 returnedStorage:"Sudah dikembalikan / tempat simpan",nextDay:"Hari berikutnya",
 workGoal:"Pekerjaan dan target",tools:"Alat",money:"Uang tunai (yen)",use:"Kegunaan",
-footer:"Tripleks biarkan seperti itu. Sisi perancah: depan, belakang, kiri, kanan.",
 copy:"SALIN LAPORAN",send:"KIRIM",sending:"MENGIRIM...",sentBtn:"TERKIRIM",sendAgain:"KIRIM LAGI",
 copied:"TERSALIN ✅",copyManual:"Pilih teks di atas dan salin sendiri.",
 sentBoth:"✅ Terkirim ke grup dan e-mail. Terima kasih!",
@@ -271,7 +265,6 @@ finalStage:"වැඩේ අවසන් අදියරේ පරීක්ෂ�
 removed:"ඉවත් කර ඇත",notRemoved:"ඉවත් කර නැත",none:"නැත",equipment:"උපකරණ",
 useRental:"භාවිතය / කුලියට",returnedStorage:"ආපසු දුන්නා / තබා ඇති ස්ථානය",
 nextDay:"ඊළඟ දිනය",workGoal:"වැඩ සහ ඉලක්කය",tools:"මෙවලම්",money:"මුදල් (යෙන්)",use:"ප්‍රයෝජනය",
-footer:"ප්ලයිවුඩ් එලෙසම තබන්න. පලංචියේ පැති: ඉදිරිය, පිටුපස, වම, දකුණ.",
 copy:"වාර්තාව පිටපත් කරන්න",send:"යවන්න",sending:"යවමින්...",sentBtn:"යවා ඇත",sendAgain:"නැවත යවන්න",
 copied:"පිටපත් කළා ✅",copyManual:"ඉහත පෙළ තෝරා පිටපත් කරන්න.",
 sentBoth:"✅ කණ්ඩායමට සහ විද්‍යුත් තැපෑලට යැව්වා. ස්තූතියි!",
@@ -300,7 +293,6 @@ wiring:"வயரிங்",faucet:"குழாய்",removed:"அகற்ற
 none:"இல்லை",equipment:"உபகரணங்கள்",useRental:"பயன்பாடு / வாடகை",
 returnedStorage:"திருப்பி கொடுத்தது / வைத்துள்ள இடம்",nextDay:"அடுத்த நாள்",
 workGoal:"வேலை மற்றும் இலக்கு",tools:"கருவிகள்",money:"பணம் (யென்)",use:"பயன்பாடு",
-footer:"பிளைவுட்டை அப்படியே விடவும். சாரத்தின் பக்கங்கள்: முன், பின், இடது, வலது.",
 copy:"அறிக்கையை நகலெடுக்கவும்",send:"அனுப்பவும்",sending:"அனுப்புகிறது...",sentBtn:"அனுப்பப்பட்டது",
 sendAgain:"மீண்டும் அனுப்பவும்",copied:"நகலெடுக்கப்பட்டது ✅",copyManual:"மேலுள்ள உரையைத் தேர்ந்து நகலெடுக்கவும்.",
 sentBoth:"✅ குழுவிற்கும் மின்னஞ்சலுக்கும் அனுப்பப்பட்டது. நன்றி!",
@@ -411,8 +403,6 @@ const OPCOES_JA = {
 };
 const CAMPOS_OPCAO = new Set(["Caminhão","Tipo de placa","Trabalho manual",
   "Demolição com máquina","Andaime","Fiação","Torneira"]);
-const RODAPE_PT = "Deixar o compensado como está. Lados do andaime: frente, atrás, esquerda, direita.";
-const RODAPE_JA = "ベニヤはそのまま残す。足場の面：正面・裏・左・右。";
 function modo() {
   return ["ja-pt","ja","pt"].includes(CONFIG.relatorioIdioma) ? CONFIG.relatorioIdioma : "ja-pt";
 }
@@ -456,8 +446,6 @@ function montarRelatorio(f) {
     linhas.push("", rotulo(titulo));
     itens.forEach(([r, v]) => linhas.push(linhaTexto(r, v)));
   });
-  linhas.push("", modo() === "ja" ? RODAPE_JA : modo() === "pt" ? RODAPE_PT
-    : RODAPE_JA + "\n" + RODAPE_PT);
   return linhas.join("\n");
 }
 function montarFlex(f) {
@@ -494,8 +482,6 @@ function montarFlex(f) {
     });
   });
   conteudo.push({ type: "separator", margin: "md" });
-  if (modo() !== "pt") conteudo.push(t(RODAPE_JA, { size: "sm", margin: "md" }));
-  if (modo() !== "ja") conteudo.push(t(RODAPE_PT, { size: "sm", color: "#6b7a89" }));
   return {
     type: "flex",
     altText: ("解体工事 週間作業記録 — " + limpo(f["Líder"]) + " — " +
