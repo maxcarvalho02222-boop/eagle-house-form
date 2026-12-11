@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Fichas dos líderes — prévia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#e9eef3;color:#142634}
+#app{max-width:560px;margin:auto;min-height:100dvh;background:#f4f7fa;position:relative;padding-bottom:96px}
+header{background:#0d2d45;color:#fff;padding:22px 20px 18px;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:27px;letter-spacing:-.4px}.sub{color:#bcd0df;margin-top:4px;font-size:14px;font-weight:700}
+main{padding:16px}.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}.tab,.pill{border:1.5px solid #cbd6e0;background:#fff;border-radius:999px;padding:9px 17px;font-weight:800}
+.tab.on{background:#06c755;border-color:#06c755;color:#fff}
+.money{background:#fff0f0;border:1.5px solid #efb7b7;border-radius:16px;padding:15px 17px;margin-bottom:18px}
+.money small{color:#9d1c1c;font-weight:900;letter-spacing:.4px}.money b{display:block;color:#c81e1e;font-size:31px;margin-top:2px}
+h2{font-size:20px;margin:18px 0 10px}.card{width:100%;text-align:left;background:#fff;border:1.5px solid #d5dee7;border-radius:15px;padding:15px 16px;margin:0 0 10px;display:block;color:#142634}
+.card:active{background:#edf7f0}.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.t{font-size:18px;font-weight:850}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
+.big{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(528px,calc(100% - 32px));border:0;background:#06c755;color:#fff;border-radius:15px;padding:18px;font-size:19px;font-weight:900;box-shadow:0 8px 24px #0003;z-index:6}
+.back{background:none;border:0;color:#087a38;font-weight:900;padding:0 0 12px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat{background:#fff;border:1.5px solid #d5dee7;border-radius:14px;text-align:center;padding:13px 4px}.stat b{font-size:26px;display:block}.stat span{color:#617384}
+.month{display:flex;justify-content:space-between;align-items:center}.month button{border:0;background:#fff;border-radius:10px;width:42px;height:42px;font-size:22px;font-weight:900;color:#087a38}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:14px;border:1.5px solid #cbd6e0;border-radius:12px;background:#fff;margin:5px 0 14px}
+label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(160deg,#9db9c9 0 52%,#557084 53% 72%,#314858 73%)}
+.ph:nth-child(3n+2){background:linear-gradient(160deg,#d3b58c 0 52%,#927653 53% 72%,#5e4a32 73%)}
+.ph:nth-child(3n){background:linear-gradient(160deg,#a9bcae 0 52%,#617766 53% 72%,#3c4d42 73%)}
+.ph:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#f3d68b;right:12px;top:12px}
+.ph span{position:absolute;left:8px;bottom:7px;color:#fff;font-weight:900;text-shadow:0 1px 3px #000}
+.danger{width:100%;background:#fff;color:#c81e1e;border:1.5px solid #e3a3a3;border-radius:14px;padding:16px;font-weight:900;margin-top:12px}
+.green{width:100%;background:#06c755;color:#fff;border:0;border-radius:14px;padding:17px;font-weight:900;font-size:18px;margin-top:12px}
+.note{background:#fff7db;border:1.5px solid #ecd88a;border-radius:13px;padding:12px 14px;margin-bottom:14px;font-weight:750}
+.kv{background:#fff;border:1.5px solid #d5dee7;border-radius:15px;padding:6px 16px}.kv div{padding:12px 0;border-bottom:1px solid #e5ebf0}.kv div:last-child{border:0}.kv small{display:block;color:#617384;font-weight:800}.kv b{font-size:17px}
+.toast{background:#0d2d45;color:#fff;border-radius:13px;padding:14px;margin-bottom:14px;font-weight:800}
+.mut{color:#617384}.search{margin-bottom:12px}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+let view={name:'hoje'},toast='',demoPhotos=0;
+const leaders=['Shigeo','Fernando','Ramis','Ruslan','Kato'];
+let works=[
+ {id:'izumi',name:'Izumi',leader:'Shigeo',status:'ativa',info:'4 pessoas · telha, madeira e gomi',photos:86,address:'Yokohama · Izumi (exemplo)'},
+ {id:'ebina',name:'Ebina',leader:'Fernando',status:'ativa',info:'3 pessoas · demolir a casa',photos:54,address:'Ebina (exemplo)'},
+ {id:'tama',name:'Tama',leader:'Ramis',status:'ativa',info:'4 pessoas · gomi / gara',photos:37,address:'Tama (exemplo)'},
+ {id:'nakayama',name:'Nakayama',leader:'Ruslan',status:'ativa',info:'4 pessoas · placa e telhado',photos:29,address:'Yokohama · Nakayama (exemplo)'},
+ {id:'taya',name:'Taya',leader:'Kato',status:'arquivada',info:'Limpeza final concluída',photos:61,address:'Yokohama · Taya (exemplo)'}
+];
+const fichas=[
+ {id:1,leader:'Shigeo',work:'izumi',month:'2026-12',date:'11/12',day:'sexta',money:100000,people:4,summary:'Telha, madeira e gomi',loads:'3 cargas · alumínio, madeira e gomi',time:'7:50 – 17:10',tomorrow:'Tekoashi · 4 pessoas',photos:8},
+ {id:2,leader:'Shigeo',work:'izumi',month:'2026-12',date:'10/12',day:'quinta',money:150000,people:5,summary:'Interior',loads:'2 cargas · gomi',time:'8:00 – 17:00',tomorrow:'Telha e madeira · 4 pessoas',photos:6},
+ {id:3,leader:'Shigeo',work:'ebina',month:'2026-12',date:'09/12',day:'quarta',money:60000,people:4,summary:'Andaime terminado',loads:'1 carga · ferro',time:'8:00 – 17:00',tomorrow:'Interior · 4 pessoas',photos:11},
+ {id:4,leader:'Shigeo',work:'izumi',month:'2026-11',date:'28/11',day:'sábado',money:80000,people:4,summary:'Preparação da obra',loads:'Sem carga',time:'8:00 – 16:30',tomorrow:'Andaime · 4 pessoas',photos:5},
+ {id:5,leader:'Fernando',work:'ebina',month:'2026-12',date:'11/12',day:'sexta',money:60000,people:3,summary:'Demolir a casa',loads:'1 caminhão de ferro',time:'8:16 – 17:00',tomorrow:'Continuar demolição · 3–4 pessoas',photos:7},
+ {id:6,leader:'Ramis',work:'tama',month:'2026-12',date:'11/12',day:'sexta',money:80000,people:4,summary:'Gomi / gara',loads:'Gomi e gara',time:'6:30 – 17:00',tomorrow:'Gomi / gara · 4 pessoas',photos:4},
+ {id:7,leader:'Ruslan',work:'nakayama',month:'2026-12',date:'10/12',day:'quinta',money:60000,people:4,summary:'Interior e andaime',loads:'Gomi',time:'8:00 – 17:00',tomorrow:'Placa e telhado · 4 pessoas',photos:9},
+ {id:8,leader:'Kato',work:'taya',month:'2026-12',date:'10/12',day:'quinta',money:0,people:3,summary:'Limpeza final concluída',loads:'Sem carga',time:'9:30 – 16:10',tomorrow:'Obra terminada',photos:12}
+];
+const months={'2026-11':'Novembro','2026-12':'Dezembro'};
+const wname=id=>works.find(w=>w.id===id).name;
+const yen=n=>n?'¥ '+n.toLocaleString('ja-JP'):'¥ 0';
+function go(v){view=v;window.scrollTo(0,0);render()}
+function shell(title,sub,body,big=true){$('#app').innerHTML=`<header><h1>${title}</h1><div class="sub">EXEMPLO — ${sub}</div></header><main>${toast?`<div class="toast">${toast}</div>`:''}${body}</main>${big?`<button class="big" onclick="go({name:'nova'})">+ Nova ficha</button>`:''}`;toast=''}
+function tabs(on){return `<div class="tabs">${[['hoje','Hoje'],['obras','Obras'],['lideres','Líderes']].map(x=>`<button class="tab ${on===x[0]?'on':''}" onclick="go({name:'${x[0]}'})">${x[1]}</button>`).join('')}</div>`}
+function fichaCard(f,leader=true){return `<button class="card" onclick="go({name:'ficha',id:${f.id},from:view})"><div class="row"><span class="t">${leader?f.leader+' · ':''}${f.date} · ${wname(f.work)}</span><span class="yen">${yen(f.money)}</span></div><div class="d">${f.people} pessoas · ${f.summary} · ${f.photos} fotos</div></button>`}
+function photoGrid(items){return `<div class="photos">${items.map(d=>`<div class="ph"><span>${d}</span></div>`).join('')}</div>`}
+function render(){
+ if(view.name==='hoje'){
+  const fs=fichas.filter(f=>[1,5,6].includes(f.id));
+  shell('Fichas dos líderes','dentro do LINE · nada salvo',`${tabs('hoje')}
+  <div class="money"><small>DINHEIRO DE AMANHÃ</small><b>¥ 240.000</b><span class="mut">3 fichas de exemplo</span></div>
+  <h2>Hoje — sábado</h2>${fs.map(f=>fichaCard(f)).join('')}`);
+ }
+ else if(view.name==='lideres'){
+  shell('Líderes','toque num nome',`${tabs('lideres')}<input class="search" placeholder="Buscar líder" oninput="filterCards(this.value)">
+  <div id="list">${leaders.map(n=>{const fs=fichas.filter(f=>f.leader===n);return `<button class="card item" data-s="${n.toLowerCase()}" onclick="go({name:'lider',leader:'${n}',month:'2026-12'})"><div class="row"><span class="t">${n}</span><span>›</span></div><div class="d">${fs.length} fichas de exemplo · ${[...new Set(fs.map(f=>f.work))].length} obra(s)</div></button>`}).join('')}</div>`);
+ }
+ else if(view.name==='lider'){
+  const fs=fichas.filter(f=>f.leader===view.leader&&f.month===view.month);
+  const other=view.month==='2026-12'?'2026-11':'2026-12';
+  shell(view.leader,months[view.month].toLowerCase(),`<button class="back" onclick="go({name:'lideres'})">‹ Líderes</button>
+  <div class="stats"><div class="stat"><b>${fs.length}</b><span>fichas</span></div><div class="stat"><b>${[...new Set(fs.map(f=>f.work))].length}</b><span>obras</span></div><div class="stat"><b>${fs.reduce((a,f)=>a+f.photos,0)}</b><span>fotos</span></div></div>
+  <div class="month"><h2>Mês inteiro</h2><div><button aria-label="mês anterior" onclick="go({name:'lider',leader:'${view.leader}',month:'${other}'})">‹</button> <b>${months[view.month].slice(0,3)}</b> <button aria-label="mês seguinte" onclick="go({name:'lider',leader:'${view.leader}',month:'${other}'})">›</button></div></div>
+  ${fs.length?fs.map(f=>fichaCard(f,false)).join(''):'<p class="mut">Nenhuma ficha neste mês de exemplo.</p>'}<p class="mut" style="text-align:center">Toca num dia e abre a ficha inteira</p>`);
+ }
+ else if(view.name==='obras'||view.name==='arquivadas'){
+  const arq=view.name==='arquivadas',ws=works.filter(w=>w.status===(arq?'arquivada':'ativa'));
+  shell(arq?'Arquivadas':'Obras',arq?'nada foi apagado':'só obras ativas',`${arq?`<button class="back" onclick="go({name:'obras'})">‹ Obras</button>`:tabs('obras')}
+  <input class="search" placeholder="Buscar obra" oninput="filterCards(this.value)"><div id="list">
+  ${ws.map(w=>`<button class="card item" data-s="${(w.name+' '+w.leader).toLowerCase()}" onclick="go({name:'obra',id:'${w.id}',tab:'fotos'})"><div class="row"><span class="t">${w.name}</span><span class="mut">${w.photos} fotos</span></div><div class="d">${w.leader} · ${w.info}</div></button>`).join('')||'<p class="mut">Nenhuma obra aqui.</p>'}</div>
+  ${arq?'':`<button class="card" onclick="go({name:'arquivadas'})"><div class="row"><span class="t">Arquivadas</span><span>›</span></div><div class="d">Obras terminadas, fora da tela principal</div></button>`}`);
+ }
+ else if(view.name==='obra'){
+  const w=works.find(x=>x.id===view.id),fs=fichas.filter(f=>f.work===w.id);
+  let body='';
+  if(view.tab==='fotos') body=`<div class="row"><h2>Álbum desta obra</h2><span class="mut">${w.photos} fotos</span></div>${photoGrid(['11/12','11/12','10/12','10/12','09/12','09/12'])}<p class="mut">Fotos de exemplo, separadas por dia.</p>`;
+  else if(view.tab==='fichas') body=`<h2>Fichas</h2>${fs.map(f=>fichaCard(f)).join('')||'<p class="mut">Sem ficha de exemplo.</p>'}`;
+  else body=`<h2>Dados</h2><div class="kv"><div><small>Obra</small><b>${w.name}</b></div><div><small>Endereço</small><b>${w.address}</b></div><div><small>Líder</small><b>${w.leader}</b></div><div><small>Situação</small><b>${w.status}</b></div></div>`;
+  shell('Obra · '+w.name,'obra '+w.status,`<button class="back" onclick="go({name:'${w.status==='ativa'?'obras':'arquivadas'}'})">‹ Voltar</button>
+  <div class="tabs">${[['fichas','Fichas'],['fotos','Fotos'],['dados','Dados']].map(x=>`<button class="tab ${view.tab===x[0]?'on':''}" onclick="go({name:'obra',id:'${w.id}',tab:'${x[0]}'})">${x[1]}</button>`).join('')}</div>${body}
+  ${w.status==='ativa'?`<button class="green" onclick="go({name:'nova',work:'${w.id}'})">+ Ficha e fotos de hoje</button>
+  <button class="danger" onclick="archiveWork('${w.id}')">Finalizar e arquivar obra</button><p class="mut" style="text-align:center">Some da lista. Nada é apagado.</p>`:''}`,false);
+ }
+ else if(view.name==='ficha'){
+  const f=fichas.find(x=>x.id===view.id);
+  shell(f.date+' · '+wname(f.work),f.leader+' · ficha de exemplo',`<button class="back" onclick="go(view.from||{name:'hoje'})">‹ Voltar</button>
+  <div class="money"><small>DINHEIRO DE AMANHÃ</small><b>${yen(f.money)}</b></div>
+  <div class="kv"><div><small>Líder / obra</small><b>${f.leader} · ${wname(f.work)}</b></div><div><small>Dia / horário</small><b>${f.day} · ${f.time}</b></div><div><small>Pessoas</small><b>${f.people}</b></div><div><small>Fez hoje</small><b>${f.summary}</b></div><div><small>Cargas</small><b>${f.loads}</b></div><div><small>Amanhã</small><b>${f.tomorrow}</b></div></div>
+  <h2>Fotos deste dia</h2>${photoGrid(Array(Math.min(f.photos,6)).fill(f.date))}`,false);
+ }
+ else if(view.name==='nova'){
+  shell('Nova ficha','demonstração · nada enviado',`<button class="back" onclick="go({name:'hoje'})">‹ Voltar</button>
+  <div class="note">Prévia: pode tocar e preencher. Nada é salvo nem enviado.</div>
+  <label>Obra</label><select id="obra">${works.filter(w=>w.status==='ativa').map(w=>`<option value="${w.id}" ${view.work===w.id?'selected':''}>${w.name} — ${w.leader}</option>`).join('')}<option value="nova">+ Outra obra / obra nova</option></select>
+  <label>Líder</label><select>${leaders.map(n=>`<option>${n}</option>`).join('')}</select>
+  <label>O que fez hoje</label><textarea rows="3" placeholder="Ex.: telha, madeira e gomi"></textarea>
+  <label>Pessoas</label><input inputmode="numeric" placeholder="4">
+  <label>Dinheiro de amanhã (¥)</label><input inputmode="numeric" placeholder="100000" style="border-color:#e3a3a3;background:#fff7f7">
+  <h2>Fotos da obra</h2><div id="demo">${demoPhotos?photoGrid(Array(demoPhotos).fill('hoje')):'<p class="mut">Nenhuma foto nesta demonstração.</p>'}</div>
+  <button class="danger" style="color:#087a38;border-color:#8fd3a8" onclick="demoPhotos=Math.min(demoPhotos+3,9);render()">+ Adicionar fotos (simulado)</button>
+  <button class="green" onclick="toast='Exemplo pronto. Nada foi salvo nem enviado.';go({name:'hoje'})">Enviar ficha (exemplo)</button>
+  <p class="mut">No sistema de verdade, aqui entra o formulário completo atual, nos 5 idiomas.</p>`,false);
+ }
+}
+function filterCards(q){q=q.toLowerCase();document.querySelectorAll('.item').forEach(e=>e.style.display=e.dataset.s.includes(q)?'':'none')}
+function archiveWork(id){const w=works.find(x=>x.id===id);if(confirm('Finalizar e arquivar '+w.name+' nesta demonstração?')){w.status='arquivada';toast=w.name+' foi para Arquivadas. Nada foi apagado.';go({name:'obras'})}}
+render();
+</script></body></html>
