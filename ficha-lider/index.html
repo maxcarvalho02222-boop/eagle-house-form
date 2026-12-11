@@ -490,22 +490,44 @@ function montarFlex(f) {
       } else conteudo.push(linha(r, v));
     });
   });
-  conteudo.push({ type: "separator", margin: "md" });
   return {
     type: "flex",
     altText: ("解体工事 週間作業記録 — " + limpo(f["Líder"]) + " — " +
       limpo(f["Nome da obra e endereço"])).slice(0, 400),
     contents: { type: "bubble", size: "giga",
-      body: { type: "box", layout: "vertical", spacing: "sm", contents: conteudo },
-      /* Botão no fim de TODA ficha: ninguém precisa rolar pra cima atrás
-         do link fixado — a última ficha do grupo sempre abre a próxima. */
-      footer: { type: "box", layout: "vertical", paddingAll: "12px", contents: [
-        { type: "button", style: "primary", color: "#06C755", height: "md",
-          action: { type: "uri", label: "班長日報 / Nova ficha",
-            uri: "https://liff.line.me/2013135548-dg65KFaK" } }
+      body: { type: "box", layout: "vertical", spacing: "sm", contents: conteudo } }
+  };
+}
+/* Segunda mensagem, separada do relatório (pedido do Max, 2026-12-12):
+   o botão no rodapé da ficha ficava confuso. Agora a próxima pessoa vê
+   uma mensagem só pra ela, dizendo o que fazer. */
+function montarProximaFicha() {
+  return {
+    type: "flex",
+    altText: "次の方はこちらを押してください / Próxima pessoa: aperte aqui para preencher um formulário novo",
+    contents: { type: "bubble", size: "giga",
+      body: { type: "box", layout: "vertical", spacing: "md", paddingAll: "18px", contents: [
+        { type: "text", text: "次の方はこちらを押してください", wrap: true,
+          weight: "bold", size: "xl", color: "#16242f", align: "center" },
+        { type: "text", text: "Próxima pessoa: aperte aqui para preencher um formulário novo",
+          wrap: true, weight: "bold", size: "lg", color: "#16242f", align: "center" },
+        { type: "text",
+          text: "日報を送信するたびに、このボタンが続いて表示されます。毎日ここから続けてください。古いリンクを探す必要はありません。",
+          wrap: true, size: "md", color: "#435363", align: "center" },
+        { type: "text",
+          text: "Cada ficha enviada traz este botão em seguida. É por aqui que continua, todo dia. Não precisa procurar o link antigo.",
+          wrap: true, size: "md", color: "#435363", align: "center" },
+        { type: "button", style: "primary", color: "#06C755", height: "md", margin: "md",
+          action: { type: "uri", label: "新しい日報を入力 / Preencher nova ficha",
+            uri: "https://liff.line.me/" + CONFIG.liffId } }
       ] } }
   };
 }
+const TEXTO_PROXIMA = "次の方はこちらを押してください\n" +
+  "Próxima pessoa: aperte aqui para preencher um formulário novo\n\n" +
+  "日報を送信するたびに、このボタンが続いて表示されます。毎日ここから続けてください。古いリンクを探す必要はありません。\n" +
+  "Cada ficha enviada traz este botão em seguida. É por aqui que continua, todo dia. Não precisa procurar o link antigo.\n\n" +
+  "新しい日報を入力 / Preencher nova ficha:\nhttps://liff.line.me/";
 
 function mostrarRelatorio(texto) {
   $("relatorio").textContent = texto;
@@ -564,17 +586,20 @@ $("ficha").addEventListener("submit", async e => {
      Cartão Flex; se o LINE recusar o cartão, manda o mesmo relatório em
      texto simples na hora — a ficha não pode se perder por formato. */
   if (dentroDoLine && !lineSent) {
-    const textoGrupo = relatorio + "\n\n班長日報 / Nova ficha: https://liff.line.me/" + CONFIG.liffId;
+    /* Relatório + mensagem separada pra próxima pessoa (2 mensagens).
+       Fallback em texto: relatório, e a mesma explicação separada no fim. */
     const partes = [];
-    for (let i = 0; i < textoGrupo.length && partes.length < 5; i += 4500)
-      partes.push({ type: "text", text: textoGrupo.slice(i, i + 4500) });
+    for (let i = 0; i < relatorio.length && partes.length < 4; i += 4500)
+      partes.push({ type: "text", text: relatorio.slice(i, i + 4500) });
+    partes.push({ type: "text", text: TEXTO_PROXIMA + CONFIG.liffId });
     try {
-      await liff.sendMessages([montarFlex(f)]);
+      await liff.sendMessages([montarFlex(f), montarProximaFicha()]);
       lineSent = true;
     } catch (e1) {
       /* Permissão de enviar negada/faltando: pede uma vez e tenta de novo. */
       if (String(e1 && e1.code) === "403" && liff.permission && liff.permission.requestAll) {
-        try { await liff.permission.requestAll(); await liff.sendMessages([montarFlex(f)]); lineSent = true; }
+        try { await liff.permission.requestAll();
+          await liff.sendMessages([montarFlex(f), montarProximaFicha()]); lineSent = true; }
         catch (_) {}
       }
       if (!lineSent) {
