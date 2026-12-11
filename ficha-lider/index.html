@@ -148,7 +148,7 @@ button:disabled{background:#9ca3af}#status{font-size:18px;font-weight:700;text-a
 <label data-i18n="workGoal"></label><textarea name="Trabalho e meta"></textarea>
 <label data-i18n="people"></label><input type="number" min="0" inputmode="numeric" name="Dia seguinte — pessoas">
 <label data-i18n="tools"></label><textarea name="Ferramentas"></textarea>
-<label data-i18n="money"></label><input type="number" min="0" step="1000" inputmode="numeric" name="Dinheiro (ienes)">
+<label data-i18n="money"></label><input type="number" min="0" inputmode="numeric" name="Dinheiro (ienes)">
 <label data-i18n="use"></label><input name="Uso">
 </section>
 
@@ -302,7 +302,7 @@ group:"LINE குழு",email:"மின்னஞ்சல்",
 days:["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"]}
 };
 
-let liffReady = false, lineDisplayName = "", emailSent = false, lineSent = false;
+let liffReady = false, liffInitError = "", lineDisplayName = "", emailSent = false, lineSent = false;
 let idioma = "pt";
 try { const salvo = localStorage.getItem("ficha-idioma"); if (I18N[salvo]) idioma = salvo; } catch (_) {}
 const $ = id => document.getElementById(id);
@@ -336,6 +336,12 @@ $("data").value = [hoje.getFullYear(), String(hoje.getMonth()+1).padStart(2,"0")
 aplicarIdioma(idioma);
 $("data").addEventListener("change", atualizarDia);
 
+function descreverErro(e) {
+  if (!e) return "erro sem detalhe";
+  const codigo = e.code != null ? e.code : (e.name || "");
+  const msg = e.message || String(e);
+  return (codigo ? "código " + codigo + " — " : "") + String(msg).slice(0, 220);
+}
 async function initLiff() {
   if (!window.liff || CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
   try {
@@ -349,7 +355,7 @@ async function initLiff() {
            como metadado do e-mail, nunca preenche a ficha. */
       } catch (_) {}
     }
-  } catch (_) { liffReady = false; }
+  } catch (e) { liffReady = false; liffInitError = descreverErro(e); }
 }
 const liffInitPromise = initLiff();
 function limpo(v) { return String(v == null ? "" : v).trim(); }
@@ -449,7 +455,10 @@ function montarRelatorio(f) {
   return linhas.join("\n");
 }
 function montarFlex(f) {
-  const t = (s, o) => Object.assign({ type: "text", text: String(s).slice(0, 900),
+  /* LINE rejeita a mensagem INTEIRA se algum text/span for vazio ("").
+     Era o erro de 2026-12-12: título de seção sem valor gerava span vazio. */
+  const t = (s, o) => Object.assign({ type: "text",
+    text: (String(s == null ? "" : s).trim() ? String(s) : "—").slice(0, 900),
     wrap: true, size: "md", color: "#16242f" }, o || {});
   /* Japonês em destaque, português pequeno e cinza na mesma linha */
   const linha = (campo, v, o) => {
@@ -460,7 +469,7 @@ function montarFlex(f) {
         { type: "span", text: (ROTULOS_JA[campo] || campo) + " ", weight: "bold" },
         { type: "span", text: campo + (v ? ": " : ""), size: "sm", color: "#6b7a89" },
         { type: "span", text: String(v).slice(0, 800) }
-      ] }, o || {});
+      ].filter(sp => sp.text !== "") }, o || {});
   };
   const titulo = "Registro semanal de trabalho de demolição";
   const conteudo = [t(modo() === "pt" ? titulo : ROTULOS_JA[titulo],
@@ -515,11 +524,16 @@ async function enviarEmail(f, relatorio) {
     _subject: "解体工事 週間作業記録 - " + limpo(f["Líder"]) + " - " + limpo(f["Data"]),
     _template: "table", _captcha: "false"
   });
-  const r = await fetch(CONFIG.formSubmitUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(data)
-  });
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 10000);
+  let r;
+  try {
+    r = await fetch(CONFIG.formSubmitUrl, {
+      method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data)
+    });
+  } finally { clearTimeout(timer); }
   if (!r.ok) throw new Error("FormSubmit " + r.status);
 }
 
@@ -542,21 +556,55 @@ $("ficha").addEventListener("submit", async e => {
   await liffInitPromise;
 
   const dentroDoLine = liffReady && window.liff && liff.isInClient();
-  let erroEmail = false, erroLine = false;
-  if (!emailSent) {
-    try { await enviarEmail(f, relatorio); emailSent = true; } catch (_) { erroEmail = true; }
-  }
+  let contexto = "";
+  try { contexto = dentroDoLine ? ((liff.getContext() || {}).type || "") : ""; } catch (_) {}
+  let erroLine = "", erroEmail = "";
+
+  /* 1) GRUPO PRIMEIRO (e-mail lento nunca segura a ficha).
+     Cartão Flex; se o LINE recusar o cartão, manda o mesmo relatório em
+     texto simples na hora — a ficha não pode se perder por formato. */
   if (dentroDoLine && !lineSent) {
-    try { await liff.sendMessages([montarFlex(f)]); lineSent = true; }
-    catch (_) { erroLine = true; }
+    const textoGrupo = relatorio + "\n\n班長日報 / Nova ficha: https://liff.line.me/" + CONFIG.liffId;
+    const partes = [];
+    for (let i = 0; i < textoGrupo.length && partes.length < 5; i += 4500)
+      partes.push({ type: "text", text: textoGrupo.slice(i, i + 4500) });
+    try {
+      await liff.sendMessages([montarFlex(f)]);
+      lineSent = true;
+    } catch (e1) {
+      /* Permissão de enviar negada/faltando: pede uma vez e tenta de novo. */
+      if (String(e1 && e1.code) === "403" && liff.permission && liff.permission.requestAll) {
+        try { await liff.permission.requestAll(); await liff.sendMessages([montarFlex(f)]); lineSent = true; }
+        catch (_) {}
+      }
+      if (!lineSent) {
+        try { await liff.sendMessages(partes); lineSent = true; }
+        catch (e2) { erroLine = descreverErro(e2) + " (cartão: " + descreverErro(e1) + ")"; }
+      }
+    }
   }
-  if (dentroDoLine && emailSent && lineSent) {
+  /* 2) Cópia por e-mail, com prazo de 10s. */
+  if (!emailSent) {
+    try { await enviarEmail(f, relatorio); emailSent = true; }
+    catch (e) { erroEmail = descreverErro(e); }
+  }
+
+  if (lineSent && emailSent) {
     s.textContent = T("sentBoth"); b.textContent = T("sentBtn");
+  } else if (lineSent) {
+    s.textContent = "✅ Enviado no grupo. A cópia por e-mail falhou (" + erroEmail +
+      "). Pode tocar ENVIAR DE NOVO que só o e-mail vai, sem duplicar no grupo.";
+    b.disabled = false; b.textContent = T("sendAgain");
   } else if (!dentroDoLine && emailSent) {
-    s.textContent = T("sentEmail"); b.textContent = T("sentBtn");
+    s.textContent = T("sentEmail") + (liffInitError
+      ? "\n(LINE não iniciou: " + liffInitError + ")" : "");
+    b.textContent = T("sentBtn");
   } else {
     const faltou = [erroLine ? T("group") : "", erroEmail ? T("email") : ""].filter(Boolean).join(" / ");
-    s.textContent = T("failed").replace("{x}", faltou);
+    s.textContent = T("failed").replace("{x}", faltou) +
+      "\nMotivo: " + (erroLine || erroEmail || liffInitError || "desconhecido") +
+      (contexto ? "\nAberto de: " + contexto : "") +
+      (erroLine ? "\nConfira: abrir pelo link DENTRO do grupo (não de serviços recentes) e permitir o envio quando o LINE perguntar." : "");
     b.disabled = false; b.textContent = T("sendAgain");
   }
   s.scrollIntoView({ behavior: "smooth" });
