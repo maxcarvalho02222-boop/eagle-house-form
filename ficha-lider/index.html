@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>解体工事 週間作業記録</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:#eef2f6;color:#16242f}
+main{max-width:640px;margin:auto;padding:18px 14px 116px}
+h1{font-size:27px;line-height:1.25;margin:6px 0 16px}
+.sub{color:#435363;margin:12px 2px 18px;line-height:1.5}
+.idiomas{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.idiomas button{width:auto;flex:1 1 30%;min-height:56px;margin:0;padding:8px 6px;background:#fff;color:#16242f;border:2px solid #cbd6e0;border-radius:12px;font-size:17px}
+.idiomas button[aria-pressed="true"]{background:#06c755;border-color:#06c755;color:#fff}
+section{background:#fff;border:1px solid #cbd6e0;border-radius:14px;padding:18px;margin:14px 0}
+section>h2{background:#e6edf4;margin:-18px -18px 14px;padding:13px 18px;border-radius:14px 14px 0 0;font-size:20px}
+h3{font-size:18px;margin:24px 0 4px;padding-top:16px;border-top:1px solid #dbe3eb}h3:first-of-type{margin-top:8px;padding-top:0;border-top:0}
+label{display:block;font-weight:700;font-size:16px;margin:15px 0 7px}.nota{color:#435363;margin:8px 0 0}
+input,textarea{width:100%;min-height:54px;font-size:18px;padding:11px;border:2px solid #cbd6e0;border-radius:11px;background:#fff;color:#16242f}
+textarea{min-height:92px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dia{background:#e6edf4;border:1px solid #cbd6e0;border-radius:14px;padding:14px 18px;margin:14px 0}
+.dia strong{font-size:21px}.dia label{margin-top:10px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.checks label{margin:0;padding:13px 10px;border:2px solid #cbd6e0;border-radius:11px;font-size:15px;display:flex;gap:9px;align-items:center;line-height:1.3}
+.checks input{width:24px;height:24px;min-height:24px;flex:0 0 auto;accent-color:#06c755}
+.checks.tres{grid-template-columns:1fr 1fr 1fr}.checks.uma{grid-template-columns:1fr}
+.rodape{font-weight:700;line-height:1.6;background:#fff;border:1px solid #cbd6e0;border-radius:14px;padding:16px 18px}
+input[name="Dinheiro (ienes)"]{font-size:25px;font-weight:800;color:#b91c1c;border-color:#dc2626;background:#fff7f7}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:12px}
+button{display:block;width:min(640px,100%);margin:auto;min-height:64px;border:0;border-radius:14px;background:#06c755;color:#fff;font-size:21px;font-weight:800}
+button:disabled{background:#9ca3af}#status{font-size:18px;font-weight:700;text-align:center;padding:14px;white-space:pre-line}
+#relatorio{display:none;white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid #06c755;border-radius:14px;padding:16px;font:16px/1.5 system-ui,sans-serif}
+#copiar{display:none;background:#16242f;margin:10px auto}
+@media(max-width:430px){.checks.tres{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<nav class="idiomas" aria-label="Idioma">
+<button type="button" data-lang="pt">Português</button>
+<button type="button" data-lang="ja">日本語</button>
+<button type="button" data-lang="id">Bahasa Indonesia</button>
+<button type="button" data-lang="si">සිංහල</button>
+<button type="button" data-lang="ta">தமிழ்</button>
+</nav>
+<h1 data-i18n="title"></h1>
+<form id="ficha">
+<label data-i18n="leader"></label><input name="Líder" autocomplete="name">
+<label data-i18n="site"></label><input name="Nome da obra e endereço">
+<p class="sub" data-i18n="instruction"></p>
+
+<div class="dia">
+<strong id="dia-semana"></strong>
+<label data-i18n="date"></label><input type="date" name="Data" id="data">
+</div>
+
+<section>
+<h2 data-i18n="s1"></h2>
+<h3 data-i18n="firstDay"></h3>
+<div class="row">
+<div><label data-i18n="ac"></label><input type="number" min="0" inputmode="numeric" name="Nº de ar-condicionados"></div>
+<div><label data-i18n="heaters"></label><input type="number" min="0" inputmode="numeric" name="Nº de aquecedores"></div>
+</div>
+<p class="nota" data-i18n="zero"></p>
+
+<h3 data-i18n="truck"></h3>
+<div class="checks tres" data-campo="Caminhão">
+<label><input type="checkbox" value="2t">2t</label>
+<label><input type="checkbox" value="4t">4t</label>
+<label><input type="checkbox" value="Outro"><span data-i18n="other"></span></label>
+</div>
+<label data-i18n="otherTruck"></label><input name="Outro caminhão">
+<label data-i18n="vehicle"></label><input name="Número do veículo">
+<label data-i18n="workers"></label><input type="number" min="0" inputmode="numeric" name="Nº de trabalhadores">
+<div class="row">
+<div><label data-i18n="arrival"></label><input type="time" name="Hora de chegada"></div>
+<div><label data-i18n="departure"></label><input type="time" name="Hora de saída"></div>
+</div>
+</section>
+
+<section>
+<h2 data-i18n="internal"></h2>
+<label data-i18n="people"></label><input type="number" min="0" inputmode="numeric" name="Demolição interna — pessoas">
+<label data-i18n="totalRooms"></label><input name="Total de cômodos">
+<label data-i18n="doneToday"></label><input name="Concluído hoje">
+<label data-i18n="inProgress"></label><input name="Em andamento">
+<label data-i18n="boardType"></label>
+<div class="checks" data-campo="Tipo de placa">
+<label><input type="checkbox" value="Gesso"><span data-i18n="gypsum"></span></label>
+<label><input type="checkbox" value="Compensado"><span data-i18n="plywood"></span></label>
+</div>
+
+<h3 data-i18n="machine"></h3>
+<div class="checks uma" data-campo="Trabalho manual">
+<label><input type="checkbox" value="Trabalho manual"><span data-i18n="manual"></span></label>
+</div>
+<div class="checks" data-campo="Demolição com máquina">
+<label><input type="checkbox" value="Começou"><span data-i18n="started"></span></label>
+<label><input type="checkbox" value="Metade da casa"><span data-i18n="halfHouse"></span></label>
+<label><input type="checkbox" value="Até o piso"><span data-i18n="toFloor"></span></label>
+<label><input type="checkbox" value="Casa demolida"><span data-i18n="houseDemolished"></span></label>
+<label><input type="checkbox" value="Fundação (concreto)"><span data-i18n="foundation"></span></label>
+<label><input type="checkbox" value="Limpeza final concluída"><span data-i18n="finalCleaning"></span></label>
+</div>
+<label data-i18n="doneRemaining"></label><textarea name="O que foi feito e o que falta"></textarea>
+
+<h3 data-i18n="removalToday"></h3>
+<label data-i18n="removals"></label><input type="number" min="0" inputmode="numeric" name="Nº de retiradas">
+<label data-i18n="material"></label><input name="Material">
+<label data-i18n="destination"></label><input name="Destino">
+</section>
+
+<section>
+<h2 data-i18n="scaffold"></h2>
+<label data-i18n="people"></label><input type="number" min="0" inputmode="numeric" name="Andaime — pessoas">
+<div class="checks" data-campo="Andaime">
+<label><input type="checkbox" value="Montar"><span data-i18n="assemble"></span></label>
+<label><input type="checkbox" value="Desmontar"><span data-i18n="dismantle"></span></label>
+<label><input type="checkbox" value="Concluído"><span data-i18n="completed"></span></label>
+<label><input type="checkbox" value="Em andamento"><span data-i18n="inProgress"></span></label>
+</div>
+<label data-i18n="sidesDone"></label><input name="Lados já feitos">
+
+<h3 data-i18n="metal"></h3>
+<p class="nota" data-i18n="metalNote"></p>
+<input name="Metal retirado (ferro, alumínio, outros)">
+
+<h3 data-i18n="finalStage"></h3>
+<label data-i18n="wiring"></label>
+<div class="checks tres" data-campo="Fiação">
+<label><input type="radio" name="fiação" value="Retirado"><span data-i18n="removed"></span></label>
+<label><input type="radio" name="fiação" value="Não retirado"><span data-i18n="notRemoved"></span></label>
+<label><input type="radio" name="fiação" value="Não tem"><span data-i18n="none"></span></label>
+</div>
+<label data-i18n="faucet"></label>
+<div class="checks tres" data-campo="Torneira">
+<label><input type="radio" name="torneira" value="Retirado"><span data-i18n="removed"></span></label>
+<label><input type="radio" name="torneira" value="Não retirado"><span data-i18n="notRemoved"></span></label>
+<label><input type="radio" name="torneira" value="Não tem"><span data-i18n="none"></span></label>
+</div>
+
+<h3 data-i18n="equipment"></h3>
+<label data-i18n="useRental"></label><input name="Uso / aluguel">
+<label data-i18n="returnedStorage"></label><input name="Devolvido / local guardado">
+</section>
+
+<section>
+<h2 data-i18n="nextDay"></h2>
+<label data-i18n="workGoal"></label><textarea name="Trabalho e meta"></textarea>
+<label data-i18n="people"></label><input type="number" min="0" inputmode="numeric" name="Dia seguinte — pessoas">
+<label data-i18n="tools"></label><textarea name="Ferramentas"></textarea>
+<label data-i18n="money"></label><input type="number" min="0" step="1000" inputmode="numeric" name="Dinheiro (ienes)">
+<label data-i18n="use"></label><input name="Uso">
+</section>
+
+<p class="rodape" data-i18n="footer"></p>
+
+<div id="status" role="status"></div><pre id="relatorio"></pre><button id="copiar" type="button" data-i18n="copy"></button>
+<div class="bar"><button id="send" type="submit" data-i18n="send"></button></div>
+</form></main>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+"use strict";
+/* Conteúdo idêntico à folha 解体工事 週間作業記録 do Max (modelo-ficha.pdf),
+   em 5 idiomas (pro funcionário entender). Relatório pros administradores:
+   japonês primeiro + português, pela CONFIG abaixo — sem seletor pro funcionário
+   não confundir. Campos/opções/números saem traduzidos; texto livre vai como
+   escrito (sem serviço de tradução, nada é mandado pra fora).
+   CONFIG: depois do registro no LINE Developers, trocar SÓ
+   COLAR_AQUI_O_LIFF_ID pelo LIFF ID. NUNCA pôr segredo ou token aqui. */
+const CONFIG = {
+  liffId: "COLAR_AQUI_O_LIFF_ID",
+  formSubmitUrl: "https://formsubmit.co/ajax/eaglehouse@mdc-inc.jp",
+  /* Relatório do grupo/e-mail: "ja-pt" (padrão), "ja" ou "pt".
+     Trocar só aqui, a pedido do Max; o funcionário não vê nem escolhe. */
+  relatorioIdioma: "ja-pt"
+};
+
+const I18N = {
+pt:{html:"pt-BR",title:"Registro semanal de trabalho de demolição",leader:"Líder",site:"Nome da obra e endereço",
+instruction:"Preencher no fim do trabalho, para a reunião da manhã seguinte.",date:"Data",
+s1:"Obra e horário de trabalho",firstDay:"Confirmar no primeiro dia da obra",ac:"Nº de ar-condicionados",
+heaters:"Nº de aquecedores",zero:"Se não tiver, escrever “0”.",truck:"Caminhão",other:"Outro",
+otherTruck:"Outro caminhão",vehicle:"Número do veículo",workers:"Nº de trabalhadores",
+arrival:"Hora de chegada",departure:"Hora de saída",internal:"Demolição interna",people:"Pessoas",
+totalRooms:"Total de cômodos",doneToday:"Concluído hoje",inProgress:"Em andamento",boardType:"Tipo de placa",
+gypsum:"Gesso",plywood:"Compensado",machine:"Demolição com máquina",manual:"Trabalho manual",
+started:"Começou",halfHouse:"Metade da casa",toFloor:"Até o piso",houseDemolished:"Casa demolida",
+foundation:"Fundação (concreto)",finalCleaning:"Limpeza final concluída",
+doneRemaining:"O que foi feito e o que falta",removalToday:"Retirada de hoje",removals:"Nº de retiradas",
+material:"Material",destination:"Destino",scaffold:"Andaime",assemble:"Montar",dismantle:"Desmontar",
+completed:"Concluído",sidesDone:"Lados já feitos",metal:"Metal retirado",metalNote:"Ferro, alumínio, outros",
+finalStage:"Confirmar na etapa final da obra",wiring:"Fiação",faucet:"Torneira",removed:"Retirado",
+notRemoved:"Não retirado",none:"Não tem",equipment:"Equipamentos",useRental:"Uso / aluguel",
+returnedStorage:"Devolvido / local guardado",nextDay:"Dia seguinte",workGoal:"Trabalho e meta",
+tools:"Ferramentas",money:"Dinheiro (ienes)",use:"Uso",
+footer:"Deixar o compensado como está. Lados do andaime: frente, atrás, esquerda, direita.",
+copy:"COPIAR RELATÓRIO",send:"ENVIAR",sending:"ENVIANDO...",sentBtn:"ENVIADO",sendAgain:"ENVIAR DE NOVO",
+copied:"COPIADO ✅",copyManual:"Selecione o texto acima e copie manualmente.",
+sentBoth:"✅ Enviado no grupo e por e-mail. Obrigado!",
+sentEmail:"✅ Enviado por e-mail.\nFora do LINE o relatório não entra sozinho no grupo — copie o texto abaixo e cole no grupo.",
+failed:"❌ Não enviou: {x}. Toque ENVIAR de novo ou copie o texto abaixo e cole no grupo.",
+group:"grupo do LINE",email:"e-mail",
+days:["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"]},
+
+ja:{html:"ja",title:"解体工事 週間作業記録",leader:"班長",site:"現場名・住所",
+instruction:"翌朝の打合せ用に、作業終了時に記入してください。",date:"日付",
+s1:"現場・作業時間",firstDay:"工事初日に確認",ac:"エアコン台数",heaters:"暖房器具台数",
+zero:"なければ「0」を記入。",truck:"トラック",other:"他",otherTruck:"他",vehicle:"車番",
+workers:"作業員数",arrival:"到着時刻",departure:"退出時刻",internal:"内装解体",people:"人数",
+totalRooms:"部屋総数",doneToday:"本日完了",inProgress:"作業途中",boardType:"ボード種別",
+gypsum:"石膏",plywood:"ベニヤ",machine:"重機解体",manual:"手作業",started:"着手",
+halfHouse:"家屋半分",toFloor:"床まで",houseDemolished:"家屋解体済",foundation:"基礎（コンクリート）",
+finalCleaning:"最終清掃完了",doneRemaining:"実施内容・残作業",removalToday:"本日の搬出",
+removals:"搬出回数",material:"品目",destination:"搬出先",scaffold:"足場",assemble:"組立",
+dismantle:"解体",completed:"完了",sidesDone:"作業済みの面",metal:"搬出した金属",
+metalNote:"（鉄・アルミ・その他）",finalStage:"工事の最終段階で確認",wiring:"配線",faucet:"蛇口",
+removed:"撤去済",notRemoved:"未撤去",none:"なし",equipment:"機材",useRental:"使用・レンタル",
+returnedStorage:"返却済み・保管場所",nextDay:"翌日",workGoal:"作業・目標",tools:"工具",
+money:"現金（円）",use:"用途",footer:"ベニヤはそのまま残す。足場の面：正面・裏・左・右。",
+copy:"コピー",send:"送信",sending:"送信中...",sentBtn:"送信済み",sendAgain:"再送信",
+copied:"コピーしました ✅",copyManual:"上の文章を選んでコピーしてください。",
+sentBoth:"✅ グループとメールに送信しました。ありがとうございました。",
+sentEmail:"✅ メールで送信しました。\nLINEの外ではグループに入りません。下の文章をコピーしてグループに貼ってください。",
+failed:"❌ 送信できませんでした：{x}。もう一度送信するか、下の文章をコピーしてください。",
+group:"LINEグループ",email:"メール",
+days:["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"]},
+
+id:{html:"id",title:"Catatan kerja mingguan pembongkaran",leader:"Ketua tim",site:"Nama lokasi dan alamat",
+instruction:"Isi setelah pekerjaan selesai, untuk rapat pagi berikutnya.",date:"Tanggal",
+s1:"Lokasi dan jam kerja",firstDay:"Periksa pada hari pertama",ac:"Jumlah AC",heaters:"Jumlah pemanas",
+zero:"Jika tidak ada, tulis “0”.",truck:"Truk",other:"Lainnya",otherTruck:"Truk lainnya",
+vehicle:"Nomor kendaraan",workers:"Jumlah pekerja",arrival:"Jam tiba",departure:"Jam keluar",
+internal:"Pembongkaran bagian dalam",people:"Jumlah orang",totalRooms:"Total ruangan",
+doneToday:"Selesai hari ini",inProgress:"Sedang dikerjakan",boardType:"Jenis papan",gypsum:"Gipsum",
+plywood:"Tripleks",machine:"Pembongkaran dengan mesin",manual:"Kerja manual",started:"Mulai",
+halfHouse:"Separuh rumah",toFloor:"Sampai lantai",houseDemolished:"Rumah sudah dibongkar",
+foundation:"Fondasi (beton)",finalCleaning:"Pembersihan akhir selesai",
+doneRemaining:"Yang sudah dikerjakan dan yang tersisa",removalToday:"Pengangkutan keluar hari ini",
+removals:"Jumlah pengangkutan",material:"Barang / material",destination:"Tujuan",scaffold:"Perancah",
+assemble:"Pasang",dismantle:"Bongkar",completed:"Selesai",sidesDone:"Sisi yang sudah dikerjakan",
+metal:"Logam yang dikeluarkan",metalNote:"Besi, aluminium, lainnya",
+finalStage:"Periksa pada tahap akhir",wiring:"Kabel",faucet:"Keran",removed:"Sudah dicabut",
+notRemoved:"Belum dicabut",none:"Tidak ada",equipment:"Peralatan",useRental:"Pakai / sewa",
+returnedStorage:"Sudah dikembalikan / tempat simpan",nextDay:"Hari berikutnya",
+workGoal:"Pekerjaan dan target",tools:"Alat",money:"Uang tunai (yen)",use:"Kegunaan",
+footer:"Tripleks biarkan seperti itu. Sisi perancah: depan, belakang, kiri, kanan.",
+copy:"SALIN LAPORAN",send:"KIRIM",sending:"MENGIRIM...",sentBtn:"TERKIRIM",sendAgain:"KIRIM LAGI",
+copied:"TERSALIN ✅",copyManual:"Pilih teks di atas dan salin sendiri.",
+sentBoth:"✅ Terkirim ke grup dan e-mail. Terima kasih!",
+sentEmail:"✅ Terkirim lewat e-mail.\nDi luar LINE laporan tidak masuk grup sendiri — salin teks di bawah dan tempel di grup.",
+failed:"❌ Tidak terkirim: {x}. Tekan KIRIM lagi atau salin teks di bawah.",
+group:"grup LINE",email:"e-mail",
+days:["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]},
+
+si:{html:"si",title:"කඩා ඉවත් කිරීමේ සතිපතා වැඩ වාර්තාව",leader:"කණ්ඩායම් නායකයා",site:"වැඩබිමේ නම සහ ලිපිනය",
+instruction:"ඊළඟ උදෑසන රැස්වීම සඳහා, වැඩ අවසානයේ පුරවන්න.",date:"දිනය",
+s1:"වැඩබිම සහ වැඩ වේලාව",firstDay:"වැඩේ පළමු දිනයේ පරීක්ෂා කරන්න",ac:"වායු සමීකරණ ගණන",
+heaters:"උණුසුම් උපකරණ ගණන",zero:"නැත්නම් “0” ලියන්න.",truck:"ට්‍රක් රථය",other:"වෙනත්",
+otherTruck:"වෙනත් ට්‍රක් රථය",vehicle:"වාහන අංකය",workers:"සේවක ගණන",arrival:"පැමිණි වේලාව",
+departure:"පිටත් වූ වේලාව",internal:"අභ්‍යන්තරය කඩා ඉවත් කිරීම",people:"පුද්ගල ගණන",
+totalRooms:"මුළු කාමර ගණන",doneToday:"අද අවසන් කළ",inProgress:"වැඩ කරමින් පවතී",
+boardType:"පුවරු වර්ගය",gypsum:"ජිප්සම්",plywood:"ප්ලයිවුඩ්",machine:"යන්ත්‍රයෙන් කඩා ඉවත් කිරීම",
+manual:"අත් වැඩ",started:"ආරම්භ කළා",halfHouse:"නිවසෙන් අඩක්",toFloor:"බිම දක්වා",
+houseDemolished:"නිවස කඩා අවසන්",foundation:"අත්තිවාරම (කොන්ක්‍රීට්)",
+finalCleaning:"අවසන් පිරිසිදු කිරීම අවසන්",doneRemaining:"කළ වැඩ සහ ඉතිරි වැඩ",
+removalToday:"අද ඉවත් කිරීම",removals:"ඉවත් කළ වාර ගණන",material:"ද්‍රව්‍ය",
+destination:"ගෙන ගිය ස්ථානය",scaffold:"පලංචිය",assemble:"සවි කිරීම",dismantle:"ගැලවීම",
+completed:"අවසන්",sidesDone:"අවසන් කළ පැති",metal:"ඉවත් කළ ලෝහ",metalNote:"යකඩ, ඇලුමිනියම්, වෙනත්",
+finalStage:"වැඩේ අවසන් අදියරේ පරීක්ෂා කරන්න",wiring:"වයර්",faucet:"කරාමය",
+removed:"ඉවත් කර ඇත",notRemoved:"ඉවත් කර නැත",none:"නැත",equipment:"උපකරණ",
+useRental:"භාවිතය / කුලියට",returnedStorage:"ආපසු දුන්නා / තබා ඇති ස්ථානය",
+nextDay:"ඊළඟ දිනය",workGoal:"වැඩ සහ ඉලක්කය",tools:"මෙවලම්",money:"මුදල් (යෙන්)",use:"ප්‍රයෝජනය",
+footer:"ප්ලයිවුඩ් එලෙසම තබන්න. පලංචියේ පැති: ඉදිරිය, පිටුපස, වම, දකුණ.",
+copy:"වාර්තාව පිටපත් කරන්න",send:"යවන්න",sending:"යවමින්...",sentBtn:"යවා ඇත",sendAgain:"නැවත යවන්න",
+copied:"පිටපත් කළා ✅",copyManual:"ඉහත පෙළ තෝරා පිටපත් කරන්න.",
+sentBoth:"✅ කණ්ඩායමට සහ විද්‍යුත් තැපෑලට යැව්වා. ස්තූතියි!",
+sentEmail:"✅ විද්‍යුත් තැපෑලෙන් යැව්වා.\nLINE එකෙන් පිටත වාර්තාව කණ්ඩායමට නොයයි — පහත පෙළ පිටපත් කර කණ්ඩායමට දමන්න.",
+failed:"❌ යැවීමට නොහැකි විය: {x}. නැවත යවන්න හෝ පහත පෙළ පිටපත් කරන්න.",
+group:"LINE කණ්ඩායම",email:"විද්‍යුත් තැපෑල",
+days:["ඉරිදා","සඳුදා","අඟහරුවාදා","බදාදා","බ්‍රහස්පතින්දා","සිකුරාදා","සෙනසුරාදා"]},
+
+ta:{html:"ta",title:"இடிப்பு வேலை வாராந்திர பதிவு",leader:"குழுத் தலைவர்",site:"வேலை இடத்தின் பெயர் மற்றும் முகவரி",
+instruction:"அடுத்த காலை கூட்டத்திற்காக, வேலை முடிந்ததும் நிரப்பவும்.",date:"தேதி",
+s1:"வேலை இடம் மற்றும் வேலை நேரம்",firstDay:"வேலையின் முதல் நாளில் சரிபார்க்கவும்",
+ac:"குளிர்சாதனங்களின் எண்ணிக்கை",heaters:"வெப்பமூட்டிகளின் எண்ணிக்கை",
+zero:"இல்லையெனில் “0” என்று எழுதவும்.",truck:"டிரக்",other:"மற்றது",otherTruck:"மற்ற டிரக்",
+vehicle:"வாகன எண்",workers:"தொழிலாளர்கள் எண்ணிக்கை",arrival:"வந்த நேரம்",departure:"புறப்பட்ட நேரம்",
+internal:"உள்புற இடிப்பு",people:"நபர்கள் எண்ணிக்கை",totalRooms:"மொத்த அறைகள்",
+doneToday:"இன்று முடிந்தது",inProgress:"வேலை நடந்து கொண்டிருக்கிறது",boardType:"பலகை வகை",
+gypsum:"ஜிப்சம்",plywood:"பிளைவுட்",machine:"இயந்திரத்தால் இடிப்பு",manual:"கை வேலை",
+started:"தொடங்கியது",halfHouse:"வீட்டின் பாதி",toFloor:"தரை வரை",
+houseDemolished:"வீடு இடித்து முடிந்தது",foundation:"அடித்தளம் (கான்கிரீட்)",
+finalCleaning:"இறுதி சுத்தம் முடிந்தது",doneRemaining:"செய்த வேலை மற்றும் மீதமுள்ள வேலை",
+removalToday:"இன்றைய அகற்றல்",removals:"அகற்றிய முறைகள்",material:"பொருள்",
+destination:"கொண்டு சென்ற இடம்",scaffold:"சாரம்",assemble:"அமைத்தல்",dismantle:"பிரித்தல்",
+completed:"முடிந்தது",sidesDone:"முடிந்த பக்கங்கள்",metal:"அகற்றிய உலோகம்",
+metalNote:"இரும்பு, அலுமினியம், மற்றவை",finalStage:"வேலையின் இறுதி கட்டத்தில் சரிபார்க்கவும்",
+wiring:"வயரிங்",faucet:"குழாய்",removed:"அகற்றப்பட்டது",notRemoved:"அகற்றப்படவில்லை",
+none:"இல்லை",equipment:"உபகரணங்கள்",useRental:"பயன்பாடு / வாடகை",
+returnedStorage:"திருப்பி கொடுத்தது / வைத்துள்ள இடம்",nextDay:"அடுத்த நாள்",
+workGoal:"வேலை மற்றும் இலக்கு",tools:"கருவிகள்",money:"பணம் (யென்)",use:"பயன்பாடு",
+footer:"பிளைவுட்டை அப்படியே விடவும். சாரத்தின் பக்கங்கள்: முன், பின், இடது, வலது.",
+copy:"அறிக்கையை நகலெடுக்கவும்",send:"அனுப்பவும்",sending:"அனுப்புகிறது...",sentBtn:"அனுப்பப்பட்டது",
+sendAgain:"மீண்டும் அனுப்பவும்",copied:"நகலெடுக்கப்பட்டது ✅",copyManual:"மேலுள்ள உரையைத் தேர்ந்து நகலெடுக்கவும்.",
+sentBoth:"✅ குழுவிற்கும் மின்னஞ்சலுக்கும் அனுப்பப்பட்டது. நன்றி!",
+sentEmail:"✅ மின்னஞ்சலில் அனுப்பப்பட்டது.\nLINE-க்கு வெளியே அறிக்கை குழுவில் சேராது — கீழுள்ள உரையை நகலெடுத்து குழுவில் போடவும்.",
+failed:"❌ அனுப்ப முடியவில்லை: {x}. மீண்டும் அனுப்பவும் அல்லது கீழுள்ள உரையை நகலெடுக்கவும்.",
+group:"LINE குழு",email:"மின்னஞ்சல்",
+days:["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"]}
+};
+
+let liffReady = false, lineDisplayName = "", emailSent = false, lineSent = false;
+let idioma = "pt";
+try { const salvo = localStorage.getItem("ficha-idioma"); if (I18N[salvo]) idioma = salvo; } catch (_) {}
+const $ = id => document.getElementById(id);
+const T = chave => I18N[idioma][chave] || I18N.pt[chave] || chave;
+
+function indiceDia(v) {
+  const p = String(v || "").split("-").map(Number);
+  if (p.length !== 3 || p.some(isNaN)) return -1;
+  return new Date(p[0], p[1] - 1, p[2]).getDay();
+}
+function atualizarDia() {
+  const i = indiceDia($("data").value);
+  $("dia-semana").textContent = i < 0 ? "" : T("days")[i];
+}
+function aplicarIdioma(novo) {
+  if (!I18N[novo]) novo = "pt";
+  idioma = novo;
+  try { localStorage.setItem("ficha-idioma", novo); } catch (_) {}
+  document.documentElement.lang = I18N[novo].html;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.lang === novo)));
+  atualizarDia();
+}
+document.querySelectorAll("[data-lang]").forEach(b =>
+  b.addEventListener("click", () => aplicarIdioma(b.dataset.lang)));
+
+const hoje = new Date();
+$("data").value = [hoje.getFullYear(), String(hoje.getMonth()+1).padStart(2,"0"),
+  String(hoje.getDate()).padStart(2,"0")].join("-");
+aplicarIdioma(idioma);
+$("data").addEventListener("change", atualizarDia);
+
+async function initLiff() {
+  if (!window.liff || CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
+  try {
+    await liff.init({ liffId: CONFIG.liffId });
+    liffReady = true;
+    if (liff.isLoggedIn()) {
+      try {
+        const p = await liff.getProfile();
+        lineDisplayName = (p && p.displayName) || "";
+        const campo = document.querySelector('[name="Líder"]');
+        if (campo && !campo.value && lineDisplayName) campo.value = lineDisplayName;
+      } catch (_) {}
+    }
+  } catch (_) { liffReady = false; }
+}
+const liffInitPromise = initLiff();
+function limpo(v) { return String(v == null ? "" : v).trim(); }
+
+/* Relatório pros administradores: mesma ordem da folha, japonês primeiro
+   (rótulos exatos da folha) + português, conforme CONFIG.relatorioIdioma.
+   Sem seletor na tela: funcionário só escolhe o idioma dele. */
+const SECOES = [
+  ["Obra e horário de trabalho", [
+    "Nº de ar-condicionados","Nº de aquecedores","Caminhão","Outro caminhão",
+    "Número do veículo","Nº de trabalhadores","Hora de chegada","Hora de saída"]],
+  ["Demolição interna", [
+    "Demolição interna — pessoas","Total de cômodos","Concluído hoje","Em andamento",
+    "Tipo de placa","Trabalho manual","Demolição com máquina",
+    "O que foi feito e o que falta","Nº de retiradas","Material","Destino"]],
+  ["Andaime", [
+    "Andaime — pessoas","Andaime","Lados já feitos",
+    "Metal retirado (ferro, alumínio, outros)","Fiação","Torneira",
+    "Uso / aluguel","Devolvido / local guardado"]],
+  ["Dia seguinte", [
+    "Trabalho e meta","Dia seguinte — pessoas","Ferramentas","Dinheiro (ienes)","Uso"]]
+];
+const CAMPO_DINHEIRO = "Dinheiro (ienes)";
+/* Rótulos exatos da folha do Max */
+const ROTULOS_JA = {
+  "Registro semanal de trabalho de demolição":"解体工事 週間作業記録",
+  "Líder":"班長","Nome da obra e endereço":"現場名・住所","Data":"日付",
+  "Obra e horário de trabalho":"現場・作業時間",
+  "Nº de ar-condicionados":"エアコン台数","Nº de aquecedores":"暖房器具台数",
+  "Caminhão":"トラック","Outro caminhão":"他","Número do veículo":"車番",
+  "Nº de trabalhadores":"作業員数","Hora de chegada":"到着時刻","Hora de saída":"退出時刻",
+  "Demolição interna":"内装解体","Demolição interna — pessoas":"人数",
+  "Total de cômodos":"部屋総数","Concluído hoje":"本日完了","Em andamento":"作業途中",
+  "Tipo de placa":"ボード種別","Trabalho manual":"手作業","Demolição com máquina":"重機解体",
+  "O que foi feito e o que falta":"実施内容・残作業","Nº de retiradas":"搬出回数",
+  "Material":"品目","Destino":"搬出先",
+  "Andaime":"足場","Andaime — pessoas":"人数","Lados já feitos":"作業済みの面",
+  "Metal retirado (ferro, alumínio, outros)":"搬出した金属（鉄・アルミ・その他）",
+  "Fiação":"配線","Torneira":"蛇口","Uso / aluguel":"使用・レンタル",
+  "Devolvido / local guardado":"返却済み・保管場所",
+  "Dia seguinte":"翌日","Trabalho e meta":"作業・目標","Dia seguinte — pessoas":"人数",
+  "Ferramentas":"工具","Dinheiro (ienes)":"現金（円）","Uso":"用途"
+};
+const OPCOES_JA = {
+  "Outro":"他","Gesso":"石膏","Compensado":"ベニヤ","Trabalho manual":"手作業",
+  "Começou":"着手","Metade da casa":"家屋半分","Até o piso":"床まで",
+  "Casa demolida":"家屋解体済","Fundação (concreto)":"基礎（コンクリート）",
+  "Limpeza final concluída":"最終清掃完了","Montar":"組立","Desmontar":"解体",
+  "Concluído":"完了","Em andamento":"作業途中","Retirado":"撤去済",
+  "Não retirado":"未撤去","Não tem":"なし"
+};
+const CAMPOS_OPCAO = new Set(["Caminhão","Tipo de placa","Trabalho manual",
+  "Demolição com máquina","Andaime","Fiação","Torneira"]);
+const RODAPE_PT = "Deixar o compensado como está. Lados do andaime: frente, atrás, esquerda, direita.";
+const RODAPE_JA = "ベニヤはそのまま残す。足場の面：正面・裏・左・右。";
+function modo() {
+  return ["ja-pt","ja","pt"].includes(CONFIG.relatorioIdioma) ? CONFIG.relatorioIdioma : "ja-pt";
+}
+function rotulo(campo) {          /* texto simples: japonês (português) */
+  const ja = ROTULOS_JA[campo] || campo;
+  return modo() === "ja" ? ja : modo() === "pt" ? campo : ja + " (" + campo + ")";
+}
+function valor(f, campo) {
+  let v = limpo(f[campo]);
+  if (!v) return "";
+  if (campo === CAMPO_DINHEIRO) return "¥" + Number(v).toLocaleString("ja-JP");
+  if (campo === "Dia da semana") {
+    const i = indiceDia(f["Data"]);
+    if (i < 0) return v;
+    return modo() === "ja" ? I18N.ja.days[i]
+      : modo() === "pt" ? I18N.pt.days[i] : I18N.ja.days[i] + " / " + I18N.pt.days[i];
+  }
+  if (CAMPOS_OPCAO.has(campo)) {
+    const ja = v.split(", ").map(x => OPCOES_JA[x] || x).join("・");
+    return modo() === "ja" ? ja : modo() === "pt" || ja === v ? v : ja + " / " + v;
+  }
+  return v;   /* número, hora ou texto livre: como escrito */
+}
+function cabecalho(f) {
+  return ["Líder","Nome da obra e endereço","Dia da semana","Data"]
+    .map(c => [c, valor(f, c)]).filter(x => x[1]);
+}
+function secoesPreenchidas(f) {
+  return SECOES.map(([titulo, campos]) =>
+    [titulo, campos.map(c => [c, valor(f, c)]).filter(x => x[1])])
+    .filter(([, itens]) => itens.length);
+}
+function linhaTexto(campo, v) {
+  if (campo === "Dia da semana") return v;
+  return v ? rotulo(campo) + ": " + v : rotulo(campo);
+}
+function montarRelatorio(f) {
+  const linhas = [rotulo("Registro semanal de trabalho de demolição"), ""];
+  cabecalho(f).forEach(([r, v]) => linhas.push(linhaTexto(r, v)));
+  secoesPreenchidas(f).forEach(([titulo, itens]) => {
+    linhas.push("", rotulo(titulo));
+    itens.forEach(([r, v]) => linhas.push(linhaTexto(r, v)));
+  });
+  linhas.push("", modo() === "ja" ? RODAPE_JA : modo() === "pt" ? RODAPE_PT
+    : RODAPE_JA + "\n" + RODAPE_PT);
+  return linhas.join("\n");
+}
+function montarFlex(f) {
+  const t = (s, o) => Object.assign({ type: "text", text: String(s).slice(0, 900),
+    wrap: true, size: "md", color: "#16242f" }, o || {});
+  /* Japonês em destaque, português pequeno e cinza na mesma linha */
+  const linha = (campo, v, o) => {
+    if (campo === "Dia da semana" || modo() !== "ja-pt")
+      return t(linhaTexto(campo, v), o);
+    return Object.assign({ type: "text", wrap: true, size: "md", color: "#16242f",
+      contents: [
+        { type: "span", text: (ROTULOS_JA[campo] || campo) + " ", weight: "bold" },
+        { type: "span", text: campo + (v ? ": " : ""), size: "sm", color: "#6b7a89" },
+        { type: "span", text: String(v).slice(0, 800) }
+      ] }, o || {});
+  };
+  const titulo = "Registro semanal de trabalho de demolição";
+  const conteudo = [t(modo() === "pt" ? titulo : ROTULOS_JA[titulo],
+    { weight: "bold", size: "lg" })];
+  if (modo() === "ja-pt")
+    conteudo.push(t(titulo, { size: "sm", color: "#6b7a89" }));
+  cabecalho(f).forEach(([r, v]) => conteudo.push(linha(r, v)));
+  secoesPreenchidas(f).forEach(([tituloSecao, itens]) => {
+    conteudo.push({ type: "separator", margin: "md" });
+    conteudo.push(linha(tituloSecao, "", { weight: "bold", color: "#048246", margin: "md" }));
+    itens.forEach(([r, v]) => {
+      if (r === CAMPO_DINHEIRO) {
+        conteudo.push({ type: "box", layout: "vertical", margin: "md", paddingAll: "14px",
+          backgroundColor: "#FFF1F2", cornerRadius: "md", borderWidth: "2px", borderColor: "#DC2626",
+          contents: [t((modo() === "pt" ? "Dinheiro" : modo() === "ja" ? "現金（円）"
+            : "現金（円）/ Dinheiro") + ": " + v,
+            { weight: "bold", size: "xl", color: "#B91C1C" })] });
+      } else conteudo.push(linha(r, v));
+    });
+  });
+  conteudo.push({ type: "separator", margin: "md" });
+  if (modo() !== "pt") conteudo.push(t(RODAPE_JA, { size: "sm", margin: "md" }));
+  if (modo() !== "ja") conteudo.push(t(RODAPE_PT, { size: "sm", color: "#6b7a89" }));
+  return {
+    type: "flex",
+    altText: ("解体工事 週間作業記録 — " + limpo(f["Líder"]) + " — " +
+      limpo(f["Nome da obra e endereço"])).slice(0, 400),
+    contents: { type: "bubble", size: "giga",
+      body: { type: "box", layout: "vertical", spacing: "sm", contents: conteudo } }
+  };
+}
+
+function mostrarRelatorio(texto) {
+  $("relatorio").textContent = texto;
+  $("relatorio").style.display = "block";
+  $("copiar").style.display = "block";
+}
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("relatorio").textContent); $("copiar").textContent = T("copied"); }
+  catch (_) { $("status").textContent = T("copyManual"); }
+});
+
+async function enviarEmail(f, relatorio) {
+  const data = Object.assign({}, f, {
+    "Relatório (texto)": relatorio,
+    "Nome no LINE": lineDisplayName || "-",
+    _subject: "解体工事 週間作業記録 - " + limpo(f["Líder"]) + " - " + limpo(f["Data"]),
+    _template: "table", _captcha: "false"
+  });
+  const r = await fetch(CONFIG.formSubmitUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(data)
+  });
+  if (!r.ok) throw new Error("FormSubmit " + r.status);
+}
+
+$("ficha").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, b = $("send"), s = $("status");
+  const f = {};
+  form.querySelectorAll("input[name], textarea[name]").forEach(el => {
+    if (el.type !== "radio" && el.type !== "checkbox") f[el.name] = el.value;
+  });
+  form.querySelectorAll("[data-campo]").forEach(grupo => {
+    f[grupo.dataset.campo] = [...grupo.querySelectorAll("input:checked")]
+      .map(x => x.value).join(", ");
+  });
+  const i = indiceDia(f["Data"]);
+  f["Dia da semana"] = i < 0 ? "" : I18N.pt.days[i];  /* dia traduzido na saída pela data */
+  const relatorio = montarRelatorio(f);
+  mostrarRelatorio(relatorio);
+  b.disabled = true; b.textContent = T("sending"); s.textContent = "";
+  await liffInitPromise;
+
+  const dentroDoLine = liffReady && window.liff && liff.isInClient();
+  let erroEmail = false, erroLine = false;
+  if (!emailSent) {
+    try { await enviarEmail(f, relatorio); emailSent = true; } catch (_) { erroEmail = true; }
+  }
+  if (dentroDoLine && !lineSent) {
+    try { await liff.sendMessages([montarFlex(f)]); lineSent = true; }
+    catch (_) { erroLine = true; }
+  }
+  if (dentroDoLine && emailSent && lineSent) {
+    s.textContent = T("sentBoth"); b.textContent = T("sentBtn");
+  } else if (!dentroDoLine && emailSent) {
+    s.textContent = T("sentEmail"); b.textContent = T("sentBtn");
+  } else {
+    const faltou = [erroLine ? T("group") : "", erroEmail ? T("email") : ""].filter(Boolean).join(" / ");
+    s.textContent = T("failed").replace("{x}", faltou);
+    b.disabled = false; b.textContent = T("sendAgain");
+  }
+  s.scrollIntoView({ behavior: "smooth" });
+});
+</script></body></html>
