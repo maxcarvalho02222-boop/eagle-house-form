@@ -1876,14 +1876,30 @@ function canvasJpeg(fonte, maximo, qualidade) {
     b ? ok({ blob: b, width: w, height: h }) : erro(new Error("não deu para reduzir a foto")),
     "image/jpeg", qualidade));
 }
+/* Qualidade p/ cliente sem travar quem lança: 2048px/0.88 (2400px pesaria
+   ~90% mais que os 1600px antigos, contra ~50% aqui; a viagem fixa do Apps
+   Script pesa mais que a diferença). Foto muito detalhada que passe de
+   2,6 MB é recodificada mais leve, para nunca bater no teto de 3 MB do
+   servidor nem prender o envio. Miniatura continua 360px. */
+async function fotoGrande(fonte) {
+  let g = await canvasJpeg(fonte, 2048, 0.88);
+  if (g.blob.size > 2600000) g = await canvasJpeg(fonte, 2048, 0.80);
+  if (g.blob.size > 2900000) g = await canvasJpeg(fonte, 1600, 0.85);
+  return g;
+}
+const respirar = () => new Promise(r =>
+  window.requestAnimationFrame ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0));
 async function adicionarFotos(files) {
   const lista = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
   let falhas = 0;
+  /* uma por vez, com respiro p/ a tela pintar o progresso entre fotos:
+     lote grande não congela o telefone nem segura memória de tudo junto */
   for (let i = 0; i < lista.length; i++) {
     $("foto-status").textContent = "Preparando foto " + (i + 1) + " de " + lista.length + "…";
+    await respirar();
     try {
       const fonte = await decodificarImagem(lista[i]);
-      const grande = await canvasJpeg(fonte, 1600, 0.85);
+      const grande = await fotoGrande(fonte);
       const mini = await canvasJpeg(fonte, 360, 0.75);
       if (fonte.close) fonte.close();
       envio.photos.push({
