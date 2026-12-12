@@ -120,6 +120,9 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #enviar-selecionadas{background:#06c755;color:#fff}
 #salvar-selecionadas{background:#0d2d45;color:#fff}
 #enviar-selecionadas:disabled,#salvar-selecionadas:disabled{background:#9ca3af}
+#acoes-fotos.com-apagar{grid-template-columns:1fr 1fr 1fr}
+#apagar-selecionadas{background:#fff;color:#c81e1e;border:2px solid #e3a3a3!important}
+#apagar-selecionadas:disabled{color:#9ca3af;border-color:#d1d5db!important}
 .dois-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dois-botoes .salvar{background:#0d2d45}
 .exportar-titulo{font-size:16px;color:#617384;margin-top:26px}
@@ -851,7 +854,8 @@ async function api(action, payload, opcoes) {
 
 /* ---------- permissões (capabilities do servidor; ele filtra tudo) ---------- */
 const CAPACIDADE = { saveFicha: "canWriteFichas", createWork: "canCreateWork",
-  archiveWork: "canArchive", restoreWork: "canArchive", export: "canExport" };
+  archiveWork: "canArchive", restoreWork: "canArchive", export: "canExport",
+  deletePhotos: "canDeletePhotos" };
 function pode(acao) {
   /* Hoje/Obras/Líderes: todo aprovado vê a aba; o SERVIDOR corta as listas
      (líder só recebe o dele). Escrever/arquivar/exportar: capabilities. */
@@ -883,7 +887,7 @@ function normFoto(p, ficha) {
   const o = { id: String(p.photoId || ""),
     fichaId: String(p.fichaId || (ficha && ficha.id) || ""),
     date: String((ficha && ficha.date) || "").slice(0, 10),
-    filename: "", mimeType: String(p.mime || "image/jpeg"),
+    filename: "", mimeType: String(p.mime || "image/jpeg"), createdBy: String(p.createdBy || ""),
     thumb: (state.photos.get(String(p.photoId || "")) || {}).thumb || "" };
   if (o.id) state.photos.set(o.id, Object.assign({}, state.photos.get(o.id), o));
   return o;
@@ -1081,7 +1085,7 @@ async function guardarCacheLocal(obras) {
   if (!subHash || !state.me || state.me.status !== "aprovado") return;
   const idHash = state.me.userId ? await sha256(state.me.userId) : "";
   const caps = {};
-  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport"]
+  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
   const guardado = {
     versao: CACHE_LOCAL_VERSAO, subHash: subHash,
@@ -1289,6 +1293,15 @@ function cartaoFicha(f, mostrarLider) {
     "</span><span class=\"yen\">" + esc(yen(f.money)) + "</span></div>" +
     "<div class=\"d\">" + esc(partes.join(" · ")) + "</div></button>";
 }
+/* Apagar foto salva: autor da ficha/foto apaga as próprias, admin qualquer
+   uma, ninguém a de outro. Isto só decide o botão; quem vale é o servidor.
+   Sem canDeletePhotos (backend antigo) o botão nem aparece. */
+function podeApagarFoto(p) {
+  if (!pode("deletePhotos")) return false;
+  if (state.capabilities.isAdmin) return true;
+  const eu = state.me && state.me.userId, ficha = state.fichas.get(p.fichaId);
+  return !!(eu && (p.createdBy === eu || (ficha && ficha.leaderId === eu)));
+}
 function gradeFotos(fotos, esperando) {
   state.selecao = { ativa: false, ids: new Set(), fotos: fotos, esperando: !!esperando };
   return "<div id=\"grade-fotos\">" + conteudoGrade() + "</div>";
@@ -1323,14 +1336,18 @@ function conteudoGrade() {
     (direto ? state.fotoBuscas : state.fotoTokenBuscas).has(id));
   /* Enviar e Salvar são ações diferentes (Max, 2026-12-12): nunca um botão só.
      Direto, várias fotos são imagens; ZIP é só o fallback, dito no botão. */
-  return barra + grade + "<div id=\"acoes-fotos\">" +
+  const escolhidas = sel.fotos.filter(p => sel.ids.has(p.id));
+  const apaga = escolhidas.length && escolhidas.every(podeApagarFoto);
+  return barra + grade + "<div id=\"acoes-fotos\"" + (apaga ? " class=\"com-apagar\"" : "") + ">" +
     "<button id=\"enviar-selecionadas\" data-action=\"enviar-selecionadas\"" +
     (carregando ? " disabled" : "") + ">" +
     (carregando ? "Carregando " + prontas + "/" + n + "…" : "Enviar (" + n + ")") + "</button>" +
     "<button id=\"salvar-selecionadas\" data-action=\"salvar-selecionadas\"" +
     (carregando ? " disabled" : "") + ">" +
     (n > 1 ? (direto ? "Salvar (" + n + ")" : "Salvar ZIP (" + n + ")") : "Salvar") +
-    "</button></div>";
+    "</button>" +
+    (apaga ? "<button id=\"apagar-selecionadas\" data-action=\"apagar-selecionadas\">Apagar (" + n + ")</button>" : "") +
+    "</div>";
 }
 function atualizarGrade() { const g = $("grade-fotos"); if (g) g.innerHTML = conteudoGrade(); }
 function seletorMes(m) {
@@ -1720,6 +1737,47 @@ async function exportarMes(kind, botao) {
     abrirDownload(d.downloadToken);
   });
 }
+async function apagarFotos(fotos, botao) {
+  const n = fotos.length;
+  if (!n) return null;
+  if (!confirm((n === 1 ? "Apagar esta foto do histórico?" :
+      "Apagar estas " + n + " fotos do histórico?") +
+      "\n\nA ficha continua. O arquivo vai para a lixeira do Drive e some daqui.")) return null;
+  const antes = botao ? botao.textContent : "";
+  if (botao) { botao.disabled = true; botao.textContent = "Apagando…"; }
+  try {
+    await garantirValidacao();   /* identidade do aparelho nunca apaga sem o servidor */
+    if (!fotos.every(podeApagarFoto))
+      throw new ErroApi("Só quem enviou a foto, o autor da ficha ou o administrador pode apagar.", "FORBIDDEN");
+    const apagadas = [], sumidas = [], falhas = [];
+    for (let i = 0; i < fotos.length; i += 50) {
+      const d = await api("deletePhotos",
+        { photoIds: fotos.slice(i, i + 50).map(p => p.id) }, { timeoutMs: 120000 });
+      apagadas.push.apply(apagadas, d.deletedPhotoIds || []);
+      sumidas.push.apply(sumidas, d.missingPhotoIds || []);
+      falhas.push.apply(falhas, d.failed || []);
+    }
+    const fora = new Set(apagadas.concat(sumidas));
+    fora.forEach(id => {
+      state.photos.delete(id); state.fotoFiles.delete(id); state.fotoBuscas.delete(id);
+      state.fotoTokens.delete(id); state.fotoTokenBuscas.delete(id);
+      state.fichas.forEach(f => {
+        if ((f.photos || []).some(p => p.id === id)) {
+          f.photos = f.photos.filter(p => p.id !== id);
+          f.photoCount = Math.max(0, numero(f.photoCount) - 1);
+        }
+      });
+    });
+    if (fora.size) {
+      invalidarDados(); aberturaBruta = null;   /* contagem velha não volta do aparelho */
+      guardarCacheLocal([...state.works.values()]);
+    }
+    if (falhas.length)
+      alert(falhas.length + (falhas.length === 1 ? " foto não foi apagada. " : " fotos não foram apagadas. ") +
+        "Ela continua no histórico. Toque de novo para tentar outra vez.");
+    return { fora: fora, falhas: falhas };
+  } finally { if (botao) { botao.disabled = false; botao.textContent = antes; } }
+}
 async function telaFoto(v, seq) {
   const p = state.photos.get(v.id) || { id: v.id, date: "", filename: "" };
   const ficha = state.fichas.get(p.fichaId);
@@ -1729,7 +1787,9 @@ async function telaFoto(v, seq) {
     "<button class=\"back\" data-action=\"voltar\">‹ Voltar</button>" +
     "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"Foto da obra\">" +
     "<div class=\"dois-botoes\"><button class=\"green\" data-action=\"enviar-foto\">Enviar</button>" +
-    "<button class=\"green salvar\" data-action=\"salvar-foto\">Salvar</button></div>", false);
+    "<button class=\"green salvar\" data-action=\"salvar-foto\">Salvar</button></div>" +
+    (podeApagarFoto(p)
+      ? "<button class=\"danger\" data-action=\"apagar-foto\">Apagar esta foto</button>" : ""), false);
   if (state.fotoFiles.has(p.id)) return desenhar(URL.createObjectURL(state.fotoFiles.get(p.id)));
   if (p.thumb) desenhar(p.thumb);   /* miniatura já vista na hora; a cheia troca depois */
   else carregando("Foto");
@@ -2180,6 +2240,14 @@ document.addEventListener("click", async e => {
     else if (acao === "salvar-selecionadas") {
       await salvarFotos(state.selecao.fotos.filter(p => state.selecao.ids.has(p.id)), botao);
       atualizarGrade(); }
+    else if (acao === "apagar-selecionadas") {
+      const r = await apagarFotos(state.selecao.fotos.filter(p => state.selecao.ids.has(p.id)), botao);
+      if (r) {
+        state.selecao.fotos = state.selecao.fotos.filter(p => !r.fora.has(p.id));
+        r.fora.forEach(x => state.selecao.ids.delete(x));
+        atualizarGrade();
+      }
+    }
     else if (acao === "exportar-ficha") await exportarFicha(id, botao);
     else if (acao === "exportar-mes") await exportarMes(id, botao);
     else if (acao === "enviar-foto") {
@@ -2187,6 +2255,11 @@ document.addEventListener("click", async e => {
     }
     else if (acao === "salvar-foto") {
       if (state.currentPhoto) await salvarFotos([state.currentPhoto], botao);
+    }
+    else if (acao === "apagar-foto") {
+      const foto = state.currentPhoto;
+      const r = foto && await apagarFotos([foto], botao);
+      if (r && r.fora.has(foto.id)) { state.toast = "Foto apagada do histórico. A ficha continua."; voltar(); }
     }
     else if (acao === "ver-foto-nova") verFotoNova(id);
     else if (acao === "fechar-foto-preview") { const c = $("foto-preview"); if (c) c.hidden = true; }
