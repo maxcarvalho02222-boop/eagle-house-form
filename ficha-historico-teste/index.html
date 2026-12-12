@@ -136,6 +136,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <div id="obra-caixa">
 <h2>1. Escolha a obra</h2>
 <p class="mut">Obra que já existe: escolha na lista. Primeira vez: toque em “+ Obra nova”, escreva nome e endereço uma vez — ela fica registrada ao enviar.</p>
+<p class="note" id="obra-aviso" role="alert" hidden></p>
 <label for="obra-escolha">Obra</label><select id="obra-escolha"></select>
 <div id="obra-nova-campos" hidden>
 <label for="nova-obra-nome">Nome da obra nova</label><input id="nova-obra-nome">
@@ -276,7 +277,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <p class="nota" id="foto-status" role="status"></p>
 </section>
 <div id="status" role="status"></div><pre id="relatorio"></pre><button id="copiar" type="button" data-i18n="copy"></button>
-<button id="enviar-sem-fotos" type="button" hidden>Enviar relatório sem as fotos que faltam</button>
+<button id="enviar-sem-fotos" type="button" hidden>Concluir sem as fotos que faltam</button>
 <button id="voltar-historico" type="button" data-action="voltar-historico" hidden>Voltar ao histórico</button>
 <div class="bar"><button id="send" type="submit" data-i18n="send"></button></div>
 </form>
@@ -925,11 +926,14 @@ function carregarLideres(seq) {
 }
 function carregarFichas(payload, seq) {
   return comCache("fichas:" + JSON.stringify(payload), async () => {
-    /* includeDados + paginação de verdade: "todo o histórico" não corta em 100 */
+    /* includeDados + includeFotos (só a ficha técnica das fotos, sem os
+       bytes) + paginação de verdade: "todo o histórico" não corta em 100 e
+       a grade não precisa de um getFicha por ficha. Backend antigo ignora
+       includeFotos; aí completarFotos() busca ficha a ficha, como antes. */
     const todas = []; let offset = 0, total = Infinity;
     while (offset < total) {
       const d = await api("listFichas",
-        Object.assign({}, payload, { includeDados: true, limit: 500, offset: offset }));
+        Object.assign({}, payload, { includeDados: true, includeFotos: true, limit: 500, offset: offset }));
       const pagina = d.fichas || [];
       total = numero(d.total);
       todas.push.apply(todas, pagina);
@@ -943,20 +947,47 @@ function carregarFichas(payload, seq) {
 function carregarFicha(id, seq) {
   return comCache("ficha:" + id, async () => normFicha((await api("getFicha", { fichaId: id })).ficha), seq);
 }
+let thumbsEmLote = true;   /* vira false se o servidor ainda for o antigo */
+function porMiniatura(x, base64) {
+  if (!base64) return;
+  x.thumb = String(base64).startsWith("data:") ? String(base64) : "data:image/jpeg;base64," + base64;
+  state.photos.set(x.id, x);
+}
+async function miniaturasUmaAUma(fotos) {
+  /* caminho de sempre (backend antigo): getPhoto individual, 6 por vez */
+  for (let i = 0; i < fotos.length; i += 6) {
+    await Promise.all(fotos.slice(i, i + 6).map(async x => {
+      try { porMiniatura(x, (await api("getPhoto", { photoId: x.id, variant: "thumb" })).base64); }
+      catch (_) { /* foto sem miniatura continua tocável */ }
+      x._thumbBuscando = false;
+    }));
+    atualizarGrade();
+  }
+}
 function carregarMiniaturas(fotos) {
-  /* Preguiçosas e SEM bloquear a tela: texto e botões já estão de pé, cada
-     miniatura entra quando chega (6 por vez). Já vista não busca de novo. */
+  /* Preguiçosas e SEM bloquear a tela: texto e botões já estão de pé e as
+     miniaturas entram quando chegam, em lotes de 24 numa viagem só
+     (getThumbs aceita até 30). Já vista não busca de novo. Se o servidor
+     ainda não conhecer getThumbs, cai no getPhoto individual de sempre e
+     não tenta o lote outra vez nesta sessão. */
   const faltam = fotos.filter(x => !x.thumb && !x._thumbBuscando);
   faltam.forEach(x => { x._thumbBuscando = true; });
   (async () => {
-    for (let i = 0; i < faltam.length; i += 6)
-      await Promise.all(faltam.slice(i, i + 6).map(async x => {
-        try {
-          const d = await api("getPhoto", { photoId: x.id, variant: "thumb" });
-          if (d.base64) { x.thumb = "data:image/jpeg;base64," + d.base64; state.photos.set(x.id, x); }
-        } catch (_) { /* foto sem miniatura continua tocável */ }
-        x._thumbBuscando = false;
-      })).then(() => atualizarGrade());
+    if (!thumbsEmLote) return miniaturasUmaAUma(faltam);
+    for (let i = 0; i < faltam.length; i += 24) {
+      const lote = faltam.slice(i, i + 24);
+      try {
+        const d = await api("getThumbs", { photoIds: lote.map(x => x.id) }, { timeoutMs: 60000 });
+        lote.forEach(x => { porMiniatura(x, (d.thumbs || {})[x.id]); x._thumbBuscando = false; });
+        atualizarGrade();
+      } catch (e) {
+        if (e && e.code === "UNKNOWN_ACTION") {
+          thumbsEmLote = false;
+          return miniaturasUmaAUma(faltam.slice(i));   /* este lote e o resto */
+        }
+        lote.forEach(x => { x._thumbBuscando = false; });   /* rede: sem martelar foto a foto */
+      }
+    }
   })();
   return fotos;
 }
@@ -976,6 +1007,145 @@ function preencherGradeFotos(fichas, seq) {
     state.selecao = { ativa: false, ids: new Set(), fotos: fotos };
     atualizarGrade(); carregarMiniaturas(fotos);
   }).catch(() => {});
+}
+
+/* ---------- abertura rápida: bootstrap + cache local mínimo ----------
+   Uma viagem só (bootstrap) traz pessoa, permissões, obras, líderes e as
+   fichas de hoje, e semeia o cache da sessão — tocar nas abas não refaz
+   chamada nenhuma. Servidor antigo (UNKNOWN_ACTION) volta ao caminho de
+   sempre (me + listas), para o frontend poder subir antes do backend.
+   Para preencher ficha sem esperar o Google depois da 1ª vez fica no
+   aparelho SÓ: versão, hash SHA-256 do sub do LINE, nome/papel da pessoa
+   aprovada (com hash do id, nunca o id), permissões, obras ativas mínimas
+   e a data. Token e sub puro nunca são guardados. Sem sub decodificado,
+   não há cache local. O cache só adianta a tela: quem vale é o servidor,
+   conferido em segundo plano ao abrir e, se faltar, antes de salvar. */
+const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
+let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
+async function sha256(texto) {
+  try {
+    if (!texto || !window.crypto || !crypto.subtle) return "";
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(texto)));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  } catch (_) { return ""; }
+}
+async function lerSubHash() {
+  let sub = "";
+  try {
+    const d = window.liff && liff.getDecodedIDToken ? liff.getDecodedIDToken() : null;
+    sub = (d && d.sub) || "";
+  } catch (_) {}
+  subHash = sub ? await sha256(sub) : "";
+  return subHash;
+}
+function apagarCacheLocal() {
+  try { localStorage.removeItem(CACHE_LOCAL_CHAVE); } catch (_) {}
+  idHashCache = "";
+}
+async function guardarCacheLocal(obras) {
+  if (!subHash || !state.me || state.me.status !== "aprovado") return;
+  const idHash = state.me.userId ? await sha256(state.me.userId) : "";
+  const caps = {};
+  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport"]
+    .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
+  try {
+    localStorage.setItem(CACHE_LOCAL_CHAVE, JSON.stringify({
+      versao: CACHE_LOCAL_VERSAO, subHash: subHash,
+      me: { displayName: String(state.me.displayName || ""), role: String(state.me.role || ""),
+        status: "aprovado", idHash: idHash },
+      capabilities: caps,
+      obras: (obras || []).filter(w => w.status === "active")
+        .map(w => ({ obraId: w.id, nome: w.name, endereco: w.address, status: "ativa" })),
+      data: isoLocal()
+    }));
+  } catch (_) {}
+  if (idHash) idHashCache = idHash;
+}
+function lerCacheLocal() {
+  if (!subHash) return null;
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(CACHE_LOCAL_CHAVE) || "null"); } catch (_) {}
+  if (!c) return null;
+  if (c.versao !== CACHE_LOCAL_VERSAO || c.subHash !== subHash || !c.me ||
+      c.me.status !== "aprovado" || !Array.isArray(c.obras)) {
+    apagarCacheLocal();   /* outra pessoa/versão: não usa e não deixa no aparelho */
+    return null;
+  }
+  return c;
+}
+function semearCache(chave, dados) { state.cache.set(chave, { dados: dados, em: Date.now() }); }
+function jaEmCache(chave) { return (state.cache.get(chave) || {}).dados !== undefined; }
+function aplicarAbertura(d, dia) {
+  state.me = d.user || {}; state.capabilities = d.capabilities || {};
+  if (state.me.status !== "aprovado") return null;   /* pendente/bloqueado: só user+capabilities */
+  let obras = null;
+  if (Array.isArray(d.obras)) {
+    obras = d.obras.map(normObra).filter(w => w.id); semearCache("obras", obras);
+  }
+  if (Array.isArray(d.leaders))
+    semearCache("lideres", d.leaders.map(normLider).filter(l => l.id)
+      .sort((a, b) => a.name.localeCompare(b.name)));
+  if (d.hoje && Array.isArray(d.hoje.fichas))
+    semearCache("fichas:" + JSON.stringify({ date: dia }),
+      d.hoje.fichas.map(normFicha).filter(f => f.id)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date))));
+  return obras;
+}
+async function buscarBootstrap(dia) {
+  try { return await api("bootstrap", { date: dia }); }
+  catch (e) { if (e && e.code === "UNKNOWN_ACTION") return null; throw e; }
+}
+function erroFinal(mensagem, codigo) {
+  const e = new ErroApi(mensagem, codigo); e.final = true; return e;
+}
+function telaDoStatus() {
+  if (state.me && state.me.status === "pendente") return telaPendente(state.me);
+  return telaSimples("Sem acesso",
+    "Seu acesso ao histórico não está liberado. Fale com o responsável.");
+}
+/* Conferência com o servidor depois de abrir pelo cache local (e a mesma
+   que o salvar espera/repete). Pendente, bloqueado ou outra pessoa: o
+   cache some e entra a tela certa. Nome e obras novos entram sem apagar
+   o que já foi digitado. */
+function validarComServidor() {
+  if (validadoServidor) return Promise.resolve();
+  if (validacaoEmCurso) return validacaoEmCurso;
+  validacaoEmCurso = (async () => {
+    const dia = isoLocal();
+    let d = await buscarBootstrap(dia);
+    if (!d) {   /* servidor antigo: me + obras, como sempre */
+      const [eu, lista] = await Promise.all([api("me", {}),
+        api("listWorks", { includeArchived: true }).catch(() => null)]);
+      d = { user: eu.user, capabilities: eu.capabilities, obras: lista ? lista.obras : undefined };
+      if ((d.user || {}).status === "aprovado" && !Array.isArray(d.obras))
+        throw new ErroApi("Não deu para conferir as obras no servidor.", "REDE");
+    }
+    const idServidor = d.user && d.user.userId ? await sha256(d.user.userId) : "";
+    const outro = !!(idHashCache && idServidor && idHashCache !== idServidor);
+    const obras = aplicarAbertura(d, dia);
+    validadoServidor = true;
+    if (state.me.status !== "aprovado") {
+      apagarCacheLocal(); telaDoStatus();
+      throw erroFinal("Seu acesso ao histórico não está liberado.", "SEM_ACESSO");
+    }
+    if (outro) {
+      apagarCacheLocal(); await guardarCacheLocal(obras || []);
+      state.novaPronta = false;   /* ficha limpa, na pessoa certa */
+      if (state.view.name !== "nova" || !pode("saveFicha")) state.view = primeiraTelaPermitida();
+      await render();
+      throw erroFinal("A conta reconhecida mudou. Confira a ficha antes de enviar.", "OUTRO_USUARIO");
+    }
+    await guardarCacheLocal(obras || (state.cache.get("obras") || {}).dados || []);
+    if (obras && state.view.name === "nova" && !$("nova-wrap").hidden) atualizarNovaValidada(obras);
+  })().finally(() => { validacaoEmCurso = null; });
+  return validacaoEmCurso;
+}
+async function garantirValidacao() {
+  /* antes de salvar: espera a conferência em curso; se ela caiu (rede),
+     repete uma vez — nunca envia com identidade ou obra velhas */
+  if (validadoServidor) return;
+  try { await validarComServidor(); }
+  catch (e) { if (e && e.final) throw e; await validarComServidor(); }
 }
 
 /* ---------- telas (Hoje / Obras / Líderes, como o protótipo aprovado) ---------- */
@@ -1122,8 +1292,8 @@ async function render() {
   }
 }
 async function telaHoje(seq) {
-  carregando("Fichas dos líderes");
   const dia = isoLocal();
+  if (!jaEmCache("fichas:" + JSON.stringify({ date: dia }))) carregando("Fichas dos líderes");
   const fichas = await carregarFichas({ date: dia }, seq);
   if (!atual(seq)) return;
   const total = fichas.reduce((a, f) => a + numero(f.money), 0);
@@ -1139,7 +1309,7 @@ async function telaHoje(seq) {
 }
 async function telaObras(v, seq) {
   const arq = v.name === "arquivadas";
-  carregando(arq ? "Arquivadas" : "Obras");
+  if (!jaEmCache("obras")) carregando(arq ? "Arquivadas" : "Obras");
   const obras = (await carregarObras(arq ? "archived" : "active", seq))
     .filter(w => w.status === (arq ? "archived" : "active"))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -1203,7 +1373,7 @@ async function telaObra(v, seq) {
   if (v.tab === "fotos") preencherGradeFotos(fichas, seq);
 }
 async function telaLideres(seq) {
-  carregando("Líderes");
+  if (!jaEmCache("lideres")) carregando("Líderes");
   const lideres = await carregarLideres(seq);
   if (!atual(seq)) return;
   casca("Histórico · Líderes", "toque num nome para ver o histórico da pessoa", abas("lideres") +
@@ -1258,7 +1428,10 @@ async function telaFicha(v, seq) {
   const resumo = state.fichas.get(v.id);
   let f = emCache || (resumo && Object.keys(resumo.fields || {}).length ? resumo : null);
   if (!f) { carregando("Ficha"); f = await carregarFicha(v.id, seq); }
-  else if (!emCache) carregarFicha(v.id).then(() => { if (atual(seq)) render(); }).catch(() => {});
+  /* lista com includeFotos já trouxe campos + fotos: nenhum getFicha.
+     Só o backend antigo (foto contada, sem a lista dela) precisa da viagem. */
+  else if (!emCache && f.photoCount > f.photos.length)
+    carregarFicha(v.id).then(() => { if (atual(seq)) render(); }).catch(() => {});
   if (!atual(seq)) return;
   const d = Object.assign({}, f.fields);
   if (!d["Data"]) d["Data"] = f.date;
@@ -1474,7 +1647,8 @@ async function telaFoto(v, seq) {
 /* ---------- nova ficha: obra, fotos no celular, salvar, grupo/e-mail ---------- */
 function envioNovo() {
   return { clientUuid: novoUuid(), workClientUuid: novoUuid(), workId: "", fichaId: "",
-    fields: null, reportText: "", photos: [], marcasPendentes: [], enviando: false, concluido: false };
+    fields: null, reportText: "", photos: [], marcasPendentes: [], enviando: false, concluido: false,
+    semFotosFaltantes: false };
 }
 let envio = envioNovo();
 
@@ -1499,6 +1673,41 @@ function sincronizarObra() {
     site.value = w ? [w.name, w.address].filter(Boolean).join(" · ") : "";
   }
 }
+function preencherObrasNova(obras, escolhido) {
+  const sel = $("obra-escolha");
+  sel.textContent = "";
+  const vazio = document.createElement("option");
+  vazio.value = ""; vazio.textContent = "— Escolha a obra —"; sel.appendChild(vazio);
+  [...obras].sort((a, b) => a.name.localeCompare(b.name)).forEach(w => {
+    const o = document.createElement("option");
+    o.value = w.id; o.textContent = w.name + (w.address ? " — " + w.address : "");
+    sel.appendChild(o);
+  });
+  if (pode("createWork")) {
+    const o = document.createElement("option");
+    o.value = "__nova__"; o.textContent = "+ Obra nova"; sel.appendChild(o);
+  }
+  sel.value = escolhido && [...sel.options].some(o => o.value === escolhido) ? escolhido : "";
+  return sel.value;
+}
+/* O servidor respondeu depois de a ficha já estar aberta pelo cache local:
+   nome e lista de obras atualizam NO LUGAR — nada do que a pessoa digitou
+   (campos, fotos, obra nova escrita) é tocado. Só a obra escolhida que
+   sumiu ou foi arquivada sai, com aviso na tela. */
+function atualizarNovaValidada(obras) {
+  if (envio.fichaId) return;
+  const escolha = $("obra-escolha").value, aviso = $("obra-aviso");
+  const ficou = preencherObrasNova(obras.filter(w => w.status === "active"), escolha);
+  if (escolha && ficou !== escolha) {
+    aviso.textContent = (escolha === "__nova__"
+      ? "Criar obra nova não está liberado para você agora. "
+      : obras.some(w => w.id === escolha && w.status === "archived")
+        ? "A obra escolhida foi arquivada. " : "A obra escolhida não está mais na lista. ") +
+      "Escolha outra obra — o resto da ficha ficou como estava.";
+    aviso.hidden = false;
+  } else aviso.hidden = true;
+  aplicarIdentidade(); sincronizarObra();
+}
 async function telaNova(v, seq) {
   $("app").hidden = false; if (!(state.cache.get("obras") || {}).dados) carregando("Nova ficha");
   if (!state.novaPronta || envio.concluido) reiniciarNova();
@@ -1506,21 +1715,7 @@ async function telaNova(v, seq) {
   if (!envio.fichaId) obras = (await carregarObras("active", seq)).filter(w => w.status === "active");
   if (!atual(seq)) return;
   if (!envio.fichaId) {
-    const sel = $("obra-escolha"), escolhido = v.workId || ""; /* genérica: nunca pré-escolhe */
-    sel.textContent = "";
-    const vazio = document.createElement("option");
-    vazio.value = ""; vazio.textContent = "— Escolha a obra —"; sel.appendChild(vazio);
-    obras.sort((a, b) => a.name.localeCompare(b.name)).forEach(w => {
-      const o = document.createElement("option");
-      o.value = w.id; o.textContent = w.name + (w.address ? " — " + w.address : "");
-      sel.appendChild(o);
-    });
-    if (pode("createWork")) {
-      const o = document.createElement("option");
-      o.value = "__nova__"; o.textContent = "+ Obra nova"; sel.appendChild(o);
-    }
-    if (escolhido && [...sel.options].some(o => o.value === escolhido)) sel.value = escolhido;
-    else sel.value = "";
+    preencherObrasNova(obras, v.workId || ""); /* genérica: nunca pré-escolhe */
     sincronizarObra();
   }
   aplicarIdentidade();
@@ -1539,6 +1734,7 @@ function reiniciarNova() {
   $("foto-status").textContent = ""; $("foto-progresso").hidden = true;
   $("enviar-sem-fotos").hidden = true; $("voltar-historico").hidden = true;
   $("nova-obra-nome").value = ""; $("nova-obra-endereco").value = "";
+  $("obra-aviso").hidden = true; $("obra-aviso").textContent = "";
   mostrarFotosNovas();
 }
 function mostrarFotosNovas() {
@@ -1630,6 +1826,7 @@ function travarFicha() {
 }
 async function salvarNoHistorico() {
   if (envio.fichaId) return;
+  await garantirValidacao();   /* cache local nunca salva sem o servidor confirmar */
   sincronizarObra();
   const sel = $("obra-escolha");
   if (!sel.value) throw new ErroApi("Escolha a obra primeiro.", "SEM_OBRA");
@@ -1660,28 +1857,40 @@ async function salvarNoHistorico() {
     mostrarRelatorio(envio.reportText); }
   if (salvo.lineSent) lineSent = true;
   if (salvo.emailSent) emailSent = true;
-  invalidarDados(); travarFicha();
+  invalidarDados(); guardarCacheLocal([...state.works.values()]); travarFicha();
 }
 async function subirFotos() {
   const pendentes = envio.photos.filter(p => p.status !== "enviada");
   const barra = $("foto-progresso");
   barra.hidden = !envio.photos.length; barra.max = Math.max(1, envio.photos.length);
-  barra.value = envio.photos.length - pendentes.length;
-  for (const p of pendentes) {
-    $("foto-status").textContent = "Enviando foto " + (barra.value + 1) + " de " + envio.photos.length + "…";
-    try {
-      /* nome claro do arquivo é gerado no servidor, na exportação */
-      await api("uploadPhoto", {
-        fichaId: envio.fichaId, clientUuid: p.clientUuid,
-        jpegBase64: await blobParaBase64(p.blob),
-        thumbBase64: await blobParaBase64(p.thumbnailBlob),
-        width: p.width, height: p.height
-      }, { timeoutMs: 120000 });
-      p.status = "enviada"; p.error = "";
-    } catch (e) { p.status = "falhou"; p.error = e && e.message ? e.message : "falhou"; }
-    barra.value = envio.photos.filter(x => x.status === "enviada").length;
+  const jaSubiram = envio.photos.length - pendentes.length;
+  let terminadas = 0, proxima = 0;
+  const progresso = () => {
+    barra.value = jaSubiram + terminadas;   /* progresso de verdade, foto a foto */
+    if (pendentes.length) $("foto-status").textContent =
+      envio.photos.filter(x => x.status === "enviada").length + " de " + envio.photos.length +
+      " fotos subiram" + (terminadas < pendentes.length
+        ? " · enviando as outras — mantenha esta tela aberta." : ".");
     mostrarFotosNovas();
-  }
+  };
+  progresso();
+  /* 3 por vez: nem uma viagem esperando a outra, nem tudo junto no celular */
+  await Promise.all(Array.from({ length: Math.min(3, pendentes.length) }, async () => {
+    while (proxima < pendentes.length) {
+      const p = pendentes[proxima++];
+      try {
+        /* nome claro do arquivo é gerado no servidor, na exportação */
+        await api("uploadPhoto", {
+          fichaId: envio.fichaId, clientUuid: p.clientUuid,
+          jpegBase64: await blobParaBase64(p.blob),
+          thumbBase64: await blobParaBase64(p.thumbnailBlob),
+          width: p.width, height: p.height
+        }, { timeoutMs: 120000 });
+        p.status = "enviada"; p.error = "";
+      } catch (e) { p.status = "falhou"; p.error = e && e.message ? e.message : "falhou"; }
+      terminadas++; progresso();
+    }
+  }));
   const falhas = envio.photos.filter(p => p.status === "falhou");
   $("foto-status").textContent = !envio.photos.length ? "" : falhas.length
     ? falhas.length + " foto(s) não subiram. A ficha está salva — toque ENVIAR DE NOVO para tentar só as fotos que faltam."
@@ -1746,32 +1955,48 @@ async function enviarFichaCompleta(pularFotos) {
   const b = $("send"), s = $("status");
   b.disabled = true; b.textContent = T("sending");
   try {
+    if (pularFotos) envio.semFotosFaltantes = true;
     s.textContent = envio.fichaId ? "Continuando de onde parou…" : "Salvando a ficha no histórico…";
     await salvarNoHistorico();               /* 1) ficha primeiro, sempre */
-    if (!pularFotos) {
-      const falhas = await subirFotos();      /* 2) fotos; falha não perde a ficha */
-      if (falhas) {
-        s.textContent = "✅ Ficha salva no histórico. " + falhas +
-          " foto(s) não subiram.\nToque ENVIAR DE NOVO para tentar as fotos outra vez, ou envie o relatório sem as fotos que faltam.";
-        $("enviar-sem-fotos").hidden = false;
-        b.disabled = false; b.textContent = T("sendAgain");
-        s.scrollIntoView({ behavior: "smooth" }); return;
-      }
+    s.textContent = "Enviando para o grupo e por e-mail…";
+    const r = await enviarGrupoEEmail();     /* 2) relatório, antes das fotos */
+    const pronto = emailSent && (lineSent || !r.emConversa);
+    const faltou = [!lineSent && r.emConversa ? T("group") : "", !emailSent ? T("email") : ""]
+      .filter(Boolean).join(" / ");
+    /* 3) fotos por último, 3 por vez. Fechar no meio não perde a ficha nem
+       o relatório — só as fotos que ainda não subiram ficam fora deste
+       envio, e a tela diz isso sem assustar. Flags por canal + estado de
+       cada foto fazem o ENVIAR DE NOVO tentar só o que falta: foto que
+       falha nunca remanda grupo nem e-mail. */
+    let falhas = envio.photos.filter(x => x.status !== "enviada").length;
+    if (!envio.semFotosFaltantes && falhas) {
+      s.textContent = (pronto ? "✅ Ficha e relatório já enviados. " : "✅ Ficha salva no histórico. ") +
+        "Agora as fotos — mantenha esta tela aberta até terminar.\n" +
+        (pronto ? "Se fechar agora, a ficha e o relatório ficam; "
+                : "Se fechar agora, a ficha fica salva; ") +
+        "só as fotos que ainda não subiram não entram neste envio.";
+      falhas = await subirFotos();
+    }
+    if (falhas && !envio.semFotosFaltantes) {
+      s.textContent = "✅ Ficha salva" + (pronto ? " e relatório enviado" : " no histórico") + ". " +
+        falhas + " foto(s) não subiram." +
+        (faltou ? "\nTambém falta: " + faltou + "." : "") +
+        "\nToque ENVIAR DE NOVO para tentar só o que falta" +
+        (pronto ? " (o grupo e o e-mail não vão outra vez)" : "") + ", ou conclua sem as fotos que faltam.";
+      $("enviar-sem-fotos").hidden = false;
+      b.disabled = false; b.textContent = T("sendAgain");
+      s.scrollIntoView({ behavior: "smooth" }); return;
     }
     $("enviar-sem-fotos").hidden = true;
-    s.textContent = "Enviando para o grupo e por e-mail…";   /* 3) grupo/e-mail */
-    const r = await enviarGrupoEEmail();
-    const pronto = emailSent && (lineSent || !r.emConversa);
     if (pronto && !envio.marcasPendentes.length) {
       envio.concluido = true;
-      s.textContent = lineSent ? T("sentBoth") : "✅ Ficha salva no histórico.";
+      s.textContent = falhas ? "✅ Ficha salva e relatório enviado, sem as fotos que faltavam."
+        : lineSent ? T("sentBoth") : "✅ Ficha salva no histórico.";
       b.textContent = T("sentBtn"); $("voltar-historico").hidden = false;
     } else if (pronto) {
       s.textContent = "✅ Enviado. Falta só confirmar no histórico — toque ENVIAR DE NOVO (não manda outra vez para o grupo nem para o e-mail).";
       b.disabled = false; b.textContent = T("sendAgain");
     } else {
-      const faltou = [!lineSent && r.emConversa ? T("group") : "", !emailSent ? T("email") : ""]
-        .filter(Boolean).join(" / ");
       s.textContent = "✅ Ficha salva no histórico.\n" + T("failed").replace("{x}", faltou) +
         "\nMotivo: " + (r.erroLine || r.erroEmail || liffInitError || "desconhecido") +
         (r.contexto ? "\nAberto de: " + r.contexto : "") +
@@ -1855,7 +2080,7 @@ document.addEventListener("click", async e => {
       botao.disabled = true;
       state.obraNovaUuid = state.obraNovaUuid || novoUuid();
       const d = await api("createWork", { clientUuid: state.obraNovaUuid, nome: nome, endereco: endereco });
-      normObra(d.obra); invalidarDados(); state.obraNovaUuid = "";
+      normObra(d.obra); invalidarDados(); guardarCacheLocal([...state.works.values()]); state.obraNovaUuid = "";
       state.toast = "Obra criada: " + nome; render();
     }
     else if (acao === "arquivar" || acao === "restaurar") {
@@ -1866,7 +2091,7 @@ document.addEventListener("click", async e => {
         : "Restaurar " + w.name + " para as obras ativas?")) return;
       botao.disabled = true;
       await api(arquivar ? "archiveWork" : "restoreWork", { obraId: w.id });
-      w.status = arquivar ? "archived" : "active"; invalidarDados();
+      w.status = arquivar ? "archived" : "active"; invalidarDados(); guardarCacheLocal([...state.works.values()]);
       state.toast = arquivar ? w.name + " foi para Arquivadas. Nada foi apagado." : w.name + " voltou para as ativas.";
       ir({ name: arquivar ? "obras" : "arquivadas" }, { limpar: true, substituir: true });
     }
@@ -1936,25 +2161,53 @@ async function iniciar() {
       "A ficha de sempre continua normal — avise o responsável pelo histórico.");
   }
   try {
-    /* me e os dados da primeira tela viajam JUNTOS, não um esperando o outro.
-       Se a pessoa ainda não estiver aprovada, o servidor recusa os dados e
-       a tela de aprovação sai do me, como antes. */
+    await lerSubHash();
     const pedida = pedidaNome();
+    /* Nova ficha depois da 1ª vez: abre NA HORA pelo cache local mínimo,
+       sem esperar o Google; o bootstrap confere em segundo plano e corrige
+       nome/obras (ou troca a tela, se o acesso mudou). */
+    if (pedida === "nova") {
+      const c = lerCacheLocal();
+      if (c && (c.capabilities || {}).canWriteFichas) {
+        state.me = { displayName: c.me.displayName, role: c.me.role, status: "aprovado" };
+        state.capabilities = c.capabilities || {}; idHashCache = c.me.idHash || "";
+        semearCache("obras", c.obras.map(normObra).filter(w => w.id));
+        state.view = { name: "nova" }; state.stack = [];
+        await render();
+        validarComServidor().catch(() => {});   /* salvar espera/repete se faltar */
+        return;
+      }
+    }
+    /* Abertura padrão/histórico (e a 1ª vez): UMA chamada só. O bootstrap
+       semeia obras, líderes e hoje — nada de prefetch refazendo viagens. */
+    const dia = isoLocal(), abertura = await buscarBootstrap(dia);
+    if (abertura) {
+      const obras = aplicarAbertura(abertura, dia); validadoServidor = true;
+      if (state.me.status !== "aprovado") { apagarCacheLocal(); return telaDoStatus(); }
+      await guardarCacheLocal(obras || []);
+      state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
+      await render();
+      return;
+    }
+    /* Servidor antigo (bootstrap UNKNOWN_ACTION): caminho de sempre —
+       me e os dados da primeira tela viajam JUNTOS. Se a pessoa ainda não
+       estiver aprovada, o servidor recusa os dados e a tela de aprovação
+       sai do me, como antes. */
     const adiantado = (["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida)
       ? carregarLideres()
       : ["obras", "nova"].includes(pedida) ? carregarObras("all")
       : carregarFichas({ date: isoLocal() })).catch(() => null);
     const d = await api("me", {});
     state.me = d.user || {}; state.capabilities = d.capabilities || {};
-    if (state.me.status === "pendente") return telaPendente(state.me);
-    if (state.me.status !== "aprovado")
-      return telaSimples("Sem acesso", "Seu acesso ao histórico não está liberado. Fale com o responsável.");
+    validadoServidor = true;
+    if (state.me.status !== "aprovado") { apagarCacheLocal(); return telaDoStatus(); }
     state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
     await adiantado;
     await render();
     /* abas vizinhas em segundo plano: tocar nelas abre na hora */
-    [() => carregarObras("all"), () => carregarLideres(),
-     () => carregarFichas({ date: isoLocal() })].forEach(f => f().catch(() => {}));
+    carregarObras("all").then(obras => guardarCacheLocal(obras)).catch(() => {});
+    [() => carregarLideres(), () => carregarFichas({ date: isoLocal() })]
+      .forEach(f => f().catch(() => {}));
   } catch (e) {
     if (e && /PENDING|PENDENTE|APPROVAL|APROVACAO|APROVAÇÃO/i.test(String(e.code || "")))
       return telaPendente(e.data || {});
