@@ -107,6 +107,21 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #pessoa-topo small{color:#6b7a89;font-weight:700}
 #pessoa-nome{font-size:34px;line-height:1.15;font-weight:900;word-break:break-word}
 #pessoa-nome.longo{font-size:24px}#pessoa-nome.muito-longo{font-size:19px}
+.sel-barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.sel-barra .pill{min-height:48px;color:#087a38}
+.sel-contador{font-weight:900;color:#435363;margin-left:auto}
+.ph .marca{position:absolute;right:7px;top:7px;left:auto;bottom:auto;width:32px;height:32px;border-radius:50%;background:#fff;border:2.5px solid #fff;box-shadow:0 1px 5px #0008;color:#fff;font-size:20px;line-height:28px;text-align:center;text-shadow:none}
+.ph.marcada{outline:4px solid #06c755;outline-offset:-4px}
+.ph.marcada .marca{background:#06c755}
+.ph.marcada img{opacity:.78}
+#acoes-fotos{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(528px,calc(100% - 32px));display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:12}
+#acoes-fotos button{border:0;border-radius:15px;padding:18px 8px;font-size:18px;font-weight:900;box-shadow:0 8px 24px #0003}
+#enviar-selecionadas{background:#06c755;color:#fff}
+#salvar-selecionadas{background:#0d2d45;color:#fff}
+#enviar-selecionadas:disabled{background:#9ca3af}
+.dois-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dois-botoes .salvar{background:#0d2d45}
+.exportar-titulo{font-size:16px;color:#617384;margin-top:26px}
 #ficha-real input[name="Líder"]{background:#eef2f5;font-weight:800}
 </style></head><body>
 <!-- CÓPIA SEPARADA do histórico real. Não é a ficha viva e não foi publicada.
@@ -711,7 +726,8 @@ async function enviarEmail(f, relatorio, meta) {
 const state = {
   me: null, view: { name: "hoje" }, stack: [], toast: "", seq: 0,
   works: new Map(), leaders: new Map(), fichas: new Map(), photos: new Map(),
-  capabilities: {}, prepared: null, currentPhoto: null, novaPronta: false
+  capabilities: {}, currentPhoto: null, novaPronta: false,
+  selecao: null, fotoFiles: new Map(), fotoBuscas: new Map()
 };
 let idToken = "";   /* nunca guardado em storage, nunca mostrado */
 
@@ -967,13 +983,45 @@ function cartaoFicha(f, mostrarLider) {
     "<div class=\"d\">" + esc(partes.join(" · ")) + "</div></button>";
 }
 function gradeFotos(fotos) {
-  if (!fotos.length) return "<p class=\"mut\">Nenhuma foto aqui.</p>";
-  return "<div class=\"photos\">" + fotos.map(p =>
-    "<button class=\"ph foto-real\" data-action=\"foto\" data-id=\"" + esc(p.id) +
-    "\" aria-label=\"Abrir foto de " + esc(dataCurta(p.date)) + "\">" +
-    (p.thumb ? "<img src=\"" + esc(p.thumb) + "\" alt=\"\" loading=\"lazy\">" : "") +
-    "<span>" + esc(dataCurta(p.date)) + "</span></button>").join("") + "</div>";
+  state.selecao = { ativa: false, ids: new Set(), fotos: fotos };
+  return "<div id=\"grade-fotos\">" + conteudoGrade() + "</div>";
 }
+function conteudoGrade() {
+  const sel = state.selecao || { ativa: false, ids: new Set(), fotos: [] };
+  if (!sel.fotos.length) return "<p class=\"mut\">Nenhuma foto aqui.</p>";
+  const n = sel.ids.size;
+  const barra = !sel.ativa
+    ? "<div class=\"sel-barra\"><button class=\"pill\" data-action=\"selecionar-fotos\">Selecionar</button></div>"
+    : "<div class=\"sel-barra\">" +
+      "<button class=\"pill\" data-action=\"cancelar-selecao\">Cancelar</button>" +
+      "<button class=\"pill\" data-action=\"selecionar-tudo\">Selecionar tudo</button>" +
+      "<span class=\"sel-contador\">" + n + (n === 1 ? " selecionada" : " selecionadas") + "</span></div>";
+  const grade = "<div class=\"photos\">" + sel.fotos.map(p => {
+    const marcada = sel.ids.has(p.id);
+    return "<button class=\"ph foto-real" + (marcada ? " marcada" : "") + "\" data-action=\"" +
+      (sel.ativa ? "marcar-foto" : "foto") + "\" data-id=\"" + esc(p.id) +
+      "\" aria-pressed=\"" + marcada + "\" aria-label=\"" +
+      (sel.ativa ? "Selecionar foto de " : "Abrir foto de ") + esc(dataCurta(p.date)) + "\">" +
+      (p.thumb ? "<img src=\"" + esc(p.thumb) + "\" alt=\"\" loading=\"lazy\">" : "") +
+      (sel.ativa ? "<span class=\"marca\">" + (marcada ? "✓" : "") + "</span>" : "") +
+      "<span>" + esc(dataCurta(p.date)) + "</span></button>";
+  }).join("") + "</div>";
+  if (!sel.ativa || !n) return barra + grade;
+  /* as cheias já vêm vindo em segundo plano desde o toque de marcar, para o
+     toque final abrir a folha do aparelho na hora (o iPhone exige o toque) */
+  const prontas = [...sel.ids].filter(id => state.fotoFiles.has(id)).length;
+  const carregando = compartilhaArquivos() && prontas < n &&
+    [...sel.ids].some(id => state.fotoBuscas.has(id));
+  /* Enviar e Salvar são ações diferentes (Max, 2026-12-12): nunca um botão só.
+     Várias fotos salvas de uma vez vão num ZIP, e o botão diz isso. */
+  return barra + grade + "<div id=\"acoes-fotos\">" +
+    "<button id=\"enviar-selecionadas\" data-action=\"enviar-selecionadas\"" +
+    (carregando ? " disabled" : "") + ">" +
+    (carregando ? "Carregando " + prontas + "/" + n + "…" : "Enviar (" + n + ")") + "</button>" +
+    "<button id=\"salvar-selecionadas\" data-action=\"salvar-selecionadas\">" +
+    (n > 1 ? "Salvar ZIP (" + n + ")" : "Salvar") + "</button></div>";
+}
+function atualizarGrade() { const g = $("grade-fotos"); if (g) g.innerHTML = conteudoGrade(); }
 function seletorMes(m) {
   return "<div class=\"month\"><h2>" + esc(mesRotulo(m)) + "</h2><div>" +
     "<button aria-label=\"Mês anterior\" data-action=\"mes\" data-id=\"-1\">‹</button> " +
@@ -981,11 +1029,11 @@ function seletorMes(m) {
 }
 function botoesExportar(titulo, acao) {
   if (!pode("export")) return "";
-  return "<h2>" + esc(titulo) + "</h2><div class=\"exportar\">" +
-    [["report", "Só relatório (PDF)"], ["photos", "Só fotos"], ["both", "Relatório + fotos"]]
+  return "<h2 class=\"exportar-titulo\">" + esc(titulo) + "</h2><div class=\"exportar\">" +
+    [["report", "Só relatório (PDF)"], ["photos", "Só fotos (ZIP)"], ["both", "Relatório + fotos (ZIP)"]]
       .map(x => "<button class=\"pill\" data-action=\"" + esc(acao) + "\" data-id=\"" +
         esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
-    "</div><p class=\"mut\">Abre uma página de download fora do LINE (vale 10 minutos, uma vez) para baixar ou compartilhar.</p>";
+    "</div>";
 }
 function ligarBusca() {
   const input = $("busca"); if (!input) return;
@@ -1138,6 +1186,8 @@ async function telaLider(v, seq) {
   const fichas = await carregarFichas(payload);
   if (fichas.some(f => f.workId && !f.workName && !state.works.get(f.workId)))
     try { await carregarObras("all"); } catch (_) {}
+  v.tab = v.tab || "fichas";
+  const fotosLider = v.tab === "fotos" ? await completarFotos(fichas) : [];
   if (!atual(seq)) return;
   casca(l.name, todo ? "histórico todo" : mesRotulo(v.month).toLowerCase(),
     "<button class=\"back\" data-action=\"voltar\">‹ Líderes</button>" +
@@ -1150,7 +1200,12 @@ async function telaLider(v, seq) {
     "<div class=\"stat\"><b>" + esc(new Set(fichas.map(f => f.workId || nomeObra(f))).size) + "</b><span>obras</span></div>" +
     "<div class=\"stat\"><b>" + esc(fichas.reduce((a, f) => a + f.photoCount, 0)) + "</b><span>fotos</span></div></div>" +
     (todo ? "<h2>Todo o histórico</h2>" : seletorMes(v.month)) +
-    (fichas.length ? fichas.map(f => cartaoFicha(f, false)).join("")
+    "<div class=\"tabs\">" + [["fichas", "Fichas"], ["fotos", "Fotos"]]
+      .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
+        "\" data-action=\"lider-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
+    "</div>" +
+    (v.tab === "fotos" ? gradeFotos(fotosLider)
+      : fichas.length ? fichas.map(f => cartaoFicha(f, false)).join("")
       : "<p class=\"mut\">" + (todo ? "Nenhuma ficha ainda." : "Nenhuma ficha neste mês.") + "</p>") +
     (todo ? "<p class=\"mut\">Para exportar, volte para Mês e escolha o mês.</p>"
       : botoesExportar("Exportar este mês deste líder", "exportar-mes")));
@@ -1203,32 +1258,94 @@ function blobParaBase64(blob) {
     r.readAsDataURL(blob);
   });
 }
-/* Exportação segura: o servidor gera o arquivo PRIVADO e devolve só um
-   token curto de uso único (10 min). O LIFF não suporta o atributo download,
-   então download.html abre FORA do LINE com o token no fragmento (#t=...),
-   que não vai para servidor nenhum; ID token do LINE nunca entra em URL. */
-function mostrarPreparado(d, titulo) {
-  if (!d || !d.downloadToken) throw new ErroApi("O servidor não devolveu o download.", "EXPORT_SEM_TOKEN");
-  state.prepared = d;
-  let caixa = $("preparado");
-  if (!caixa) { caixa = document.createElement("div"); caixa.id = "preparado"; document.body.appendChild(caixa); }
-  caixa.innerHTML = "<div class=\"preparado-card\" role=\"dialog\" aria-modal=\"true\">" +
-    "<h2>" + esc(titulo || "Arquivo pronto") + "</h2>" +
-    "<p class=\"arquivo-nome\">" + esc(d.fileName || "arquivo") + "</p>" +
-    "<p class=\"mut\">Vale 10 minutos e uma vez só. A página de download abre fora do LINE.</p>" +
-    "<button class=\"green\" data-action=\"abrir-download\">Abrir download</button>" +
-    "<button class=\"danger\" data-action=\"fechar-preparado\">Fechar</button></div>";
-  caixa.hidden = false;
+/* Fotos simples (Max, 2026-12-12): selecionar, enviar como JPG ou salvar à parte na folha
+   do aparelho. Se o LINE aceitar compartilhar arquivos, vai direto daqui,
+   com as cheias buscadas em segundo plano desde a marcação (cache + 4 por
+   vez). Se não aceitar, abre a página fora do LINE, que busca tudo sozinha
+   e mostra um botão só. Foto nunca vira link público: fora do LINE ela só
+   viaja pelo resgate privado de uso único que o servidor já tinha.
+   shareTargetPicker do LINE não serve aqui: imagem nele exige endereço
+   público da foto, e isso enfraqueceria a permissão. */
+let _compartilha = null;
+function compartilhaArquivos() {
+  if (_compartilha !== null) return _compartilha;
+  try {
+    const f = new File([new Blob(["x"], { type: "image/jpeg" })], "foto.jpg", { type: "image/jpeg" });
+    _compartilha = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] }));
+  } catch (_) { _compartilha = false; }
+  return _compartilha;
 }
-function abrirDownload(token) {
+let _ativas = 0; const _fila = [];
+function comLimite(fn) {
+  return new Promise((ok, erro) => {
+    const roda = async () => {
+      if (_ativas >= 4) { _fila.push(roda); return; }
+      _ativas++;
+      try { ok(await fn()); } catch (e) { erro(e); }
+      finally { _ativas--; const prox = _fila.shift(); if (prox) prox(); }
+    };
+    roda();
+  });
+}
+function nomeFoto(p) {
+  return nomeArquivoSeguro("foto_" + (p.date || "obra") + "_" +
+    String(p.id || "").replace(/[^A-Za-z0-9]/g, "").slice(-8) + ".jpg", "foto.jpg");
+}
+function buscarFotoCheia(p) {
+  if (state.fotoFiles.has(p.id)) return Promise.resolve(state.fotoFiles.get(p.id));
+  if (!state.fotoBuscas.has(p.id))
+    state.fotoBuscas.set(p.id, comLimite(async () => {
+      const d = await api("getPhoto", { photoId: p.id, variant: "full" }, { timeoutMs: 90000 });
+      const blob = base64ParaBlob(d.base64, d.mime || "image/jpeg");
+      const file = new File([blob], nomeFoto(p), { type: "image/jpeg" });
+      state.fotoFiles.set(p.id, file); return file;
+    }).finally(() => { state.fotoBuscas.delete(p.id); atualizarGrade(); }));
+  return state.fotoBuscas.get(p.id);
+}
+function adiantarFotos() {
+  if (!compartilhaArquivos() || !state.selecao) return;
+  state.selecao.fotos.filter(p => state.selecao.ids.has(p.id))
+    .forEach(p => buscarFotoCheia(p).catch(() => {}));
+}
+function abrirForaDoLine(hash) {
   const url = new URL(CONFIG.downloadPage, window.location.href);
-  url.search = ""; url.hash = "t=" + encodeURIComponent(token);
+  url.search = ""; url.hash = hash;
   if (window.liff && liff.openWindow) liff.openWindow({ url: url.href, external: true });
   else window.open(url.href, "_blank", "noopener");
 }
+function abrirDownload(token) { abrirForaDoLine("t=" + encodeURIComponent(token)); }
+async function enviarFotos(fotos, botao) {
+  if (!fotos.length) return;
+  if (compartilhaArquivos()) {
+    try {
+      const files = await Promise.all(fotos.map(buscarFotoCheia));
+      await navigator.share({ files: files });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;   /* fechou a folha */
+      /* o LINE recusou na prática: cai para a página de fora, sem o Max ver erro */
+    }
+  }
+  await abrirFotosFora(fotos, botao, "f");
+}
+async function abrirFotosFora(fotos, botao, modo) {
+  const antes = botao ? botao.textContent : "";
+  if (botao) { botao.disabled = true; botao.textContent = "Buscando…"; }
+  try {
+    const tokens = await Promise.all(fotos.map(p => comLimite(async () =>
+      (await api("exportPhoto", { photoId: p.id }, { timeoutMs: 90000 })).downloadToken)));
+    abrirForaDoLine(modo + "=" + tokens.join(","));
+  } finally { if (botao) { botao.disabled = false; botao.textContent = antes; } }
+}
+/* Salvar é outra ação: guardar no aparelho. Dentro do LINE não dá para baixar
+   arquivo, então abre a página de fora já no modo salvar (1 foto = JPG;
+   várias = um ZIP só, dito no botão). */
+async function salvarFotos(fotos, botao) {
+  if (fotos.length) await abrirFotosFora(fotos, botao, "s");
+}
 async function prepararExportacao(botao, trabalho) {
   const antes = botao.textContent;
-  botao.disabled = true; botao.textContent = "Preparando…";
+  botao.disabled = true; botao.textContent = "Buscando…";
   try { await trabalho(); }
   catch (e) { alert(e && e.message ? e.message : "Não deu para exportar."); }
   finally { botao.disabled = false; botao.textContent = antes; }
@@ -1237,7 +1354,7 @@ async function exportarFicha(kind, botao) {
   const f = state.fichas.get(state.view.id); if (!f) return;
   await prepararExportacao(botao, async () => {
     const d = await api("exportFicha", { fichaId: f.id, mode: kind }, { timeoutMs: 180000 });
-    mostrarPreparado(d, "Exportação do dia pronta");
+    abrirDownload(d.downloadToken);
   });
 }
 async function exportarMes(kind, botao) {
@@ -1248,22 +1365,22 @@ async function exportarMes(kind, botao) {
     scope: ehObra ? { type: "work", obraId: alvo.id } : { type: "leader", leaderUserId: alvo.id } };
   await prepararExportacao(botao, async () => {
     const d = await api("exportMonth", payload, { timeoutMs: 300000 });
-    mostrarPreparado(d, "Exportação do mês pronta");
+    abrirDownload(d.downloadToken);
   });
 }
 async function telaFoto(v, seq) {
   carregando("Foto");
   const p = state.photos.get(v.id) || { id: v.id, date: "", filename: "" };
   const ficha = state.fichas.get(p.fichaId);
-  const d = await api("getPhoto", { photoId: p.id, variant: "full" }, { timeoutMs: 90000 });
+  const file = await buscarFotoCheia(p);   /* cache: enviar não busca de novo */
   if (!atual(seq)) return;
   state.currentPhoto = p;
-  const src = URL.createObjectURL(base64ParaBlob(d.base64, d.mime || "image/jpeg"));
+  const src = URL.createObjectURL(file);
   casca("Foto · " + dataCurta(p.date), ficha ? nomeObra(ficha) : "foto da ficha",
     "<button class=\"back\" data-action=\"voltar\">‹ Voltar</button>" +
     "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"Foto da obra\">" +
-    "<button class=\"green\" data-action=\"baixar-foto\">Salvar / exportar esta foto</button>" +
-    "<p class=\"mut\">Abre a página segura fora do LINE, onde dá para salvar, baixar ou compartilhar (10 minutos, uma vez).</p>", false);
+    "<div class=\"dois-botoes\"><button class=\"green\" data-action=\"enviar-foto\">Enviar</button>" +
+    "<button class=\"green salvar\" data-action=\"salvar-foto\">Salvar</button></div>", false);
 }
 
 /* ---------- nova ficha: obra, fotos no celular, salvar, grupo/e-mail ---------- */
@@ -1501,8 +1618,11 @@ async function enviarGrupoEEmail() {
   const dentroDoLine = liffReady && window.liff && liff.isInClient();
   let contexto = "";
   try { contexto = dentroDoLine ? ((liff.getContext() || {}).type || "") : ""; } catch (_) {}
+  /* fora de conversa (none/external) não há grupo para enviar: não tentar,
+     não mostrar 403 — a ficha salva e volta ao histórico */
+  const emConversa = dentroDoLine && ["group", "utou", "room"].includes(contexto);
   let erroLine = "", erroEmail = "";
-  if (dentroDoLine && !lineSent) {
+  if (emConversa && !lineSent) {
     const partes = [];
     for (let i = 0; i < relatorio.length && partes.length < 4; i += 4500)
       partes.push({ type: "text", text: relatorio.slice(i, i + 4500) });
@@ -1530,7 +1650,7 @@ async function enviarGrupoEEmail() {
       emailSent = true; await marcarEnviado("email");
     } catch (e) { erroEmail = descreverErro(e); }
   }
-  return { dentroDoLine: dentroDoLine, contexto: contexto, erroLine: erroLine, erroEmail: erroEmail };
+  return { dentroDoLine: dentroDoLine, emConversa: emConversa, contexto: contexto, erroLine: erroLine, erroEmail: erroEmail };
 }
 async function enviarFichaCompleta(pularFotos) {
   if (envio.enviando) return;
@@ -1553,16 +1673,16 @@ async function enviarFichaCompleta(pularFotos) {
     $("enviar-sem-fotos").hidden = true;
     s.textContent = "Enviando para o grupo e por e-mail…";   /* 3) grupo/e-mail */
     const r = await enviarGrupoEEmail();
-    const pronto = emailSent && (lineSent || !r.dentroDoLine);
+    const pronto = emailSent && (lineSent || !r.emConversa);
     if (pronto && !envio.marcasPendentes.length) {
       envio.concluido = true;
-      s.textContent = lineSent ? T("sentBoth") : T("sentEmail");
+      s.textContent = lineSent ? T("sentBoth") : "✅ Ficha salva no histórico.";
       b.textContent = T("sentBtn"); $("voltar-historico").hidden = false;
     } else if (pronto) {
       s.textContent = "✅ Enviado. Falta só confirmar no histórico — toque ENVIAR DE NOVO (não manda outra vez para o grupo nem para o e-mail).";
       b.disabled = false; b.textContent = T("sendAgain");
     } else {
-      const faltou = [!lineSent && r.dentroDoLine ? T("group") : "", !emailSent ? T("email") : ""]
+      const faltou = [!lineSent && r.emConversa ? T("group") : "", !emailSent ? T("email") : ""]
         .filter(Boolean).join(" / ");
       s.textContent = "✅ Ficha salva no histórico.\n" + T("failed").replace("{x}", faltou) +
         "\nMotivo: " + (r.erroLine || r.erroEmail || liffInitError || "desconhecido") +
@@ -1610,18 +1730,29 @@ document.addEventListener("click", async e => {
     else if (acao === "mes") { state.view.month = mesSoma(state.view.month || mesAtual(), Number(id)); render(); }
     else if (acao === "obra-aba") { state.view.tab = id; render(); }
     else if (acao === "lider-modo") { state.view.mode = id; render(); }
+    else if (acao === "lider-aba") { state.view.tab = id; render(); }
+    else if (acao === "selecionar-fotos") { state.selecao.ativa = true; atualizarGrade(); }
+    else if (acao === "cancelar-selecao") {
+      state.selecao.ativa = false; state.selecao.ids.clear(); atualizarGrade(); }
+    else if (acao === "selecionar-tudo") {
+      state.selecao.fotos.forEach(p => state.selecao.ids.add(p.id));
+      atualizarGrade(); adiantarFotos(); atualizarGrade(); }
+    else if (acao === "marcar-foto") {
+      if (state.selecao.ids.has(id)) state.selecao.ids.delete(id); else state.selecao.ids.add(id);
+      atualizarGrade(); adiantarFotos(); atualizarGrade(); }
+    else if (acao === "enviar-selecionadas") {
+      await enviarFotos(state.selecao.fotos.filter(p => state.selecao.ids.has(p.id)), botao);
+      atualizarGrade(); }
+    else if (acao === "salvar-selecionadas") {
+      await salvarFotos(state.selecao.fotos.filter(p => state.selecao.ids.has(p.id)), botao);
+      atualizarGrade(); }
     else if (acao === "exportar-ficha") await exportarFicha(id, botao);
     else if (acao === "exportar-mes") await exportarMes(id, botao);
-    else if (acao === "abrir-download") {
-      if (state.prepared) { abrirDownload(state.prepared.downloadToken);
-        $("preparado").hidden = true; state.prepared = null; }
+    else if (acao === "enviar-foto") {
+      if (state.currentPhoto) await enviarFotos([state.currentPhoto], botao);
     }
-    else if (acao === "fechar-preparado") { $("preparado").hidden = true; state.prepared = null; }
-    else if (acao === "baixar-foto") {
-      if (state.currentPhoto) await prepararExportacao(botao, async () => {
-        mostrarPreparado(await api("exportPhoto", { photoId: state.currentPhoto.id },
-          { timeoutMs: 90000 }), "Foto pronta");
-      });
+    else if (acao === "salvar-foto") {
+      if (state.currentPhoto) await salvarFotos([state.currentPhoto], botao);
     }
     else if (acao === "ver-foto-nova") verFotoNova(id);
     else if (acao === "fechar-foto-preview") { const c = $("foto-preview"); if (c) c.hidden = true; }

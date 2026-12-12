@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Download — Fichas dos líderes</title>
+<title>Fotos — Fichas dos líderes</title>
 <style>
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans", sans-serif;
     background: #eef2f5; color: #16242f; }
   main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -15,60 +16,54 @@
   .sub { color: #6b7a89; margin-bottom: 18px; }
   .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
   .nome { font-weight: bold; word-break: break-all; margin: 6px 0; }
-  .mut { color: #6b7a89; font-size: 14px; line-height: 1.5; }
-  button { display: block; width: 100%; border: 0; border-radius: 12px; padding: 16px;
-    font-size: 17px; font-weight: bold; margin-top: 12px; cursor: pointer; }
+  .mut { color: #6b7a89; font-size: 16px; line-height: 1.5; }
+  button { display: block; width: 100%; border: 0; border-radius: 14px; padding: 19px;
+    font-size: 19px; font-weight: bold; margin-top: 14px; cursor: pointer; }
   .green { background: #06C755; color: #fff; }
-  .escuro { background: #048246; color: #fff; }
-  button:disabled { opacity: .55; }
+  .escuro { background: #0d2d45; color: #fff; }
+  progress { width: 100%; height: 18px; accent-color: #06C755; }
   #erro { color: #B91C1C; font-weight: bold; }
 </style>
 </head>
 <body>
 <main>
   <h1>Fichas dos líderes</h1>
-  <div class="sub">解体工事 週間作業記録 · download</div>
+  <div class="sub">解体工事 週間作業記録</div>
   <div class="card">
-    <p class="mut" id="explicacao">Este download vale <b>10 minutos</b> e <b>uma vez só</b>.
-      Toque no botão para preparar o arquivo; depois dá para compartilhar/salvar ou baixar.</p>
     <p class="nome" id="nome" hidden></p>
-    <p class="mut" id="status" role="status"></p>
+    <p class="mut" id="status" role="status">Buscando…</p>
+    <progress id="progresso" max="1" value="0"></progress>
     <p id="erro" role="alert"></p>
-    <button class="green" id="preparar">Preparar arquivo</button>
-    <button class="escuro" id="compartilhar" hidden>Compartilhar / salvar</button>
-    <button class="green" id="baixar" hidden>Baixar</button>
+    <button class="green" id="enviar" hidden>Enviar</button>
+    <button class="escuro" id="salvar" hidden>Salvar</button>
   </div>
 </main>
 <script>
 "use strict";
-/* Página EXTERNA de download (fora do LINE: o LIFF não suporta o atributo
-   download). Recebe só o token curto de uso único no FRAGMENTO (#t=...),
-   que não é enviado a servidor nenhum no carregamento; aqui ele sai da URL
-   na hora e fica só na memória. Nenhum ID token do LINE passa por aqui, e
-   não existe link público/permanente do Drive: o arquivo vem em base64 da
-   ação redeemDownload, que apaga o token antes de ler (segundo uso falha).
-   CONFIG.apiUrl tem que ser a MESMA URL /exec do index.html. */
+/* Página fora do LINE, só quando o LINE não deixa compartilhar arquivos
+   (ou para PDF/ZIP). Busca tudo sozinha ao abrir e termina na ação pedida, sem misturar:
+   Enviar (JPG na folha do aparelho) ou Salvar (JPG, ou ZIP dito no botão).
+   Recebe só resgates privados de uso único no fragmento (#f=a,b ou #t=a),
+   que saem da URL na hora; nenhum ID do LINE passa por aqui e não existe
+   link público das fotos. CONFIG.apiUrl = mesma URL /exec do index.html. */
 const CONFIG = { apiUrl: "https://script.google.com/macros/s/AKfycbxjwf1f0rp4j7O1jV4-pPiqVQ5BvqY8XA6gUBD6TazIPBtx-QZb7N8YdH7kDtPLt6n9dQ/exec" };
 
-let token = "";
+let resgates = [], modo = "t";   /* f=enviar fotos, s=salvar, t=arquivo (PDF/ZIP) */
 try {
-  token = new URLSearchParams(String(window.location.hash || "").replace(/^#/, "")).get("t") || "";
+  const h = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
+  modo = h.get("f") ? "f" : h.get("s") ? "s" : "t";
+  resgates = String(h.get(modo) || "").split(",").filter(x => /^[a-f0-9]{32}$/.test(x));
   history.replaceState(null, "", window.location.pathname + window.location.search);
 } catch (_) {}
 
 const $ = id => document.getElementById(id);
-let arquivo = null;   /* {file, blob, fileName} — só na memória desta página */
+let arquivos = [];   /* File[] — só na memória desta página */
 
 function falhar(mensagem) {
   $("status").textContent = "";
+  $("progresso").hidden = true;
   $("erro").textContent = mensagem;
-  $("preparar").hidden = true;
 }
-if (!/^[a-f0-9]{32}$/.test(token))
-  falhar("Link de download inválido ou vencido. Exporte de novo pelo LINE.");
-else if (/COLAR_AQUI/.test(CONFIG.apiUrl))
-  falhar("O histórico ainda não foi ligado ao servidor.");
-
 function base64ParaBlob(b64, tipo) {
   const bin = atob(String(b64 || "").replace(/\s/g, "")), partes = [];
   for (let i = 0; i < bin.length; i += 32768) {
@@ -78,59 +73,126 @@ function base64ParaBlob(b64, tipo) {
   }
   return new Blob(partes, { type: tipo || "application/octet-stream" });
 }
-
-/* Exige toque: nada é resgatado ao abrir (pré-carregamento não queima o token). */
-$("preparar").addEventListener("click", async () => {
-  $("preparar").disabled = true;
-  $("status").textContent = "Buscando o arquivo… pode demorar um pouco se for o mês inteiro.";
+async function resgatar(token) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 180000);
-  let j;
   try {
     const r = await fetch(CONFIG.apiUrl, {
       method: "POST", signal: ctl.signal, redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "redeemDownload", payload: { token: token } })
     });
-    j = await r.json();
-  } catch (_) {
-    /* rede caiu: não dá para saber se o token queimou — dizer a verdade */
-    return falhar("Não deu para falar com o servidor. Se o download já tinha sido " +
-      "resgatado, ele não vale de novo: exporte outra vez pelo LINE.");
+    const j = await r.json();
+    if (!j || j.ok !== true)
+      throw new Error((j && j.error && j.error.message) ||
+        "Este link já foi usado ou venceu. Abra de novo pelo LINE.");
+    const d = j.data || {};
+    const nome = String(d.fileName || "arquivo").split(/[\\/]/).pop() || "arquivo";
+    const blob = base64ParaBlob(d.base64, d.mimeType);
+    return new File([blob], nome, { type: d.mimeType || blob.type });
   } finally { clearTimeout(timer); }
-  token = "";
-  if (!j || j.ok !== true)
-    return falhar((j && j.error && j.error.message) ||
-      "Este download já foi usado ou venceu (10 minutos). Exporte de novo pelo LINE.");
-  const d = j.data || {};
-  const nome = String(d.fileName || "arquivo").split(/[\\/]/).pop() || "arquivo";
-  const blob = base64ParaBlob(d.base64, d.mimeType);
-  arquivo = { blob: blob, fileName: nome,
-    file: new File([blob], nome, { type: d.mimeType || blob.type }) };
-  $("nome").textContent = nome; $("nome").hidden = false;
-  $("status").textContent = "Pronto (" + Math.max(1, Math.round(blob.size / 1024)) +
-    " KB). Guarde agora: este download não funciona de novo.";
-  $("preparar").hidden = true;
-  $("baixar").hidden = false;
-  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [arquivo.file] })))
-    $("compartilhar").hidden = false;
-});
-
-$("compartilhar").addEventListener("click", async () => {
-  if (!arquivo) return;
-  try { await navigator.share({ files: [arquivo.file], title: arquivo.fileName }); }
+}
+async function buscar() {
+  if (!resgates.length) return falhar("Este link já foi usado ou venceu. Abra de novo pelo LINE.");
+  if (/COLAR_AQUI/.test(CONFIG.apiUrl)) return falhar("O histórico ainda não foi ligado ao servidor.");
+  const total = resgates.length;
+  $("progresso").max = total;
+  let prontos = 0;
+  const mostrar = () => {
+    $("progresso").value = prontos;
+    $("status").textContent = total > 1
+      ? "Buscando fotos " + prontos + "/" + total + "…" : "Buscando…";
+  };
+  mostrar();
+  try {
+    const fila = resgates.slice(); resgates = [];
+    const resultados = new Array(total);
+    let proximo = 0;
+    await Promise.all(Array.from({ length: Math.min(4, total) }, async () => {
+      while (proximo < total) {
+        const i = proximo++;
+        resultados[i] = await resgatar(fila[i]);
+        prontos++; mostrar();
+      }
+    }));
+    arquivos = resultados;
+  } catch (e) {
+    return falhar(e && e.message ? e.message :
+      "Não deu para buscar. Abra de novo pelo LINE.");
+  }
+  $("progresso").hidden = true;
+  const fotos = arquivos.every(f => /^image\//.test(f.type));
+  if (arquivos.length === 1 && !fotos) {
+    $("nome").textContent = arquivos[0].name; $("nome").hidden = false;
+  }
+  $("status").textContent = fotos
+    ? arquivos.length + (arquivos.length === 1 ? " foto pronta." : " fotos prontas.")
+    : "Pronto.";
+  const podeEnviar = !!(navigator.share && navigator.canShare &&
+    navigator.canShare({ files: arquivos }));
+  if (arquivos.length > 1) $("salvar").textContent = "Salvar ZIP (" + arquivos.length + ")";
+  /* Enviar e Salvar separados, sempre: quem veio enviar vê Enviar; quem veio
+     salvar vê Salvar; PDF/ZIP mostra os dois, cada um com o seu nome. */
+  if (modo === "s") $("salvar").hidden = false;
+  else if (modo === "f" && podeEnviar) {
+    $("enviar").textContent = arquivos.length > 1 ? "Enviar (" + arquivos.length + ")" : "Enviar";
+    $("enviar").hidden = false;
+  } else if (modo === "f") {
+    $("status").textContent = "Este aparelho não abriu o envio daqui. Dá para salvar e enviar do aparelho.";
+    $("salvar").hidden = false;
+  } else {
+    if (podeEnviar) $("enviar").hidden = false;
+    $("salvar").hidden = false;
+  }
+}
+/* ZIP sem compressão (JPG já é comprimido), montado aqui: várias fotos salvas
+   de uma vez viram um arquivo só, previsível no iPhone. O botão diz ZIP. */
+const _crc = (() => { const t = [];
+  for (let n = 0; n < 256; n++) { let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t; })();
+function crc32(b) { let c = 0xFFFFFFFF;
+  for (let i = 0; i < b.length; i++) c = _crc[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0; }
+async function montarZip(files) {
+  const enc = new TextEncoder(), partes = [], centro = []; let pos = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255];
+  const u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  for (const f of files) {
+    const dados = new Uint8Array(await f.arrayBuffer());
+    const nome = enc.encode(f.name), crc = crc32(dados);
+    const local = new Uint8Array([].concat(u32(0x04034b50), u16(20), u16(0x800), u16(0),
+      u16(0), u16(0x21), u32(crc), u32(dados.length), u32(dados.length),
+      u16(nome.length), u16(0)));
+    partes.push(local, nome, dados);
+    centro.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x800), u16(0),
+      u16(0), u16(0x21), u32(crc), u32(dados.length), u32(dados.length),
+      u16(nome.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(pos))), nome);
+    pos += local.length + nome.length + dados.length;
+  }
+  const tamCentro = centro.reduce((a, c) => a + c.length, 0);
+  const fim = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0),
+    u16(files.length), u16(files.length), u32(tamCentro), u32(pos), u16(0)));
+  return new File(partes.concat(centro, [fim]), "fotos.zip", { type: "application/zip" });
+}
+$("enviar").addEventListener("click", async () => {
+  if (!arquivos.length) return;
+  try { await navigator.share({ files: arquivos }); }
   catch (e) {
-    if (e && e.name === "AbortError") return;   /* pessoa fechou a folha */
-    $("status").textContent = "Este aparelho não compartilhou o arquivo. Use Baixar.";
+    if (e && e.name === "AbortError") return;
+    $("salvar").hidden = false;
+    $("status").textContent = "Este aparelho não abriu o envio. Dá para salvar e enviar do aparelho.";
   }
 });
-$("baixar").addEventListener("click", () => {
-  if (!arquivo) return;
-  const url = URL.createObjectURL(arquivo.blob), link = document.createElement("a");
-  link.href = url; link.download = arquivo.fileName;
+$("salvar").addEventListener("click", async () => {
+  if (!arquivos.length) return;
+  const f = arquivos.length > 1 ? await montarZip(arquivos) : arquivos[0];
+  const url = URL.createObjectURL(f), link = document.createElement("a");
+  link.href = url; link.download = f.name;
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
+buscar();
 </script>
 </body>
 </html>
