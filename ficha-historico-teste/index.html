@@ -481,13 +481,9 @@ async function initLiff() {
     await liff.init({ liffId: CONFIG.liffId });
     liffReady = true;
     if (liff.isLoggedIn()) {
-      try {
-        const p = await liff.getProfile();
-        lineDisplayName = (p && p.displayName) || "";
-        /* Nome AUTOMÁTICO (Max, 2026-12-12, supera "líder em branco"): quem
-           vale é o nome CADASTRADO que o servidor liga ao LINE ID verificado
-           (me.displayName) — não este nome solto do perfil, que é só metadado. */
-      } catch (_) {}
+      /* Perfil é só metadado do e-mail: NÃO segura a abertura (quem vale é o
+         nome cadastrado que o servidor liga ao LINE ID verificado). */
+      liff.getProfile().then(p => { lineDisplayName = (p && p.displayName) || ""; }).catch(() => {});
     }
   } catch (e) { liffReady = false; liffInitError = descreverErro(e); }
 }
@@ -727,7 +723,7 @@ const state = {
   me: null, view: { name: "hoje" }, stack: [], toast: "", seq: 0,
   works: new Map(), leaders: new Map(), fichas: new Map(), photos: new Map(),
   capabilities: {}, currentPhoto: null, novaPronta: false,
-  selecao: null, fotoFiles: new Map(), fotoBuscas: new Map()
+  selecao: null, fotoFiles: new Map(), fotoBuscas: new Map(), cache: new Map()
 };
 let idToken = "";   /* nunca guardado em storage, nunca mostrado */
 
@@ -893,47 +889,92 @@ function nomeObra(f) {
   return f.workName || (state.works.get(f.workId) || {}).name ||
     f.fields["Nome da obra e endereço"] || "Obra";
 }
-async function carregarObras(status) {
-  const d = await api("listWorks", { includeArchived: status !== "active" });
-  return (d.obras || []).map(normObra).filter(w => w.id);
-}
-async function carregarFichas(payload) {
-  /* includeDados + paginação de verdade: "todo o histórico" não corta em 100 */
-  const todas = []; let offset = 0, total = Infinity;
-  while (offset < total) {
-    const d = await api("listFichas",
-      Object.assign({}, payload, { includeDados: true, limit: 500, offset: offset }));
-    const pagina = d.fichas || [];
-    total = numero(d.total);
-    todas.push.apply(todas, pagina);
-    if (!pagina.length) break;
-    offset += pagina.length;
+/* Cache da sessão (memória só; token nunca guardado). Apps Script custa uma
+   viagem inteira por chamada (verifica o LINE e relê a planilha), então:
+   tela já vista abre na hora do cache, dado com mais de 45s atualiza em
+   segundo plano e redesenha se a tela ainda for a mesma, e pedido repetido
+   em voo é um só. Salvar/arquivar limpa o cache. */
+const CACHE_FRESCO_MS = 45000;
+function invalidarDados() { state.cache.clear(); }
+function comCache(chave, buscar, seq) {
+  const e = state.cache.get(chave);
+  if (e && e.dados !== undefined) {
+    if (Date.now() - e.em > CACHE_FRESCO_MS && !e.promessa) {
+      e.promessa = buscar().then(d => { state.cache.set(chave, { dados: d, em: Date.now() });
+        if (seq && atual(seq)) render(); return d; })
+        .catch(() => { e.promessa = null; return e.dados; });
+    }
+    return Promise.resolve(e.dados);
   }
-  return todas.map(normFicha).filter(f => f.id)
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (e && e.promessa) return e.promessa;
+  const promessa = buscar().then(d => { state.cache.set(chave, { dados: d, em: Date.now() }); return d; },
+    erro => { state.cache.delete(chave); throw erro; });
+  state.cache.set(chave, { promessa: promessa });
+  return promessa;
 }
-async function carregarFicha(id) {
-  const d = await api("getFicha", { fichaId: id });
-  return normFicha(d.ficha);
+function carregarObras(status, seq) {
+  /* uma lista só (ativas + arquivadas): cada tela filtra aqui, sem nova viagem */
+  return comCache("obras", async () =>
+    ((await api("listWorks", { includeArchived: true })).obras || []).map(normObra).filter(w => w.id), seq);
 }
-async function carregarMiniaturas(fotos) {
-  /* a API nunca manda link do Drive: miniatura vem em base64, com permissão */
-  const faltam = fotos.filter(x => !x.thumb);
-  for (let i = 0; i < faltam.length; i += 5)
-    await Promise.all(faltam.slice(i, i + 5).map(async x => {
-      try {
-        const d = await api("getPhoto", { photoId: x.id, variant: "thumb" });
-        if (d.base64) { x.thumb = "data:image/jpeg;base64," + d.base64; state.photos.set(x.id, x); }
-      } catch (_) { /* foto sem miniatura continua tocável */ }
-    }));
+function carregarLideres(seq) {
+  return comCache("lideres", async () =>
+    ((await api("listLeaders", {})).leaders || []).map(normLider).filter(l => l.id)
+      .sort((a, b) => a.name.localeCompare(b.name)), seq);
+}
+function carregarFichas(payload, seq) {
+  return comCache("fichas:" + JSON.stringify(payload), async () => {
+    /* includeDados + paginação de verdade: "todo o histórico" não corta em 100 */
+    const todas = []; let offset = 0, total = Infinity;
+    while (offset < total) {
+      const d = await api("listFichas",
+        Object.assign({}, payload, { includeDados: true, limit: 500, offset: offset }));
+      const pagina = d.fichas || [];
+      total = numero(d.total);
+      todas.push.apply(todas, pagina);
+      if (!pagina.length) break;
+      offset += pagina.length;
+    }
+    return todas.map(normFicha).filter(f => f.id)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  }, seq);
+}
+function carregarFicha(id, seq) {
+  return comCache("ficha:" + id, async () => normFicha((await api("getFicha", { fichaId: id })).ficha), seq);
+}
+function carregarMiniaturas(fotos) {
+  /* Preguiçosas e SEM bloquear a tela: texto e botões já estão de pé, cada
+     miniatura entra quando chega (6 por vez). Já vista não busca de novo. */
+  const faltam = fotos.filter(x => !x.thumb && !x._thumbBuscando);
+  faltam.forEach(x => { x._thumbBuscando = true; });
+  (async () => {
+    for (let i = 0; i < faltam.length; i += 6)
+      await Promise.all(faltam.slice(i, i + 6).map(async x => {
+        try {
+          const d = await api("getPhoto", { photoId: x.id, variant: "thumb" });
+          if (d.base64) { x.thumb = "data:image/jpeg;base64," + d.base64; state.photos.set(x.id, x); }
+        } catch (_) { /* foto sem miniatura continua tocável */ }
+        x._thumbBuscando = false;
+      })).then(() => atualizarGrade());
+  })();
   return fotos;
 }
 async function completarFotos(fichas) {
-  for (const f of fichas)
-    if (f.photoCount > 0 && !f.photos.length) {
+  /* fichas com foto em paralelo (4 por vez), não uma viagem esperando a outra */
+  const faltam = fichas.filter(f => f.photoCount > 0 && !f.photos.length);
+  for (let i = 0; i < faltam.length; i += 4)
+    await Promise.all(faltam.slice(i, i + 4).map(async f => {
       try { Object.assign(f, await carregarFicha(f.id)); } catch (_) {}
-    }
-  return carregarMiniaturas(fichas.flatMap(f => f.photos));
+    }));
+  return fichas.flatMap(f => f.photos);
+}
+function preencherGradeFotos(fichas, seq) {
+  /* a tela já apareceu; a grade completa depois, se ainda for a mesma tela */
+  completarFotos(fichas).then(fotos => {
+    if (!atual(seq) || !$("grade-fotos")) return;
+    state.selecao = { ativa: false, ids: new Set(), fotos: fotos };
+    atualizarGrade(); carregarMiniaturas(fotos);
+  }).catch(() => {});
 }
 
 /* ---------- telas (Hoje / Obras / Líderes, como o protótipo aprovado) ---------- */
@@ -982,13 +1023,13 @@ function cartaoFicha(f, mostrarLider) {
     "</span><span class=\"yen\">" + esc(yen(f.money)) + "</span></div>" +
     "<div class=\"d\">" + esc(partes.join(" · ")) + "</div></button>";
 }
-function gradeFotos(fotos) {
-  state.selecao = { ativa: false, ids: new Set(), fotos: fotos };
+function gradeFotos(fotos, esperando) {
+  state.selecao = { ativa: false, ids: new Set(), fotos: fotos, esperando: !!esperando };
   return "<div id=\"grade-fotos\">" + conteudoGrade() + "</div>";
 }
 function conteudoGrade() {
   const sel = state.selecao || { ativa: false, ids: new Set(), fotos: [] };
-  if (!sel.fotos.length) return "<p class=\"mut\">Nenhuma foto aqui.</p>";
+  if (!sel.fotos.length) return "<p class=\"mut\">" + (sel.esperando ? "Carregando fotos…" : "Nenhuma foto aqui.") + "</p>";
   const n = sel.ids.size;
   const barra = !sel.ativa
     ? "<div class=\"sel-barra\"><button class=\"pill\" data-action=\"selecionar-fotos\">Selecionar</button></div>"
@@ -1078,9 +1119,7 @@ async function render() {
 async function telaHoje(seq) {
   carregando("Fichas dos líderes");
   const dia = isoLocal();
-  const fichas = await carregarFichas({ date: dia });
-  if (fichas.some(f => f.workId && !f.workName && !state.works.get(f.workId)))
-    try { await carregarObras("all"); } catch (_) {}
+  const fichas = await carregarFichas({ date: dia }, seq);
   if (!atual(seq)) return;
   const total = fichas.reduce((a, f) => a + numero(f.money), 0);
   const i = indiceDia(dia);
@@ -1096,7 +1135,7 @@ async function telaHoje(seq) {
 async function telaObras(v, seq) {
   const arq = v.name === "arquivadas";
   carregando(arq ? "Arquivadas" : "Obras");
-  const obras = (await carregarObras(arq ? "archived" : "active"))
+  const obras = (await carregarObras(arq ? "archived" : "active", seq))
     .filter(w => w.status === (arq ? "archived" : "active"))
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!atual(seq)) return;
@@ -1123,17 +1162,16 @@ async function telaObras(v, seq) {
 async function telaObra(v, seq) {
   carregando("Obra");
   let w = state.works.get(v.id);
-  if (!w) { await carregarObras("all"); w = state.works.get(v.id); }
+  if (!w) { await carregarObras("all", seq); w = state.works.get(v.id); }
   if (!w) throw new ErroApi("Obra não encontrada.", "NAO_ENCONTRADA");
   v.month = v.month || mesAtual(); v.tab = v.tab || "fichas";
-  const fichas = await carregarFichas({ obraId: w.id, month: v.month });
-  let fotos = [];
-  if (v.tab === "fotos") fotos = await completarFotos(fichas);
+  const fichas = await carregarFichas({ obraId: w.id, month: v.month }, seq);
+  const fotos = fichas.flatMap(f => f.photos);
   if (!atual(seq)) return;
   let corpo = "";
   if (v.tab === "fotos")
     corpo = "<div class=\"row\"><h2>Álbum deste mês</h2><span class=\"mut\">" +
-      esc(fotos.length + " fotos") + "</span></div>" + gradeFotos(fotos);
+      esc(fichas.reduce((a, f) => a + f.photoCount, 0) + " fotos") + "</span></div>" + gradeFotos(fotos, fichas.some(f => f.photoCount > f.photos.length));
   else if (v.tab === "dados")
     corpo = "<h2>Dados</h2><div class=\"kv\">" +
       [["Obra", w.name], ["Endereço", w.address || "—"], ["Líder", w.leaderName || "—"],
@@ -1157,12 +1195,11 @@ async function telaObra(v, seq) {
     (podeRestaurar
       ? "<button class=\"green\" data-action=\"restaurar\" data-id=\"" + esc(w.id) + "\">Restaurar obra</button>" : ""),
     false);
+  if (v.tab === "fotos") preencherGradeFotos(fichas, seq);
 }
 async function telaLideres(seq) {
   carregando("Líderes");
-  const d = await api("listLeaders", {});
-  const lideres = (d.leaders || []).map(normLider).filter(l => l.id)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const lideres = await carregarLideres(seq);
   if (!atual(seq)) return;
   casca("Histórico · Líderes", "toque num nome para ver o histórico da pessoa", abas("lideres") +
     "<input class=\"search busca-grande\" id=\"busca\" type=\"search\" placeholder=\"🔎 Buscar pessoa\" aria-label=\"Buscar pessoa\"><div>" +
@@ -1183,11 +1220,9 @@ async function telaLider(v, seq) {
   const todo = v.mode === "all";
   const payload = todo ? { leaderUserId: l.id }
     : { leaderUserId: l.id, month: v.month };
-  const fichas = await carregarFichas(payload);
-  if (fichas.some(f => f.workId && !f.workName && !state.works.get(f.workId)))
-    try { await carregarObras("all"); } catch (_) {}
+  const fichas = await carregarFichas(payload, seq);
   v.tab = v.tab || "fichas";
-  const fotosLider = v.tab === "fotos" ? await completarFotos(fichas) : [];
+  const fotosLider = fichas.flatMap(f => f.photos);
   if (!atual(seq)) return;
   casca(l.name, todo ? "histórico todo" : mesRotulo(v.month).toLowerCase(),
     "<button class=\"back\" data-action=\"voltar\">‹ Líderes</button>" +
@@ -1204,18 +1239,21 @@ async function telaLider(v, seq) {
       .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
         "\" data-action=\"lider-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
     "</div>" +
-    (v.tab === "fotos" ? gradeFotos(fotosLider)
+    (v.tab === "fotos" ? gradeFotos(fotosLider, fichas.some(f => f.photoCount > f.photos.length))
       : fichas.length ? fichas.map(f => cartaoFicha(f, false)).join("")
       : "<p class=\"mut\">" + (todo ? "Nenhuma ficha ainda." : "Nenhuma ficha neste mês.") + "</p>") +
     (todo ? "<p class=\"mut\">Para exportar, volte para Mês e escolha o mês.</p>"
       : botoesExportar("Exportar este mês deste líder", "exportar-mes")));
+  if (v.tab === "fotos") preencherGradeFotos(fichas, seq);
 }
 async function telaFicha(v, seq) {
-  carregando("Ficha");
-  const f = await carregarFicha(v.id);
-  await carregarMiniaturas(f.photos);
-  if (f.workId && !f.workName && !state.works.get(f.workId))
-    try { await carregarObras("all"); } catch (_) {}
+  /* A lista já trouxe os campos todos: a ficha abre na hora e as fotos
+     completam depois. Só espera o servidor se nunca viu esta ficha. */
+  const emCache = (state.cache.get("ficha:" + v.id) || {}).dados;
+  const resumo = state.fichas.get(v.id);
+  let f = emCache || (resumo && Object.keys(resumo.fields || {}).length ? resumo : null);
+  if (!f) { carregando("Ficha"); f = await carregarFicha(v.id, seq); }
+  else if (!emCache) carregarFicha(v.id).then(() => { if (atual(seq)) render(); }).catch(() => {});
   if (!atual(seq)) return;
   const d = Object.assign({}, f.fields);
   if (!d["Data"]) d["Data"] = f.date;
@@ -1235,8 +1273,9 @@ async function telaFicha(v, seq) {
     SECOES.map(s => "<h2 class=\"sec\">" + esc(ROTULOS_JA[s[0]] || s[0]) +
       " <span class=\"pt\">" + esc(s[0]) + "</span></h2><div class=\"kv\">" +
       s[1].map(linha).join("") + "</div>").join("") +
-    "<h2>Fotos deste dia</h2>" + gradeFotos(f.photos) +
+    "<h2>Fotos deste dia</h2>" + gradeFotos(f.photos, f.photoCount > f.photos.length) +
     botoesExportar("Exportar este dia", "exportar-ficha"), false);
+  carregarMiniaturas(f.photos);
 }
 
 /* ---------- baixar / compartilhar / exportações ---------- */
@@ -1369,18 +1408,21 @@ async function exportarMes(kind, botao) {
   });
 }
 async function telaFoto(v, seq) {
-  carregando("Foto");
   const p = state.photos.get(v.id) || { id: v.id, date: "", filename: "" };
   const ficha = state.fichas.get(p.fichaId);
-  const file = await buscarFotoCheia(p);   /* cache: enviar não busca de novo */
-  if (!atual(seq)) return;
   state.currentPhoto = p;
-  const src = URL.createObjectURL(file);
-  casca("Foto · " + dataCurta(p.date), ficha ? nomeObra(ficha) : "foto da ficha",
+  const desenhar = src => casca("Foto · " + dataCurta(p.date), ficha ? nomeObra(ficha) : "foto da ficha",
     "<button class=\"back\" data-action=\"voltar\">‹ Voltar</button>" +
     "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"Foto da obra\">" +
     "<div class=\"dois-botoes\"><button class=\"green\" data-action=\"enviar-foto\">Enviar</button>" +
     "<button class=\"green salvar\" data-action=\"salvar-foto\">Salvar</button></div>", false);
+  if (state.fotoFiles.has(p.id)) return desenhar(URL.createObjectURL(state.fotoFiles.get(p.id)));
+  if (p.thumb) desenhar(p.thumb);   /* miniatura já vista na hora; a cheia troca depois */
+  else carregando("Foto");
+  const file = await buscarFotoCheia(p);   /* cache: enviar não busca de novo */
+  if (!atual(seq)) return;
+  const img = document.querySelector(".foto-grande");
+  if (img) img.src = URL.createObjectURL(file); else desenhar(URL.createObjectURL(file));
 }
 
 /* ---------- nova ficha: obra, fotos no celular, salvar, grupo/e-mail ---------- */
@@ -1412,10 +1454,10 @@ function sincronizarObra() {
   }
 }
 async function telaNova(v, seq) {
-  $("app").hidden = false; carregando("Nova ficha");
+  $("app").hidden = false; if (!(state.cache.get("obras") || {}).dados) carregando("Nova ficha");
   if (!state.novaPronta || envio.concluido) reiniciarNova();
   let obras = [];
-  if (!envio.fichaId) obras = (await carregarObras("active")).filter(w => w.status === "active");
+  if (!envio.fichaId) obras = (await carregarObras("active", seq)).filter(w => w.status === "active");
   if (!atual(seq)) return;
   if (!envio.fichaId) {
     const sel = $("obra-escolha"), escolhido = v.workId || ""; /* genérica: nunca pré-escolhe */
@@ -1572,7 +1614,7 @@ async function salvarNoHistorico() {
     mostrarRelatorio(envio.reportText); }
   if (salvo.lineSent) lineSent = true;
   if (salvo.emailSent) emailSent = true;
-  travarFicha();
+  invalidarDados(); travarFicha();
 }
 async function subirFotos() {
   const pendentes = envio.photos.filter(p => p.status !== "enviada");
@@ -1767,7 +1809,7 @@ document.addEventListener("click", async e => {
       botao.disabled = true;
       state.obraNovaUuid = state.obraNovaUuid || novoUuid();
       const d = await api("createWork", { clientUuid: state.obraNovaUuid, nome: nome, endereco: endereco });
-      normObra(d.obra); state.obraNovaUuid = "";
+      normObra(d.obra); invalidarDados(); state.obraNovaUuid = "";
       state.toast = "Obra criada: " + nome; render();
     }
     else if (acao === "arquivar" || acao === "restaurar") {
@@ -1778,7 +1820,7 @@ document.addEventListener("click", async e => {
         : "Restaurar " + w.name + " para as obras ativas?")) return;
       botao.disabled = true;
       await api(arquivar ? "archiveWork" : "restoreWork", { obraId: w.id });
-      w.status = arquivar ? "archived" : "active";
+      w.status = arquivar ? "archived" : "active"; invalidarDados();
       state.toast = arquivar ? w.name + " foi para Arquivadas. Nada foi apagado." : w.name + " voltou para as ativas.";
       ir({ name: arquivar ? "obras" : "arquivadas" }, { limpar: true, substituir: true });
     }
@@ -1802,7 +1844,7 @@ function telaPendente(dados) {
 }
 /* Botão claro do cartão de continuação: ...?tela=lideres abre direto nos
    nomes. O LINE pode entregar isso dentro de liff.state — ler dos dois jeitos. */
-function telaPedida() {
+function pedidaNome() {
   let pedida = "";
   try {
     const q = new URLSearchParams(window.location.search);
@@ -1815,7 +1857,10 @@ function telaPedida() {
     }
     if (!pedida) pedida = String(window.location.hash || "").replace(/^#\/?/, "");
   } catch (_) {}
-  pedida = String(pedida).toLowerCase();
+  return String(pedida).toLowerCase();
+}
+function telaPedida() {
+  const pedida = pedidaNome();
   if (["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida) && pode("viewLeaders"))
     return { name: "lideres" };
   if (pedida === "obras" && pode("viewWorks")) return { name: "obras" };
@@ -1845,13 +1890,25 @@ async function iniciar() {
       "A ficha de sempre continua normal — avise o responsável pelo histórico.");
   }
   try {
+    /* me e os dados da primeira tela viajam JUNTOS, não um esperando o outro.
+       Se a pessoa ainda não estiver aprovada, o servidor recusa os dados e
+       a tela de aprovação sai do me, como antes. */
+    const pedida = pedidaNome();
+    const adiantado = (["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida)
+      ? carregarLideres()
+      : ["obras", "nova"].includes(pedida) ? carregarObras("all")
+      : carregarFichas({ date: isoLocal() })).catch(() => null);
     const d = await api("me", {});
     state.me = d.user || {}; state.capabilities = d.capabilities || {};
     if (state.me.status === "pendente") return telaPendente(state.me);
     if (state.me.status !== "aprovado")
       return telaSimples("Sem acesso", "Seu acesso ao histórico não está liberado. Fale com o responsável.");
     state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
+    await adiantado;
     await render();
+    /* abas vizinhas em segundo plano: tocar nelas abre na hora */
+    [() => carregarObras("all"), () => carregarLideres(),
+     () => carregarFichas({ date: isoLocal() })].forEach(f => f().catch(() => {}));
   } catch (e) {
     if (e && /PENDING|PENDENTE|APPROVAL|APROVACAO|APROVAÇÃO/i.test(String(e.code || "")))
       return telaPendente(e.data || {});
