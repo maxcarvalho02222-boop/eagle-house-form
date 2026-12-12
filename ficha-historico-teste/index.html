@@ -1295,7 +1295,7 @@ async function telaNova(v, seq) {
   if (!envio.fichaId) obras = (await carregarObras("active")).filter(w => w.status === "active");
   if (!atual(seq)) return;
   if (!envio.fichaId) {
-    const sel = $("obra-escolha"), escolhido = v.workId || sel.value;
+    const sel = $("obra-escolha"), escolhido = v.workId || ""; /* genérica: nunca pré-escolhe */
     sel.textContent = "";
     const vazio = document.createElement("option");
     vazio.value = ""; vazio.textContent = "— Escolha a obra —"; sel.appendChild(vazio);
@@ -1309,7 +1309,6 @@ async function telaNova(v, seq) {
       o.value = "__nova__"; o.textContent = "+ Obra nova"; sel.appendChild(o);
     }
     if (escolhido && [...sel.options].some(o => o.value === escolhido)) sel.value = escolhido;
-    else if (!obras.length && pode("createWork")) sel.value = "__nova__";
     else sel.value = "";
     sincronizarObra();
   }
