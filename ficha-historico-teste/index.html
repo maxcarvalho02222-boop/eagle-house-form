@@ -75,7 +75,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .photos button.ph{border:0;padding:0;cursor:pointer}
 .foto-real img{width:100%;height:100%;object-fit:cover;display:block}
 .foto-real:before{display:none}
-.foto-grande{width:100%;border-radius:14px;display:block}
+.foto-grande{width:100%;border-radius:14px;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .arquivo-nome{font-weight:800;word-break:break-all}
 .exportar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .exportar .pill{min-height:52px;color:#087a38}
@@ -118,7 +118,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #acoes-fotos button{border:0;border-radius:15px;padding:18px 8px;font-size:18px;font-weight:900;box-shadow:0 8px 24px #0003}
 #enviar-selecionadas{background:#06c755;color:#fff}
 #salvar-selecionadas{background:#0d2d45;color:#fff}
-#enviar-selecionadas:disabled{background:#9ca3af}
+#enviar-selecionadas:disabled,#salvar-selecionadas:disabled{background:#9ca3af}
 .dois-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dois-botoes .salvar{background:#0d2d45}
 .exportar-titulo{font-size:16px;color:#617384;margin-top:26px}
@@ -723,7 +723,8 @@ const state = {
   me: null, view: { name: "hoje" }, stack: [], toast: "", seq: 0,
   works: new Map(), leaders: new Map(), fichas: new Map(), photos: new Map(),
   capabilities: {}, currentPhoto: null, novaPronta: false,
-  selecao: null, fotoFiles: new Map(), fotoBuscas: new Map(), cache: new Map()
+  selecao: null, fotoFiles: new Map(), fotoBuscas: new Map(),
+  fotoTokens: new Map(), fotoTokenBuscas: new Map(), cache: new Map()
 };
 let idToken = "";   /* nunca guardado em storage, nunca mostrado */
 
@@ -1050,17 +1051,21 @@ function conteudoGrade() {
   if (!sel.ativa || !n) return barra + grade;
   /* as cheias já vêm vindo em segundo plano desde o toque de marcar, para o
      toque final abrir a folha do aparelho na hora (o iPhone exige o toque) */
-  const prontas = [...sel.ids].filter(id => state.fotoFiles.has(id)).length;
-  const carregando = compartilhaArquivos() && prontas < n &&
-    [...sel.ids].some(id => state.fotoBuscas.has(id));
+  const direto = compartilhaArquivos();
+  const prontas = [...sel.ids].filter(id =>
+    direto ? state.fotoFiles.has(id) : tokenFotoValido(id)).length;
+  const carregando = prontas < n && [...sel.ids].some(id =>
+    (direto ? state.fotoBuscas : state.fotoTokenBuscas).has(id));
   /* Enviar e Salvar são ações diferentes (Max, 2026-12-12): nunca um botão só.
-     Várias fotos salvas de uma vez vão num ZIP, e o botão diz isso. */
+     Direto, várias fotos são imagens; ZIP é só o fallback, dito no botão. */
   return barra + grade + "<div id=\"acoes-fotos\">" +
     "<button id=\"enviar-selecionadas\" data-action=\"enviar-selecionadas\"" +
     (carregando ? " disabled" : "") + ">" +
     (carregando ? "Carregando " + prontas + "/" + n + "…" : "Enviar (" + n + ")") + "</button>" +
-    "<button id=\"salvar-selecionadas\" data-action=\"salvar-selecionadas\">" +
-    (n > 1 ? "Salvar ZIP (" + n + ")" : "Salvar") + "</button></div>";
+    "<button id=\"salvar-selecionadas\" data-action=\"salvar-selecionadas\"" +
+    (carregando ? " disabled" : "") + ">" +
+    (n > 1 ? (direto ? "Salvar (" + n + ")" : "Salvar ZIP (" + n + ")") : "Salvar") +
+    "</button></div>";
 }
 function atualizarGrade() { const g = $("grade-fotos"); if (g) g.innerHTML = conteudoGrade(); }
 function seletorMes(m) {
@@ -1341,10 +1346,32 @@ function buscarFotoCheia(p) {
     }).finally(() => { state.fotoBuscas.delete(p.id); atualizarGrade(); }));
   return state.fotoBuscas.get(p.id);
 }
+/* Fallback fora do LINE: o resgate privado de uso único também é adiantado
+   em segundo plano (vale 10 min no servidor; aqui só se reusa por 8), para o
+   toque em Salvar/Enviar não começar a viagem ao Apps Script do zero. */
+function tokenFotoValido(id) {
+  const t = state.fotoTokens.get(id);
+  return !!(t && Date.now() - t.quando < 8 * 60 * 1000);
+}
+function buscarTokenFoto(p) {
+  if (tokenFotoValido(p.id)) return Promise.resolve(state.fotoTokens.get(p.id).token);
+  state.fotoTokens.delete(p.id);
+  if (!state.fotoTokenBuscas.has(p.id))
+    state.fotoTokenBuscas.set(p.id, comLimite(async () => {
+      const d = await api("exportPhoto", { photoId: p.id }, { timeoutMs: 45000 });
+      state.fotoTokens.set(p.id, { token: d.downloadToken, quando: Date.now() });
+      return d.downloadToken;
+    }).finally(() => { state.fotoTokenBuscas.delete(p.id); atualizarGrade(); }));
+  return state.fotoTokenBuscas.get(p.id);
+}
+function adiantarFoto(p) {
+  /* Direto: a foto cheia. Sem folha no LINE: o resgate da página de fora.
+     Nos dois casos começa ao marcar/abrir, nunca só no toque final. */
+  (compartilhaArquivos() ? buscarFotoCheia(p) : buscarTokenFoto(p)).catch(() => {});
+}
 function adiantarFotos() {
-  if (!compartilhaArquivos() || !state.selecao) return;
-  state.selecao.fotos.filter(p => state.selecao.ids.has(p.id))
-    .forEach(p => buscarFotoCheia(p).catch(() => {}));
+  if (!state.selecao) return;
+  state.selecao.fotos.filter(p => state.selecao.ids.has(p.id)).forEach(adiantarFoto);
 }
 function abrirForaDoLine(hash) {
   const url = new URL(CONFIG.downloadPage, window.location.href);
@@ -1353,35 +1380,53 @@ function abrirForaDoLine(hash) {
   else window.open(url.href, "_blank", "noopener");
 }
 function abrirDownload(token) { abrirForaDoLine("t=" + encodeURIComponent(token)); }
-async function enviarFotos(fotos, botao) {
+/* Enviar e Salvar continuam botões separados. No iPhone os dois usam a folha
+   do sistema quando o LINE a aceita — é ela que tem outro grupo do LINE e
+   "Salvar imagem"; não existe API de LIFF para gravar direto nas Fotos.
+   Foto já em cache vai na hora, sem nenhuma chamada nova. */
+async function fotosNaFolha(fotos, botao, modo) {
   if (!fotos.length) return;
   if (compartilhaArquivos()) {
+    const antes = botao ? botao.textContent : "";
     try {
-      const files = await Promise.all(fotos.map(buscarFotoCheia));
+      let files = fotos.every(p => state.fotoFiles.has(p.id))
+        ? fotos.map(p => state.fotoFiles.get(p.id)) : null;
+      if (!files) {
+        if (botao) { botao.disabled = true; botao.textContent = "Carregando…"; }
+        files = await Promise.all(fotos.map(buscarFotoCheia));
+        if (botao) { botao.disabled = false; botao.textContent = antes; }
+      }
       await navigator.share({ files: files });
       return;
     } catch (e) {
+      if (botao) { botao.disabled = false; botao.textContent = antes; }
       if (e && e.name === "AbortError") return;   /* fechou a folha */
-      /* o LINE recusou na prática: cai para a página de fora, sem o Max ver erro */
+      _compartilha = false;   /* recusou na prática: fallback agora e depois */
     }
   }
-  await abrirFotosFora(fotos, botao, "f");
+  await abrirFotosFora(fotos, botao, modo);
 }
+async function enviarFotos(fotos, botao) { await fotosNaFolha(fotos, botao, "f"); }
 async function abrirFotosFora(fotos, botao, modo) {
   const antes = botao ? botao.textContent : "";
-  if (botao) { botao.disabled = true; botao.textContent = "Buscando…"; }
   try {
-    const tokens = await Promise.all(fotos.map(p => comLimite(async () =>
-      (await api("exportPhoto", { photoId: p.id }, { timeoutMs: 90000 })).downloadToken)));
+    let tokens = fotos.every(p => tokenFotoValido(p.id))
+      ? fotos.map(p => state.fotoTokens.get(p.id).token) : null;
+    if (!tokens) {
+      if (botao) { botao.disabled = true; botao.textContent = "Carregando…"; }
+      tokens = await Promise.all(fotos.map(buscarTokenFoto));
+    }
+    fotos.forEach(p => state.fotoTokens.delete(p.id));   /* uso único */
     abrirForaDoLine(modo + "=" + tokens.join(","));
+  } catch (e) {
+    alert((e && e.message ? e.message : "Não deu para buscar a foto.") +
+      "\nToque de novo para tentar outra vez.");
   } finally { if (botao) { botao.disabled = false; botao.textContent = antes; } }
 }
-/* Salvar é outra ação: guardar no aparelho. Dentro do LINE não dá para baixar
-   arquivo, então abre a página de fora já no modo salvar (1 foto = JPG;
-   várias = um ZIP só, dito no botão). */
-async function salvarFotos(fotos, botao) {
-  if (fotos.length) await abrirFotosFora(fotos, botao, "s");
-}
+/* Salvar: guardar no telemóvel. Foto aberta usa o File já carregado; só sem
+   folha de arquivos no LINE é que sai para a página de fora (JPG, ou ZIP no
+   fallback de várias, dito no botão). */
+async function salvarFotos(fotos, botao) { await fotosNaFolha(fotos, botao, "s"); }
 async function prepararExportacao(botao, trabalho) {
   const antes = botao.textContent;
   botao.disabled = true; botao.textContent = "Buscando…";
@@ -1411,6 +1456,7 @@ async function telaFoto(v, seq) {
   const p = state.photos.get(v.id) || { id: v.id, date: "", filename: "" };
   const ficha = state.fichas.get(p.fichaId);
   state.currentPhoto = p;
+  if (!compartilhaArquivos()) adiantarFoto(p);   /* resgate pronto antes do toque */
   const desenhar = src => casca("Foto · " + dataCurta(p.date), ficha ? nomeObra(ficha) : "foto da ficha",
     "<button class=\"back\" data-action=\"voltar\">‹ Voltar</button>" +
     "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"Foto da obra\">" +

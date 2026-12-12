@@ -75,7 +75,7 @@ function base64ParaBlob(b64, tipo) {
 }
 async function resgatar(token) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 180000);
+  const timer = setTimeout(() => ctl.abort(), modo === "t" ? 180000 : 60000);
   try {
     const r = await fetch(CONFIG.apiUrl, {
       method: "POST", signal: ctl.signal, redirect: "follow",
@@ -130,7 +130,11 @@ async function buscar() {
     : "Pronto.";
   const podeEnviar = !!(navigator.share && navigator.canShare &&
     navigator.canShare({ files: arquivos }));
-  if (arquivos.length > 1) $("salvar").textContent = "Salvar ZIP (" + arquivos.length + ")";
+  if (arquivos.length > 1)
+    $("salvar").textContent = modo === "s" && fotos && podeEnviar
+      ? "Salvar (" + arquivos.length + ")" : "Salvar ZIP (" + arquivos.length + ")";
+  if (modo === "s" && fotos && podeEnviar)
+    $("status").textContent += " Toque Salvar e escolha Salvar imagem.";
   /* Enviar e Salvar separados, sempre: quem veio enviar vê Enviar; quem veio
      salvar vê Salvar; PDF/ZIP mostra os dois, cada um com o seu nome. */
   if (modo === "s") $("salvar").hidden = false;
@@ -186,6 +190,13 @@ $("enviar").addEventListener("click", async () => {
 });
 $("salvar").addEventListener("click", async () => {
   if (!arquivos.length) return;
+  /* Fotos no telemóvel: a folha do iPhone tem "Salvar imagem" e aceita as
+     imagens direto; baixar JPG/ZIP para Arquivos é só o fallback. */
+  if (modo === "s" && arquivos.every(f => /^image\//.test(f.type)) &&
+      navigator.share && navigator.canShare && navigator.canShare({ files: arquivos })) {
+    try { await navigator.share({ files: arquivos }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
   const f = arquivos.length > 1 ? await montarZip(arquivos) : arquivos[0];
   const url = URL.createObjectURL(f), link = document.createElement("a");
   link.href = url; link.download = f.name;
