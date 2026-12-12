@@ -77,8 +77,6 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #ficha-real .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:12px}
 #ficha-real button{display:block;width:min(640px,100%);margin:auto;min-height:64px;border:0;border-radius:14px;background:#06c755;color:#fff;font-size:21px;font-weight:800}
 #ficha-real button:disabled{background:#9ca3af}#ficha-real #status{font-size:18px;font-weight:700;text-align:center;padding:14px;white-space:pre-line}
-#ficha-real #relatorio{display:none;white-space:pre-wrap;word-break:break-word;background:#fff;border:2px solid #06c755;border-radius:14px;padding:16px;font:16px/1.5 system-ui,sans-serif}
-#ficha-real #copiar{display:none;background:#16242f;margin:10px auto}
 @media(max-width:430px){#ficha-real .checks.tres{grid-template-columns:1fr}#ficha-real .row{grid-template-columns:1fr 1fr}}
 
 
@@ -304,7 +302,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <progress id="foto-progresso" hidden></progress>
 <p class="nota" id="foto-status" role="status"></p>
 </section>
-<div id="status" role="status"></div><pre id="relatorio"></pre><button id="copiar" type="button" data-i18n="copy"></button>
+<div id="status" role="status"></div>
 <button id="enviar-sem-fotos" type="button" hidden data-h="concluirSemFotos">Concluir sem as fotos que faltam</button>
 <button id="voltar-historico" type="button" data-action="voltar-historico" hidden data-h="voltarHistorico">Voltar ao histórico</button>
 <div class="bar"><button id="send" type="submit" data-i18n="send"></button></div>
@@ -323,7 +321,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 const CONFIG = {
   liffId: "2013135548-gUEyYZjQ",
   formSubmitUrl: "https://formsubmit.co/ajax/eaglehouse@mdc-inc.jp",
-  /* Relatório do grupo/e-mail: "ja-pt" (padrão), "ja" ou "pt".
+  /* Relatório interno do e-mail (o grupo recebe só o cartão escondido): "ja-pt" (padrão), "ja" ou "pt".
      Trocar só aqui, a pedido do Max; o funcionário não vê nem escolhe. */
   relatorioIdioma: "ja-pt",
   /* HISTÓRICO: colar aqui a URL /exec do Apps Script do histórico.
@@ -355,8 +353,8 @@ tools:"Ferramentas",money:"Dinheiro (ienes)",use:"Uso",
 copy:"COPIAR RELATÓRIO",send:"ENVIAR",sending:"ENVIANDO...",sentBtn:"ENVIADO",sendAgain:"ENVIAR DE NOVO",
 copied:"COPIADO ✅",copyManual:"Selecione o texto acima e copie manualmente.",
 sentBoth:"✅ Enviado no grupo e por e-mail. Obrigado!",
-sentEmail:"✅ Enviado por e-mail.\nFora do LINE o relatório não entra sozinho no grupo — copie o texto abaixo e cole no grupo.",
-failed:"❌ Não enviou: {x}. Toque ENVIAR de novo ou copie o texto abaixo e cole no grupo.",
+sentEmail:"✅ Enviado por e-mail.",
+failed:"❌ Não enviou: {x}. Toque ENVIAR de novo.",
 group:"grupo do LINE",email:"e-mail",
 days:["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"]},
 
@@ -377,8 +375,8 @@ returnedStorage:"返却済み・保管場所",nextDay:"翌日",workGoal:"作業�
 money:"現金（円）",use:"用途",copy:"コピー",send:"送信",sending:"送信中...",sentBtn:"送信済み",sendAgain:"再送信",
 copied:"コピーしました ✅",copyManual:"上の文章を選んでコピーしてください。",
 sentBoth:"✅ グループとメールに送信しました。ありがとうございました。",
-sentEmail:"✅ メールで送信しました。\nLINEの外ではグループに入りません。下の文章をコピーしてグループに貼ってください。",
-failed:"❌ 送信できませんでした：{x}。もう一度送信するか、下の文章をコピーしてください。",
+sentEmail:"✅ メールで送信しました。",
+failed:"❌ 送信できませんでした：{x}。もう一度送信してください。",
 group:"LINEグループ",email:"メール",
 days:["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"]},
 
@@ -403,8 +401,8 @@ workGoal:"Pekerjaan dan target",tools:"Alat",money:"Uang tunai (yen)",use:"Kegun
 copy:"SALIN LAPORAN",send:"KIRIM",sending:"MENGIRIM...",sentBtn:"TERKIRIM",sendAgain:"KIRIM LAGI",
 copied:"TERSALIN ✅",copyManual:"Pilih teks di atas dan salin sendiri.",
 sentBoth:"✅ Terkirim ke grup dan e-mail. Terima kasih!",
-sentEmail:"✅ Terkirim lewat e-mail.\nDi luar LINE laporan tidak masuk grup sendiri — salin teks di bawah dan tempel di grup.",
-failed:"❌ Tidak terkirim: {x}. Tekan KIRIM lagi atau salin teks di bawah.",
+sentEmail:"✅ Terkirim lewat e-mail.",
+failed:"❌ Tidak terkirim: {x}. Tekan KIRIM lagi.",
 group:"grup LINE",email:"e-mail",
 days:["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]},
 
@@ -429,8 +427,8 @@ nextDay:"ඊළඟ දිනය",workGoal:"වැඩ සහ ඉලක්කය",
 copy:"වාර්තාව පිටපත් කරන්න",send:"යවන්න",sending:"යවමින්...",sentBtn:"යවා ඇත",sendAgain:"නැවත යවන්න",
 copied:"පිටපත් කළා ✅",copyManual:"ඉහත පෙළ තෝරා පිටපත් කරන්න.",
 sentBoth:"✅ කණ්ඩායමට සහ විද්‍යුත් තැපෑලට යැව්වා. ස්තූතියි!",
-sentEmail:"✅ විද්‍යුත් තැපෑලෙන් යැව්වා.\nLINE එකෙන් පිටත වාර්තාව කණ්ඩායමට නොයයි — පහත පෙළ පිටපත් කර කණ්ඩායමට දමන්න.",
-failed:"❌ යැවීමට නොහැකි විය: {x}. නැවත යවන්න හෝ පහත පෙළ පිටපත් කරන්න.",
+sentEmail:"✅ විද්‍යුත් තැපෑලෙන් යැව්වා.",
+failed:"❌ යැවීමට නොහැකි විය: {x}. නැවත යවන්න.",
 group:"LINE කණ්ඩායම",email:"විද්‍යුත් තැපෑල",
 days:["ඉරිදා","සඳුදා","අඟහරුවාදා","බදාදා","බ්‍රහස්පතින්දා","සිකුරාදා","සෙනසුරාදා"]},
 
@@ -457,8 +455,8 @@ workGoal:"வேலை மற்றும் இலக்கு",tools:"கர�
 copy:"அறிக்கையை நகலெடுக்கவும்",send:"அனுப்பவும்",sending:"அனுப்புகிறது...",sentBtn:"அனுப்பப்பட்டது",
 sendAgain:"மீண்டும் அனுப்பவும்",copied:"நகலெடுக்கப்பட்டது ✅",copyManual:"மேலுள்ள உரையைத் தேர்ந்து நகலெடுக்கவும்.",
 sentBoth:"✅ குழுவிற்கும் மின்னஞ்சலுக்கும் அனுப்பப்பட்டது. நன்றி!",
-sentEmail:"✅ மின்னஞ்சலில் அனுப்பப்பட்டது.\nLINE-க்கு வெளியே அறிக்கை குழுவில் சேராது — கீழுள்ள உரையை நகலெடுத்து குழுவில் போடவும்.",
-failed:"❌ அனுப்ப முடியவில்லை: {x}. மீண்டும் அனுப்பவும் அல்லது கீழுள்ள உரையை நகலெடுக்கவும்.",
+sentEmail:"✅ மின்னஞ்சலில் அனுப்பப்பட்டது.",
+failed:"❌ அனுப்ப முடியவில்லை: {x}. மீண்டும் அனுப்பவும்.",
 group:"LINE குழு",email:"மின்னஞ்சல்",
 days:["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"]}
 };
@@ -1268,54 +1266,68 @@ function montarRelatorio(f) {
   });
   return linhas.join("\n");
 }
-function montarFlex(f) {
-  /* LINE rejeita a mensagem INTEIRA se algum text/span for vazio ("").
-     Era o erro de 2026-12-12: título de seção sem valor gerava span vazio. */
+/* Ficha ESCONDIDA no grupo (Max, 2026-12-13; imagem aprovada
+   exemplo-ficha-escondida.png): no grupo vão SÓ o nome do líder e a data.
+   Obra, dinheiro, detalhes e fotos são •••••• — os dados reais não entram
+   no Flex, no altText, no fallback em texto nem na URL. O único acréscimo
+   é o fichaId opaco do servidor (UUID), para o botão abrir aquela ficha;
+   sozinho ele não libera nada: getFicha confere token do LINE, aprovação
+   e permissão (canSeeFicha_) no servidor. Por isso estas funções leem de
+   `f` apenas "Líder" e uma "Data" em formato ISO — mais nada. */
+function fichaIdSeguro(id) {
+  id = String(id == null ? "" : id).trim();
+  return /^[A-Za-z0-9_-]{1,80}$/.test(id) ? id : "";
+}
+function linkVerFicha(id) {
+  id = fichaIdSeguro(id);
+  return id ? "https://liff.line.me/" + CONFIG.liffId + "?ficha=" + encodeURIComponent(id) : "";
+}
+function dataVisivelGrupo(f) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(limpo((f || {})["Data"]));
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : "—";
+}
+function montarFlex(f, fichaId) {
+  /* LINE rejeita a mensagem INTEIRA se algum text for vazio (""). */
   const t = (s, o) => Object.assign({ type: "text",
     text: (String(s == null ? "" : s).trim() ? String(s) : "—").slice(0, 900),
     wrap: true, size: "md", color: "#16242f" }, o || {});
-  /* Japonês em destaque, português pequeno e cinza na mesma linha */
-  const linha = (campo, v, o) => {
-    if (campo === "Dia da semana" || modo() !== "ja-pt")
-      return t(linhaTexto(campo, v), o);
-    return Object.assign({ type: "text", wrap: true, size: "md", color: "#16242f",
-      contents: [
-        { type: "span", text: (ROTULOS_JA[campo] || campo) + " ", weight: "bold" },
-        { type: "span", text: campo + (v ? ": " : ""), size: "sm", color: "#6b7a89" },
-        { type: "span", text: String(v).slice(0, 800) }
-      ].filter(sp => sp.text !== "") }, o || {});
-  };
-  const titulo = "Registro semanal de trabalho de demolição";
-  const pessoa = limpo(f["Líder"]);
-  /* nome da pessoa GRANDE no canto superior (direita), automático da
-     identidade LINE; 班長/Líder da folha continua no cabeçalho abaixo */
-  const conteudo = pessoa ? [t(pessoa, { weight: "bold", size: tamanhoNomeFlex(pessoa),
-    align: "end", color: "#16242f" })] : [];
-  conteudo.push(t(modo() === "pt" ? titulo : ROTULOS_JA[titulo],
-    { weight: "bold", size: "lg" }));
-  if (modo() === "ja-pt")
-    conteudo.push(t(titulo, { size: "sm", color: "#6b7a89" }));
-  cabecalho(f).forEach(([r, v]) => conteudo.push(linha(r, v)));
-  secoesPreenchidas(f).forEach(([tituloSecao, itens]) => {
-    conteudo.push({ type: "separator", margin: "md" });
-    conteudo.push(linha(tituloSecao, "", { weight: "bold", color: "#048246", margin: "md" }));
-    itens.forEach(([r, v]) => {
-      if (r === CAMPO_DINHEIRO) {
-        conteudo.push({ type: "box", layout: "vertical", margin: "md", paddingAll: "14px",
-          backgroundColor: "#FFF1F2", cornerRadius: "md", borderWidth: "2px", borderColor: "#DC2626",
-          contents: [t((modo() === "pt" ? "Dinheiro" : modo() === "ja" ? "現金（円）"
-            : "現金（円）/ Dinheiro") + ": " + v,
-            { weight: "bold", size: "xl", color: "#B91C1C" })] });
-      } else conteudo.push(linha(r, v));
-    });
-  });
+  const pessoa = limpo((f || {})["Líder"]), data = dataVisivelGrupo(f);
+  const linha = (rotuloLinha, v) => ({ type: "box", layout: "horizontal", spacing: "md",
+    contents: [t(rotuloLinha, { weight: "bold", flex: 5 }), t(v, { flex: 4 })] });
+  const conteudo = [
+    { type: "box", layout: "horizontal", spacing: "md", contents: [
+      t("日報を送信しました", { size: "sm", color: "#5b6b7a", flex: 5 }),
+      /* nome da pessoa GRANDE no canto superior direito, como sempre */
+      t(pessoa, { weight: "bold", size: tamanhoNomeFlex(pessoa), align: "end", flex: 5 }) ] },
+    t("Ficha enviada", { weight: "bold", size: "xxl" }),
+    linha("Líder:", pessoa),
+    linha("Data:", data),
+    { type: "separator", margin: "md" },
+    linha("Obra:", "••••••"),
+    linha("Dinheiro:", "••••••"),
+    linha("Detalhes e fotos:", "••••••")
+  ];
+  const link = linkVerFicha(fichaId);
+  if (link) conteudo.push({ type: "button", style: "primary", color: "#0D2D45",
+    height: "md", margin: "lg",
+    action: { type: "uri", label: "日報を見る / Ver ficha", uri: link } });
   return {
     type: "flex",
-    altText: ("解体工事 週間作業記録 — " + limpo(f["Líder"]) + " — " +
-      limpo(f["Nome da obra e endereço"])).slice(0, 400),
+    altText: ("日報を送信しました / Ficha enviada — " + pessoa + " — " + data).slice(0, 400),
     contents: { type: "bubble", size: "giga",
-      body: { type: "box", layout: "vertical", spacing: "sm", contents: conteudo } }
+      body: { type: "box", layout: "vertical", spacing: "sm", paddingAll: "18px",
+        contents: conteudo } }
   };
+}
+/* Fallback em texto do MESMO cartão escondido: nome, data, pontos e o
+   link opaco — nunca o relatório. */
+function montarTextoFichaEnviada(f, fichaId) {
+  const link = linkVerFicha(fichaId);
+  return "日報を送信しました / Ficha enviada\n" +
+    "Líder: " + limpo((f || {})["Líder"]) + "\n" +
+    "Data: " + dataVisivelGrupo(f) + "\n" +
+    "Obra: ••••••\nDinheiro: ••••••\nDetalhes e fotos: ••••••" +
+    (link ? "\n\n日報を見る / Ver ficha:\n" + link : "");
 }
 /* Segunda mensagem, separada do relatório (pedido do Max, 2026-12-12):
    o botão no rodapé da ficha ficava confuso. Agora a próxima pessoa vê
@@ -1350,16 +1362,6 @@ const TEXTO_PROXIMA = "次の方はこちらを押してください\n" +
   "日報を送信するたびに、このボタンが続いて表示されます。毎日ここから続けてください。古いリンクを探す必要はありません。\n" +
   "Cada ficha enviada traz este botão em seguida. É por aqui que continua, todo dia. Não precisa procurar o link antigo.\n\n" +
   "新しい日報を入力 / Preencher nova ficha:\nhttps://liff.line.me/";
-
-function mostrarRelatorio(texto) {
-  $("relatorio").textContent = texto;
-  $("relatorio").style.display = "block";
-  $("copiar").style.display = "block";
-}
-$("copiar").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("relatorio").textContent); $("copiar").textContent = T("copied"); }
-  catch (_) { $("status").textContent = T("copyManual"); }
-});
 
 async function enviarEmail(f, relatorio, meta) {
   const data = Object.assign({}, f, {
@@ -2471,13 +2473,35 @@ function valorHistorico(f, campo) {
     .join(idioma === "ja" ? "・" : ", ");
   return v;
 }
+function telaFichaSemAcesso() {
+  /* Outro líder aprovado (ou ficha que não existe): tela simples, sem
+     nome, obra, dinheiro nem detalhe nenhum — o servidor nem os mandou. */
+  telaSimples(H("semAcesso"), H("erro_NOT_FOUND"),
+    "<button class=\"green\" data-action=\"aba\" data-id=\"hoje\">" +
+    esc(H("voltarHoje")) + "</button>");
+}
 async function telaFicha(v, seq) {
+  if (v.semAcesso) return telaFichaSemAcesso();
   /* A lista já trouxe os campos todos: a ficha abre na hora e as fotos
-     completam depois. Só espera o servidor se nunca viu esta ficha. */
+     completam depois. Só espera o servidor se nunca viu esta ficha.
+     Link direto do grupo (?ficha=…) é a exceção: NUNCA abre de resumo,
+     lista ou aparelho — getFicha no servidor confere token, aprovação e
+     permissão desta ficha, e só a resposta dele pinta. */
   const emCache = (state.cache.get("ficha:" + v.id) || {}).dados;
   const resumo = state.fichas.get(v.id);
-  let f = emCache || (resumo && Object.keys(resumo.fields || {}).length ? resumo : null);
-  if (!f) { carregando(H("ficha")); f = await carregarFicha(v.id, seq); }
+  let f = emCache || (!v.direto && resumo && Object.keys(resumo.fields || {}).length ? resumo : null);
+  if (!f) {
+    carregando(H("ficha"));
+    try { f = await carregarFicha(v.id, seq); }
+    catch (e) {
+      if (e && ["NOT_FOUND", "FORBIDDEN"].includes(String(e.code || ""))) {
+        v.semAcesso = true;   /* trocar de idioma não refaz a viagem nem vaza */
+        if (atual(seq)) telaFichaSemAcesso();
+        return;
+      }
+      throw e;
+    }
+  }
   /* lista com includeFotos já trouxe campos + fotos: nenhum getFicha.
      Só o backend antigo (foto contada, sem a lista dela) precisa da viagem. */
   else if (!emCache && f.photoCount > f.photos.length)
@@ -2986,7 +3010,7 @@ function reiniciarNova() {
   document.querySelectorAll("#nova-wrap input,#nova-wrap textarea,#nova-wrap select,#nova-wrap button")
     .forEach(e => { e.disabled = false; });
   $("data").value = isoLocal(); aplicarIdioma(idioma); aplicarIdentidade();
-  $("status").textContent = ""; $("relatorio").style.display = "none"; $("copiar").style.display = "none";
+  $("status").textContent = "";
   $("foto-status").textContent = ""; $("foto-progresso").hidden = true;
   $("enviar-sem-fotos").hidden = true; $("voltar-historico").hidden = true;
   $("nova-obra-nome").value = ""; $("nova-obra-endereco").value = "";
@@ -3125,7 +3149,7 @@ async function salvarNoHistorico() {
   } else envio.workId = sel.value;
   const f = lerFicha();
   if (!f["Data"]) throw new ErroApi(H("escolhaData"), "SEM_DATA");
-  envio.fields = f; envio.reportText = montarRelatorio(f); mostrarRelatorio(envio.reportText);
+  envio.fields = f; envio.reportText = montarRelatorio(f);   /* completo só p/ o e-mail interno */
   /* dados = as 36 chaves exatas da folha; o PDF JP+PT é gerado no servidor
      a partir delas (uma fonte só, sem reportText guardado à parte) */
   const d = await api("saveFicha", {
@@ -3134,8 +3158,7 @@ async function salvarNoHistorico() {
   const salvo = d.ficha || {};
   envio.fichaId = String(salvo.fichaId || "");
   if (!envio.fichaId) throw new ErroApi(H("fichaSemNumero"), "FICHA_SEM_ID");
-  if (salvo.dados) { envio.fields = salvo.dados; envio.reportText = montarRelatorio(salvo.dados);
-    mostrarRelatorio(envio.reportText); }
+  if (salvo.dados) { envio.fields = salvo.dados; envio.reportText = montarRelatorio(salvo.dados); }
   if (salvo.lineSent) lineSent = true;
   if (salvo.emailSent) emailSent = true;
   const fichaSalva = normFicha(salvo);
@@ -3278,8 +3301,10 @@ async function marcarEnviado(canal) {
   }
 }
 
-/* Grupo + e-mail: mesmo caminho da ficha viva (Flex JP+PT + mensagem da próxima
-   pessoa; texto simples se o LINE recusar o cartão). Flags por canal + markSent
+/* Grupo + e-mail: ao grupo só o cartão ESCONDIDO (nome + data + pontos +
+   Ver ficha) e a mensagem separada da próxima pessoa, igual a sempre; se o
+   LINE recusar o cartão, o fallback é o mesmo cartão em texto — o relatório
+   completo vai só na cópia interna por e-mail. Flags por canal + markSent
    fazem o "enviar de novo" mandar só o que falta. */
 async function enviarGrupoEEmail() {
   const f = envio.fields, relatorio = envio.reportText;
@@ -3292,16 +3317,14 @@ async function enviarGrupoEEmail() {
   const emConversa = dentroDoLine && ["group", "utou", "room"].includes(contexto);
   let erroLine = "", erroEmail = "";
   if (emConversa && !lineSent) {
-    const partes = [];
-    for (let i = 0; i < relatorio.length && partes.length < 4; i += 4500)
-      partes.push({ type: "text", text: relatorio.slice(i, i + 4500) });
+    const partes = [{ type: "text", text: montarTextoFichaEnviada(f, envio.fichaId) }];
     partes.push({ type: "text", text: TEXTO_PROXIMA + CONFIG.liffId +
       "\n\n履歴を見る / Ver histórico:\nhttps://liff.line.me/" + CONFIG.liffId + "?tela=lideres" });
     /* Prazo não é recusa: pode ter entregue sem confirmar -> sem fallback automático
        (duplicaria). requestAll() sem prazo: é consentimento da pessoa. */
     const mandar = m => comPrazo(liff.sendMessages(m), 30000, H("lineNaoConfirmou"));
     try {
-      await mandar([montarFlex(f), montarProximaFicha()]);
+      await mandar([montarFlex(f, envio.fichaId), montarProximaFicha()]);
       lineSent = true;
     } catch (e1) {
       if (e1 && e1.prazo) {
@@ -3309,7 +3332,7 @@ async function enviarGrupoEEmail() {
       } else {
         if (String(e1 && e1.code) === "403" && liff.permission && liff.permission.requestAll) {
           try { await liff.permission.requestAll();
-            await mandar([montarFlex(f), montarProximaFicha()]); lineSent = true; }
+            await mandar([montarFlex(f, envio.fichaId), montarProximaFicha()]); lineSent = true; }
           catch (e3) { if (e3 && e3.prazo)
             erroLine = H("lineNaoConfirmouConfira"); }
         }
@@ -3535,7 +3558,21 @@ function telaPendente(dados) {
       "<span class=\"mut\">" + esc(H("mostreCodigo")) + "</span></div>" : "");
 }
 /* Botão claro do cartão de continuação: ...?tela=lideres abre direto nos
-   nomes. O LINE pode entregar isso dentro de liff.state — ler dos dois jeitos. */
+   nomes. Botão "Ver ficha" do cartão escondido: ...?ficha=<id opaco>.
+   O LINE pode entregar isso dentro de liff.state — ler dos dois jeitos. */
+function parametroEntrada(nome) {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get(nome)) return q.get(nome);
+    const estado = q.get("liff.state") || "";
+    if (estado) {
+      const trecho = estado.includes("?") ? estado.slice(estado.indexOf("?") + 1) : estado;
+      return new URLSearchParams(trecho).get(nome) || "";
+    }
+  } catch (_) {}
+  return "";
+}
+function fichaPedida() { return fichaIdSeguro(parametroEntrada("ficha")); }
 function pedidaNome() {
   let pedida = "";
   try {
@@ -3580,14 +3617,16 @@ async function iniciar() {
   }
   try {
     await lerSubHash();
-    const pedida = pedidaNome();
+    const pedida = pedidaNome(), direto = fichaPedida();
     /* Depois da 1ª vez, nova ficha E histórico abrem NA HORA pelo aparelho,
        sem esperar o Google; o bootstrap confere em segundo plano e corrige
        a tela (ou troca-a, se o acesso mudou). */
     {
       /* SÓ aqui, depois do init e com o hash do sub a bater (lerCacheLocal):
          antes do init não sabemos quem é e nada do aparelho é pintado. */
-      const c = lerCacheLocal();
+      /* Link direto nunca pinta do aparelho: permissão pode ter mudado e
+         quem vale é o servidor (bootstrap + getFicha), como na 1ª vez. */
+      const c = direto ? null : lerCacheLocal();
       if (c) {
         const h = historicoDoAparelho(c), diaC = isoLocal();
         state.me = { displayName: c.me.displayName, role: c.me.role, status: "aprovado" };
@@ -3642,7 +3681,8 @@ async function iniciar() {
       const obras = aplicarAbertura(abertura, dia); validadoServidor = true;
       if (state.me.status !== "aprovado") { apagarCacheLocal(); return telaDoStatus(); }
       await guardarCacheLocal(obras || []);
-      state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
+      state.view = direto ? { name: "ficha", id: direto, direto: true }
+        : telaPedida() || primeiraTelaPermitida(); state.stack = [];
       await render();
       return;
     }
@@ -3650,7 +3690,8 @@ async function iniciar() {
        me e os dados da primeira tela viajam JUNTOS. Se a pessoa ainda não
        estiver aprovada, o servidor recusa os dados e a tela de aprovação
        sai do me, como antes. */
-    const adiantado = (["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida)
+    const adiantado = (direto ? Promise.resolve(null)
+      : ["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida)
       ? carregarLideres()
       : ["obras", "nova"].includes(pedida) ? carregarObras("all")
       : carregarFichas({ date: isoLocal() })).catch(() => null);
@@ -3658,7 +3699,8 @@ async function iniciar() {
     state.me = d.user || {}; state.capabilities = d.capabilities || {};
     validadoServidor = true;
     if (state.me.status !== "aprovado") { apagarCacheLocal(); return telaDoStatus(); }
-    state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
+    state.view = direto ? { name: "ficha", id: direto, direto: true }
+      : telaPedida() || primeiraTelaPermitida(); state.stack = [];
     await adiantado;
     await render();
     /* abas vizinhas em segundo plano: tocar nelas abre na hora */
@@ -3674,7 +3716,7 @@ async function iniciar() {
   }
 }
 window.HistoricoApp = { esc: esc, api: api, normFicha: normFicha, normObra: normObra,
-  abrirDownload: abrirDownload, montarFlex: montarFlex, tamanhoNomeFlex: tamanhoNomeFlex, nomeArquivoSeguro: nomeArquivoSeguro };
+  abrirDownload: abrirDownload, montarFlex: montarFlex, montarTextoFichaEnviada: montarTextoFichaEnviada, tamanhoNomeFlex: tamanhoNomeFlex, nomeArquivoSeguro: nomeArquivoSeguro };
 /* Arranque SÓ pós-load (barra verde travada, README): a navegação carrega página+SDK
    async; LINE/Google (bootstrap, miniaturas, prefetch — tudo nasce de iniciar()) vêm
    depois. Sem load em 15s (SDK pendurado), arranca e a tela diz o que falta. */
