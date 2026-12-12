@@ -1574,22 +1574,95 @@ function nomeObra(f) {
    segundo plano e redesenha se a tela ainda for a mesma, e pedido repetido
    em voo é um só. Salvar/arquivar limpa o cache. */
 const CACHE_FRESCO_MS = 45000;
-function invalidarDados() { state.cache.clear(); }
+/* Navegação primeiro (2026-12-12): chamada que a tela ESPERA conta aqui e
+   nenhuma pré-busca de fundo (prioridades 2/3) começa enquanto ela voar —
+   cada chamada ao Apps Script custa segundos e a lista não fica atrás de
+   foto nenhuma. Em voo não se aborta: api() tem o seu próprio prazo e um
+   sinal externo complicaria todos os caminhos por uma foto já a caminho. */
+let _navegacaoEmVoo = 0;
+function chamadaNavegacao(promessa) {
+  _navegacaoEmVoo++;
+  return promessa.finally(() => { _navegacaoEmVoo--; bombearTrabalhos(); });
+}
+let listasRetrato = [];   /* listas de obra/líder do aparelho (ver abaixo) */
+/* Invalidação SUAVE: escrever já não apaga o cache todo. O que se conhece
+   da mutação entra já (foto apagada sai, foto nova entra, obra arquiva,
+   ficha nova entra nas listas dela) e o resto fica marcado velho (em=0):
+   a próxima tela pinta na hora E revalida em segundo plano — dado velho
+   nunca fica como verdade final sem conferência. Pedido ainda sem dado
+   cai (a resposta podia ser de antes da escrita) e o retrato de listas
+   do aparelho também, para contagem velha não voltar na próxima abertura. */
+function invalidarDados() {
+  listasRetrato = [];
+  [...state.cache].forEach(([chave, e]) => {
+    if (e.dados !== undefined) { e.em = 0; e.promessa = null; }
+    else state.cache.delete(chave);
+  });
+}
+/* A mesma ficha vive em cópias (mapa + cada lista): mutação conhecida tem
+   de entrar em todas, senão a lista velha mostra a foto apagada. */
+function fichasConhecidas() {
+  const conjunto = new Set(state.fichas.values());
+  state.cache.forEach(e => (Array.isArray(e.dados) ? e.dados : [e.dados])
+    .forEach(f => { if (f && f.id && Array.isArray(f.photos)) conjunto.add(f); }));
+  return [...conjunto];
+}
+function porObraLocal(o) {
+  const l = (state.cache.get("obras") || {}).dados;
+  if (Array.isArray(l) && o.id && !l.some(w => w.id === o.id)) l.push(o);
+}
+function estadoObraLocal(id, status) {
+  (((state.cache.get("obras") || {}).dados) || []).concat(state.works.get(id) || [])
+    .forEach(w => { if (w.id === id) w.status = status; });
+}
+function fichaLocal(f) {
+  /* ficha acabada de salvar entra só nas listas em cache a que pertence
+     mesmo (dia/mês/obra/líder da chave); a revalidação confirma depois */
+  state.cache.forEach((e, chave) => {
+    if (!chave.startsWith("fichas:") || !Array.isArray(e.dados) ||
+        e.dados.some(x => x.id === f.id)) return;
+    let q; try { q = JSON.parse(chave.slice(7)); } catch (_) { return; }
+    if (q.date && q.date !== f.date) return;
+    if (q.month && q.month !== String(f.date).slice(0, 7)) return;
+    if (q.obraId && q.obraId !== f.workId) return;
+    if (q.leaderUserId && q.leaderUserId !== f.leaderId) return;
+    e.dados.push(f);
+    e.dados.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  });
+}
 function comCache(chave, buscar, seq) {
   const e = state.cache.get(chave);
   if (e && e.dados !== undefined) {
-    if (Date.now() - e.em > CACHE_FRESCO_MS && !e.promessa) {
-      e.promessa = buscar().then(d => { state.cache.set(chave, { dados: d, em: Date.now() });
-        if (seq && atual(seq)) render(); return d; })
-        .catch(() => { e.promessa = null; return e.dados; });
+    if (Date.now() - e.em > CACHE_FRESCO_MS) {
+      if (!e.promessa) {
+        let p;
+        p = buscar().then(d => {
+          /* só vale se a entrada ainda for esta: escrita a meio deita a
+             promessa fora e a resposta velha não pisa o dado local */
+          if (state.cache.get(chave) !== e || e.promessa !== p) return false;
+          state.cache.set(chave, { dados: d, em: Date.now() }); return true;
+        }).catch(() => { if (e.promessa === p) e.promessa = null; return false; });
+        e.promessa = p;
+        if (seq) chamadaNavegacao(p);   /* revalidação da tela também é navegação */
+      }
+      /* mesmo com a revalidação já em voo de outra tela, ESTA redesenha
+         quando ela chegar (trocar para Fotos a meio não fica preso) */
+      if (seq) e.promessa.then(ok => { if (ok && atual(seq)) render(); });
     }
     return Promise.resolve(e.dados);
   }
-  if (e && e.promessa) return e.promessa;
-  const promessa = buscar().then(d => { state.cache.set(chave, { dados: d, em: Date.now() }); return d; },
-    erro => { state.cache.delete(chave); throw erro; });
-  state.cache.set(chave, { promessa: promessa });
-  return promessa;
+  if (e && e.promessa) return seq ? chamadaNavegacao(e.promessa) : e.promessa;
+  const entrada = {};
+  entrada.promessa = buscar().then(d => {
+    if (state.cache.get(chave) === entrada)
+      state.cache.set(chave, { dados: d, em: Date.now() });
+    return d;
+  }, erro => {
+    if (state.cache.get(chave) === entrada) state.cache.delete(chave);
+    throw erro;
+  });
+  state.cache.set(chave, entrada);
+  return seq ? chamadaNavegacao(entrada.promessa) : entrada.promessa;
 }
 function carregarObras(status, seq) {
   /* uma lista só (ativas + arquivadas): cada tela filtra aqui, sem nova viagem */
@@ -1617,6 +1690,7 @@ function carregarFichas(payload, seq) {
       if (!pagina.length) break;
       offset += pagina.length;
     }
+    registrarListaRetrato(payload, todas);
     return todas.map(normFicha).filter(f => f.id)
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
   }, seq);
@@ -1630,9 +1704,16 @@ function porMiniatura(x, base64) {
   x.thumb = String(base64).startsWith("data:") ? String(base64) : "data:image/jpeg;base64," + base64;
   state.photos.set(x.id, x);
 }
-async function miniaturasUmaAUma(fotos) {
+function retomarGrade() {
+  /* a tela mudou a meio dos lotes: se a tela nova tem grade, é ela que pede */
+  if ($("grade-fotos") && state.selecao) carregarMiniaturas(state.selecao.fotos, state.seq);
+}
+async function miniaturasUmaAUma(fotos, seq) {
   /* caminho de sempre (backend antigo): getPhoto individual, 6 por vez */
   for (let i = 0; i < fotos.length; i += 6) {
+    if (seq && !atual(seq)) {
+      fotos.slice(i).forEach(x => { x._thumbBuscando = false; }); return retomarGrade();
+    }
     await Promise.all(fotos.slice(i, i + 6).map(async x => {
       try { porMiniatura(x, (await api("getPhoto", { photoId: x.id, variant: "thumb" })).base64); }
       catch (_) { /* foto sem miniatura continua tocável */ }
@@ -1641,7 +1722,7 @@ async function miniaturasUmaAUma(fotos) {
     atualizarGrade();
   }
 }
-function carregarMiniaturas(fotos) {
+function carregarMiniaturas(fotos, seq) {
   /* Preguiçosas e SEM bloquear a tela: texto e botões já estão de pé e as
      miniaturas entram quando chegam, em lotes de 24 numa viagem só
      (getThumbs aceita até 30). Já vista não busca de novo. Se o servidor
@@ -1650,8 +1731,13 @@ function carregarMiniaturas(fotos) {
   const faltam = fotos.filter(x => !x.thumb && !x._thumbBuscando);
   faltam.forEach(x => { x._thumbBuscando = true; });
   (async () => {
-    if (!thumbsEmLote) return miniaturasUmaAUma(faltam);
+    if (!thumbsEmLote) return miniaturasUmaAUma(faltam, seq);
     for (let i = 0; i < faltam.length; i += 24) {
+      /* saiu da tela: os lotes seguintes não saem (o em voo termina, é uma
+         viagem já paga; a tela nova não fica atrás do álbum velho) */
+      if (seq && !atual(seq)) {
+        faltam.slice(i).forEach(x => { x._thumbBuscando = false; }); return retomarGrade();
+      }
       const lote = faltam.slice(i, i + 24);
       try {
         const d = await api("getThumbs", { photoIds: lote.map(x => x.id) }, { timeoutMs: 60000 });
@@ -1660,7 +1746,7 @@ function carregarMiniaturas(fotos) {
       } catch (e) {
         if (e && e.code === "UNKNOWN_ACTION") {
           thumbsEmLote = false;
-          return miniaturasUmaAUma(faltam.slice(i));   /* este lote e o resto */
+          return miniaturasUmaAUma(faltam.slice(i), seq);   /* este lote e o resto */
         }
         lote.forEach(x => { x._thumbBuscando = false; });   /* rede: sem martelar foto a foto */
       }
@@ -1668,21 +1754,28 @@ function carregarMiniaturas(fotos) {
   })();
   return fotos;
 }
-async function completarFotos(fichas) {
+async function completarFotos(fichas, seq) {
   /* fichas com foto em paralelo (4 por vez), não uma viagem esperando a outra */
   const faltam = fichas.filter(f => f.photoCount > 0 && !f.photos.length);
-  for (let i = 0; i < faltam.length; i += 4)
+  for (let i = 0; i < faltam.length; i += 4) {
+    if (seq && !atual(seq)) break;   /* saiu da tela: resto não sai */
     await Promise.all(faltam.slice(i, i + 4).map(async f => {
       try { Object.assign(f, await carregarFicha(f.id)); } catch (_) {}
     }));
+  }
   return fichas.flatMap(f => f.photos);
 }
-function preencherGradeFotos(fichas, seq) {
+function preencherGradeFotos(fichas, seq, chave) {
+  /* ARMADILHA do retrato sem fotos: fichas com photoCount>0 e sem a lista
+     de fotos disparariam um getFicha POR FICHA aqui. Não: a grade fica
+     "Carregando fotos…" e a lista fresca (já em revalidação, uma viagem
+     só com includeFotos) redesenha a tela com as fotos todas. */
+  if (chave && (state.cache.get(chave) || {}).retratoSemFotos) return;
   /* a tela já apareceu; a grade completa depois, se ainda for a mesma tela */
-  completarFotos(fichas).then(fotos => {
+  completarFotos(fichas, seq).then(fotos => {
     if (!atual(seq) || !$("grade-fotos")) return;
     state.selecao = { ativa: false, ids: new Set(), fotos: fotos };
-    atualizarGrade(); carregarMiniaturas(fotos);
+    atualizarGrade(); carregarMiniaturas(fotos, seq);
   }).catch(() => {});
 }
 
@@ -1732,7 +1825,7 @@ function apagarCacheLocal() {
 }
 async function guardarCacheLocal(obras) {
   if (!subHash || !state.me || state.me.status !== "aprovado") return;
-  const idHash = state.me.userId ? await sha256(state.me.userId) : "";
+  const idHash = state.me.userId ? await sha256(state.me.userId) : idHashCache;
   const caps = {};
   ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
@@ -1750,10 +1843,16 @@ async function guardarCacheLocal(obras) {
        cai primeiro o dia de hoje, depois o histórico todo — a ficha nova
        continua a abrir do mínimo de sempre. */
     guardado.historico = aberturaBruta;
-    if (JSON.stringify(guardado).length > 500000) {
-      guardado.historico = Object.assign({}, aberturaBruta, { hoje: undefined });
-      if (JSON.stringify(guardado).length > 500000) delete guardado.historico;
-    }
+  }
+  if (listasRetrato.length) guardado.listas = listasRetrato.slice(-10);
+  /* mesmo teto de sempre (~500 KB no total): cai primeiro a lista mais
+     velha, depois o dia de hoje, depois o histórico todo */
+  while (guardado.listas && guardado.listas.length &&
+      JSON.stringify(guardado).length > 500000) guardado.listas.shift();
+  if (guardado.listas && !guardado.listas.length) delete guardado.listas;
+  if (guardado.historico && JSON.stringify(guardado).length > 500000) {
+    guardado.historico = Object.assign({}, aberturaBruta, { hoje: undefined });
+    if (JSON.stringify(guardado).length > 500000) delete guardado.historico;
   }
   try { localStorage.setItem(CACHE_LOCAL_CHAVE, JSON.stringify(guardado)); } catch (_) {}
   if (idHash) idHashCache = idHash;
@@ -1780,6 +1879,38 @@ function historicoDoAparelho(c) {
   if (!h || !h.quando || Date.now() - h.quando > 7 * 86400000 || h.quando > Date.now() + 60000)
     return null;   /* velho demais (ou relógio torto): caminho normal, servidor primeiro */
   return h;
+}
+/* Retrato de obra/líder entre sessões (2026-12-12): as últimas ~10 listas
+   do MÊS CORRENTE, só texto (sem fotos, miniaturas, clientUuid, token ou
+   sub — os mesmos campos do dia de hoje), no mesmo registo do aparelho:
+   mesmo hash do sub, máx. 7 dias, teto ~500 KB e a recusa do servidor
+   apaga tudo junto. Semeadas velhas (em=0): pintam na hora e revalidam em
+   segundo plano numa viagem só; a marca retratoSemFotos trava o
+   completarFotos até a lista fresca chegar (ver preencherGradeFotos). */
+function registrarListaRetrato(payload, brutas) {
+  if (!payload.month || payload.month !== mesAtual() ||
+      !(payload.obraId || payload.leaderUserId)) return;
+  const chave = "fichas:" + JSON.stringify(payload);
+  listasRetrato = listasRetrato.filter(x => x.chave !== chave);
+  listasRetrato.push({ chave: chave, quando: Date.now(), fichas: brutas.map(f =>
+    soCampos(f, ["fichaId","obraId","obraNome","autorNome","liderTexto","data",
+      "dinheiroIenes","dados","photoCount","lineSent","emailSent"])) });
+  listasRetrato = listasRetrato.slice(-10);
+  guardarCacheLocal((state.cache.get("obras") || {}).dados ||
+    [...state.works.values()]).catch(() => {});
+}
+function semearListasRetrato(c) {
+  listasRetrato = (Array.isArray(c.listas) ? c.listas : []).filter(x => {
+    if (!x || !x.quando || Date.now() - x.quando > 7 * 86400000 ||
+        x.quando > Date.now() + 60000 || !Array.isArray(x.fichas)) return false;
+    let q; try { q = JSON.parse(String(x.chave || "").slice(7)); } catch (_) { return false; }
+    return String(x.chave).startsWith("fichas:") && q.month === mesAtual() &&
+      !!(q.obraId || q.leaderUserId);
+  }).slice(-10);
+  listasRetrato.forEach(x => state.cache.set(x.chave, {
+    dados: x.fichas.map(normFicha).filter(f => f.id)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date))),
+    em: 0, retratoSemFotos: true }));
 }
 function horaAparelho(q) {
   const d = new Date(q), hm = String(d.getHours()).padStart(2, "0") + ":" +
@@ -2114,9 +2245,37 @@ async function render() {
       "<button class=\"danger\" data-action=\"aba\" data-id=\"hoje\">" + esc(H("voltarHoje")) + "</button>", false);
   }
 }
+/* Casca já, lista quando chegar (2026-12-12): nome, abas e contagens em
+   mãos não esperam a viagem ao Apps Script. Contagem em mãos é a do
+   histórico todo e diz-se como tal — nunca fingida como a do mês. */
+function contagensConhecidas(nFichas, nFotos) {
+  const partes = [];
+  if (nFichas) partes.push(H("fichasN", { n: nFichas }));
+  if (nFotos) partes.push(H("fotosN", { n: nFotos }));
+  return partes.length ? "<p class=\"mut\">" +
+    esc(H("historicoTodo") + " · " + partes.join(" · ")) + "</p>" : "";
+}
+function listaEsperando(erro) {
+  return erro
+    ? "<div class=\"note\">" + esc(erro.message || H("naoCarregar")) + "</div>" +
+      "<button class=\"green\" data-action=\"tentar\">" + esc(H("tentarDeNovo")) + "</button>"
+    : "<p class=\"mut\" role=\"status\">" + esc(H("carregando")) + "</p>";
+}
 async function telaHoje(seq) {
   const dia = isoLocal();
-  if (!jaEmCache("fichas:" + JSON.stringify({ date: dia }))) carregando(H("appTitle"));
+  if (!jaEmCache("fichas:" + JSON.stringify({ date: dia }))) {
+    /* Manhã sem bloqueio total: retrato de outro dia não vale para Hoje,
+       mas obras/líderes já estão cá — casca com abas vivas e Hoje a
+       carregar enquanto o bootstrap vai em segundo plano (sem chamada
+       duplicada). Nunca Hoje vazia nem ¥0 fingidos; se o bootstrap cair,
+       aparelhoSemLigacao solta o caminho normal e o erro sai honesto. */
+    if (aparelhoQuando && !validadoServidor && !aparelhoSemLigacao) {
+      casca(H("appTitle"), H("dentroLine"), abas("hoje") +
+        "<h2>" + esc(H("hoje")) + " · " + esc(dataCurta(dia)) + "</h2>" + listaEsperando());
+      return;
+    }
+    carregando(H("appTitle"));
+  }
   const fichas = await carregarFichas({ date: dia }, seq);
   if (!atual(seq)) return;
   const total = fichas.reduce((a, f) => a + numero(f.money), 0);
@@ -2159,42 +2318,56 @@ async function telaObras(v, seq) {
   ligarBusca();
 }
 async function telaObra(v, seq) {
-  carregando(H("obra"));
   let w = state.works.get(v.id);
-  if (!w) { await carregarObras("all", seq); w = state.works.get(v.id); }
+  if (!w) {
+    carregando(H("obra"));
+    await carregarObras("all", seq); w = state.works.get(v.id);
+    if (!atual(seq)) return;
+  }
   if (!w) throw new ErroApi(H("obraNaoEncontrada"), "NAO_ENCONTRADA");
   v.month = v.month || mesAtual(); v.tab = v.tab || "fichas";
-  const fichas = await carregarFichas({ obraId: w.id, month: v.month }, seq);
-  const fotos = fichas.flatMap(f => f.photos);
+  const chave = "fichas:" + JSON.stringify({ obraId: w.id, month: v.month });
+  const pintar = (fichas, erro) => {
+    let corpo = "";
+    if (v.tab === "dados")
+      /* Dados não espera fichas nenhumas: é tudo o que já está em mãos */
+      corpo = "<h2>" + esc(H("dados")) + "</h2><div class=\"kv\">" +
+        [[H("obra"), w.name], [H("endereco"), w.address || "—"], [H("lider"), w.leaderName || "—"],
+         [H("situacao"), H(w.status === "active" ? "ativa" : "arquivada")]]
+          .map(x => "<div><small>" + esc(x[0]) + "</small><b>" + esc(x[1]) + "</b></div>").join("") + "</div>";
+    else if (!fichas) corpo = contagensConhecidas(w.fichaCount, w.photoCount) + listaEsperando(erro);
+    else if (v.tab === "fotos")
+      corpo = "<div class=\"row\"><h2>" + esc(H("albumMes")) + "</h2><span class=\"mut\">" +
+        esc(H("fotosN", { n: fichas.reduce((a, f) => a + f.photoCount, 0) })) + "</span></div>" +
+        gradeFotos(fichas.flatMap(f => f.photos), fichas.some(f => f.photoCount > f.photos.length));
+    else corpo = "<h2>" + esc(H("fichas")) + "</h2>" + (fichas.length
+      ? fichas.map(f => cartaoFicha(f)).join("") : "<p class=\"mut\">" + esc(H("nenhumaFichaMes")) + "</p>");
+    const podeArquivar = w.status === "active" && pode("archiveWork");
+    const podeRestaurar = w.status === "archived" && pode("restoreWork");
+    casca(H("obra") + " · " + w.name, H(w.status === "active" ? "obraAtiva" : "obraArquivada"),
+      "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("voltar")) + "</button>" + seletorMes(v.month) +
+      "<div class=\"tabs\">" + [["fichas", H("fichas")], ["fotos", H("fotos")], ["dados", H("dados")]]
+        .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
+          "\" data-action=\"obra-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
+      "</div>" + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
+      (w.status === "active" && pode("saveFicha")
+        ? "<button class=\"green\" data-action=\"nova-obra\" data-id=\"" + esc(w.id) + "\">" + esc(H("fichaFotosHoje")) + "</button>" : "") +
+      (podeArquivar
+        ? "<button class=\"danger\" data-action=\"arquivar\" data-id=\"" + esc(w.id) + "\">" + esc(H("finalizarArquivar")) + "</button>" +
+          "<p class=\"mut\" style=\"text-align:center\">" + esc(H("someLista")) + "</p>" : "") +
+      (podeRestaurar
+        ? "<button class=\"green\" data-action=\"restaurar\" data-id=\"" + esc(w.id) + "\">" + esc(H("restaurarObra")) + "</button>" : ""),
+      false);
+  };
+  if (v.tab === "dados") return pintar(null);   /* zero viagem */
+  /* casca já (troca de mês idem: a casca fica, só a lista espera) */
+  if (!jaEmCache(chave)) pintar(null);
+  let fichas;
+  try { fichas = await carregarFichas({ obraId: w.id, month: v.month }, seq); }
+  catch (e) { if (atual(seq)) pintar(null, e); return; }
   if (!atual(seq)) return;
-  let corpo = "";
-  if (v.tab === "fotos")
-    corpo = "<div class=\"row\"><h2>" + esc(H("albumMes")) + "</h2><span class=\"mut\">" +
-      esc(H("fotosN", { n: fichas.reduce((a, f) => a + f.photoCount, 0) })) + "</span></div>" + gradeFotos(fotos, fichas.some(f => f.photoCount > f.photos.length));
-  else if (v.tab === "dados")
-    corpo = "<h2>" + esc(H("dados")) + "</h2><div class=\"kv\">" +
-      [[H("obra"), w.name], [H("endereco"), w.address || "—"], [H("lider"), w.leaderName || "—"],
-       [H("situacao"), H(w.status === "active" ? "ativa" : "arquivada")]]
-        .map(x => "<div><small>" + esc(x[0]) + "</small><b>" + esc(x[1]) + "</b></div>").join("") + "</div>";
-  else corpo = "<h2>" + esc(H("fichas")) + "</h2>" + (fichas.length
-    ? fichas.map(f => cartaoFicha(f)).join("") : "<p class=\"mut\">" + esc(H("nenhumaFichaMes")) + "</p>");
-  const podeArquivar = w.status === "active" && pode("archiveWork");
-  const podeRestaurar = w.status === "archived" && pode("restoreWork");
-  casca(H("obra") + " · " + w.name, H(w.status === "active" ? "obraAtiva" : "obraArquivada"),
-    "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("voltar")) + "</button>" + seletorMes(v.month) +
-    "<div class=\"tabs\">" + [["fichas", H("fichas")], ["fotos", H("fotos")], ["dados", H("dados")]]
-      .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
-        "\" data-action=\"obra-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
-    "</div>" + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
-    (w.status === "active" && pode("saveFicha")
-      ? "<button class=\"green\" data-action=\"nova-obra\" data-id=\"" + esc(w.id) + "\">" + esc(H("fichaFotosHoje")) + "</button>" : "") +
-    (podeArquivar
-      ? "<button class=\"danger\" data-action=\"arquivar\" data-id=\"" + esc(w.id) + "\">" + esc(H("finalizarArquivar")) + "</button>" +
-        "<p class=\"mut\" style=\"text-align:center\">" + esc(H("someLista")) + "</p>" : "") +
-    (podeRestaurar
-      ? "<button class=\"green\" data-action=\"restaurar\" data-id=\"" + esc(w.id) + "\">" + esc(H("restaurarObra")) + "</button>" : ""),
-    false);
-  if (v.tab === "fotos") preencherGradeFotos(fichas, seq);
+  pintar(fichas);
+  if (v.tab === "fotos") preencherGradeFotos(fichas, seq, chave);
 }
 async function telaLideres(seq) {
   if (!jaEmCache("lideres")) carregando(H("lideres"));
@@ -2213,37 +2386,42 @@ async function telaLideres(seq) {
   ligarBusca();
 }
 async function telaLider(v, seq) {
-  carregando(H("lider"));
   const l = state.leaders.get(v.id) || { id: v.id, name: H("lider") };
-  v.month = v.month || mesAtual(); v.mode = v.mode || "month";
+  v.month = v.month || mesAtual(); v.mode = v.mode || "month"; v.tab = v.tab || "fichas";
   const todo = v.mode === "all";
-  const payload = todo ? { leaderUserId: l.id }
-    : { leaderUserId: l.id, month: v.month };
-  const fichas = await carregarFichas(payload, seq);
-  v.tab = v.tab || "fichas";
-  const fotosLider = fichas.flatMap(f => f.photos);
-  if (!atual(seq)) return;
-  casca(l.name, todo ? H("historicoTodo") : (idioma === "pt" ? mesRotulo(v.month).toLowerCase() : mesRotulo(v.month)),
+  const payload = todo ? { leaderUserId: l.id } : { leaderUserId: l.id, month: v.month };
+  const chave = "fichas:" + JSON.stringify(payload);
+  const pintar = (fichas, erro) => casca(l.name,
+    todo ? H("historicoTodo") : (idioma === "pt" ? mesRotulo(v.month).toLowerCase() : mesRotulo(v.month)),
     "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("lideres")) + "</button>" +
     "<div class=\"tabs\">" +
     [["month", H("mes")], ["all", H("todoHistorico")]]
       .map(x => "<button class=\"tab " + (v.mode === x[0] ? "on" : "") +
         "\" data-action=\"lider-modo\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
     "</div>" +
-    "<div class=\"stats\"><div class=\"stat\"><b>" + esc(fichas.length) + "</b><span>" + esc(H("fichasMin")) + "</span></div>" +
-    "<div class=\"stat\"><b>" + esc(new Set(fichas.map(f => f.workId || nomeObra(f))).size) + "</b><span>" + esc(H("obrasMin")) + "</span></div>" +
-    "<div class=\"stat\"><b>" + esc(fichas.reduce((a, f) => a + f.photoCount, 0)) + "</b><span>" + esc(H("fotosMin")) + "</span></div></div>" +
+    (fichas
+      ? "<div class=\"stats\"><div class=\"stat\"><b>" + esc(fichas.length) + "</b><span>" + esc(H("fichasMin")) + "</span></div>" +
+        "<div class=\"stat\"><b>" + esc(new Set(fichas.map(f => f.workId || nomeObra(f))).size) + "</b><span>" + esc(H("obrasMin")) + "</span></div>" +
+        "<div class=\"stat\"><b>" + esc(fichas.reduce((a, f) => a + f.photoCount, 0)) + "</b><span>" + esc(H("fotosMin")) + "</span></div></div>"
+      : contagensConhecidas(l.fichaCount, l.photoCount)) +
     (todo ? "<h2>" + esc(H("todoHistorico")) + "</h2>" : seletorMes(v.month)) +
     "<div class=\"tabs\">" + [["fichas", H("fichas")], ["fotos", H("fotos")]]
       .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
         "\" data-action=\"lider-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
     "</div>" +
-    (v.tab === "fotos" ? gradeFotos(fotosLider, fichas.some(f => f.photoCount > f.photos.length))
+    (!fichas ? listaEsperando(erro)
+      : v.tab === "fotos" ? gradeFotos(fichas.flatMap(f => f.photos), fichas.some(f => f.photoCount > f.photos.length))
       : fichas.length ? fichas.map(f => cartaoFicha(f, false)).join("")
       : "<p class=\"mut\">" + esc(H(todo ? "nenhumaFichaAinda" : "nenhumaFichaMes")) + "</p>") +
     (todo ? "<p class=\"mut\">" + esc(H("paraExportar")) + "</p>"
       : botoesExportar(H("exportarMesLider"), "exportar-mes")));
-  if (v.tab === "fotos") preencherGradeFotos(fichas, seq);
+  if (!jaEmCache(chave)) pintar(null);   /* nome/abas/contagens já; mês idem */
+  let fichas;
+  try { fichas = await carregarFichas(payload, seq); }
+  catch (e) { if (atual(seq)) pintar(null, e); return; }
+  if (!atual(seq)) return;
+  pintar(fichas);
+  if (v.tab === "fotos") preencherGradeFotos(fichas, seq, chave);
 }
 /* Rótulos da ficha no histórico: português mantém japonês+português de
    sempre; japonês usa os rótulos exatos da folha; os outros reusam o I18N
@@ -2318,7 +2496,7 @@ async function telaFicha(v, seq) {
       s[1].map(linha).join("") + "</div>").join("") +
     "<h2>" + esc(H("fotosDia")) + "</h2>" + gradeFotos(f.photos, f.photoCount > f.photos.length, f.id) +
     botoesExportar(H("exportarDia"), "exportar-ficha"), false);
-  carregarMiniaturas(f.photos);
+  carregarMiniaturas(f.photos, seq);
   /* Ficha do retrato do aparelho não traz o autor; se a conferência já está
      a caminho, redesenhar quando ela chegar faz o Adicionar fotos (e o
      dado fresco) entrar sem a pessoa ter de voltar e abrir outra vez.
@@ -2377,7 +2555,7 @@ const _fotoSemPrefetch = new Set();   /* falhou/apagada: fundo não martela; toq
 function bombearTrabalhos() {
   while (_trabalhosEmCurso.size < 4 && _filaTrabalhos.length) {
     const emCurso = [..._trabalhosEmCurso];
-    const baixaPode = state.view.name !== "nova" &&
+    const baixaPode = state.view.name !== "nova" && _navegacaoEmVoo === 0 &&
       !emCurso.some(t => t.prioridade < 2) &&
       emCurso.filter(t => t.prioridade >= 2).length < 2;
     const t = _filaTrabalhos.filter(x => x.prioridade < 2 || baixaPode)
@@ -2640,7 +2818,7 @@ async function apagarFotos(fotos, botao) {
       cancelarTrabalhos(t => t.chave === "full:" + id || t.chave === "token:" + id);
       state.photos.delete(id); state.fotoFiles.delete(id); state.fotoBuscas.delete(id);
       state.fotoTokens.delete(id); state.fotoTokenBuscas.delete(id);
-      state.fichas.forEach(f => {
+      fichasConhecidas().forEach(f => {
         if ((f.photos || []).some(p => p.id === id)) {
           f.photos = f.photos.filter(p => p.id !== id);
           f.photoCount = Math.max(0, numero(f.photoCount) - 1);
@@ -2904,7 +3082,7 @@ async function salvarNoHistorico() {
     if (!envio.workId) {
       const d = await api("createWork", { clientUuid: envio.workClientUuid,
         nome: nome, endereco: endereco });
-      envio.workId = normObra(d.obra).id;
+      const obraNova = normObra(d.obra); envio.workId = obraNova.id; porObraLocal(obraNova);
       if (!envio.workId) throw new ErroApi(H("obraSemNumero"), "OBRA_SEM_ID");
       if (!state.works.get(envio.workId))
         state.works.set(envio.workId, { id: envio.workId, name: nome, address: endereco, status: "active" });
@@ -2925,6 +3103,8 @@ async function salvarNoHistorico() {
     mostrarRelatorio(envio.reportText); }
   if (salvo.lineSent) lineSent = true;
   if (salvo.emailSent) emailSent = true;
+  const fichaSalva = normFicha(salvo);
+  if (fichaSalva.id) fichaLocal(fichaSalva);   /* entra já nas listas dela */
   invalidarDados(); guardarCacheLocal([...state.works.values()]); travarFicha();
 }
 /* Uma foto, o mesmo pedido nos dois caminhos. Nome claro do arquivo é
@@ -2952,10 +3132,12 @@ function registrarFotoAdicionada(fichaId, item, d) {
   foto.thumb = URL.createObjectURL(item.thumbnailBlob);
   state.photos.set(foto.id, foto);
   state.fotoFiles.set(foto.id, new File([item.blob], nomeFoto(foto), { type: "image/jpeg" }));
-  if (ficha && !(ficha.photos || []).some(x => x.id === foto.id)) {
-    ficha.photos = (ficha.photos || []).concat(foto);
-    ficha.photoCount = numero(ficha.photoCount) + 1;
-  }
+  fichasConhecidas().filter(f => f.id === fichaId).forEach(f => {
+    if (!(f.photos || []).some(x => x.id === foto.id)) {
+      f.photos = (f.photos || []).concat(foto);
+      f.photoCount = numero(f.photoCount) + 1;
+    }
+  });
   const sel = state.selecao;
   if (sel && sel.fichaId === fichaId && !sel.fotos.some(x => x.id === foto.id))
     sel.fotos = sel.fotos.concat(foto);
@@ -3040,7 +3222,8 @@ async function subirFotos() {
     while (proxima < pendentes.length) {
       const p = pendentes[proxima++];
       try {
-        await subirUmaFoto(envio.fichaId, p);
+        const d = await subirUmaFoto(envio.fichaId, p);
+        try { registrarFotoAdicionada(envio.fichaId, p, d); } catch (_) {}
         p.status = "enviada"; p.error = "";
       } catch (e) { p.status = "falhou"; p.error = e && e.message ? e.message : "falhou"; }
       terminadas++; progresso();
@@ -3275,7 +3458,7 @@ document.addEventListener("click", async e => {
       await garantirValidacao();   /* dado do aparelho nunca escreve sem o servidor */
       state.obraNovaUuid = state.obraNovaUuid || novoUuid();
       const d = await api("createWork", { clientUuid: state.obraNovaUuid, nome: nome, endereco: endereco });
-      normObra(d.obra); invalidarDados(); guardarCacheLocal([...state.works.values()]); state.obraNovaUuid = "";
+      porObraLocal(normObra(d.obra)); invalidarDados(); guardarCacheLocal([...state.works.values()]); state.obraNovaUuid = "";
       state.toast = H("obraCriada", { x: nome }); render();
     }
     else if (acao === "arquivar" || acao === "restaurar") {
@@ -3286,7 +3469,7 @@ document.addEventListener("click", async e => {
       botao.disabled = true;
       await garantirValidacao();
       await api(arquivar ? "archiveWork" : "restoreWork", { obraId: w.id });
-      w.status = arquivar ? "archived" : "active"; invalidarDados(); guardarCacheLocal([...state.works.values()]);
+      estadoObraLocal(w.id, arquivar ? "archived" : "active"); invalidarDados(); guardarCacheLocal([...state.works.values()]);
       state.toast = H(arquivar ? "foiArquivadas" : "voltouAtivas", { x: w.name });
       ir({ name: arquivar ? "obras" : "arquivadas" }, { limpar: true, substituir: true });
     }
@@ -3371,7 +3554,7 @@ async function iniciar() {
         /* Só abre do aparelho se a tela pedida estiver mesmo cá: hoje só do
            próprio dia (de manhã cedo, servidor primeiro, como sempre). */
         const tem = alvo && (alvo.name === "nova" ||
-          (alvo.name === "hoje" && h && h.dia === diaC && Array.isArray(h.hoje)) ||
+          (alvo.name === "hoje" && h) ||   /* manhã: casca+abas, Hoje do bootstrap */
           (alvo.name === "lideres" && h && Array.isArray(h.lideres)) ||
           (alvo.name === "obras" && h && Array.isArray(h.obras)));
         if (tem) {
@@ -3384,6 +3567,8 @@ async function iniciar() {
             semearCache("fichas:" + JSON.stringify({ date: diaC }),
               h.hoje.map(normFicha).filter(f => f.id)
                 .sort((a, b) => String(b.date).localeCompare(String(a.date))));
+          if (h) aberturaBruta = h;   /* regravar uma lista não apaga o retrato */
+          semearListasRetrato(c);
           if (h) aparelhoQuando = h.quando;   /* também na ficha nova: voltar mostra o aviso */
           state.view = alvo; state.stack = [];
           await render();
@@ -3395,6 +3580,9 @@ async function iniciar() {
               return;
             }
             aparelhoSemLigacao = true;   /* rede: fica o dado do aparelho, dito na tela */
+            if (state.view.name === "hoje" &&
+                !jaEmCache("fichas:" + JSON.stringify({ date: isoLocal() })))
+              return render();   /* manhã sem bootstrap: caminho normal, erro honesto */
             const b = $("dados-aparelho");
             if (b) b.textContent = H("semLigacaoAparelho", { d: horaAparelho(aparelhoQuando) });
           });   /* escrever espera/repete se faltar */
