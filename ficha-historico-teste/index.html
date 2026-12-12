@@ -48,6 +48,9 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #obra-caixa h2{margin:0 0 4px}
 #obra-caixa .mut{margin:0 0 10px}
 #obra-escolha{font-size:19px;font-weight:800;min-height:60px}
+#obra-caixa{scroll-margin-top:112px}.obrig{color:#c81e1e;font-size:14px;font-weight:900}
+#obra-caixa .falta{border:3px solid #c81e1e;background:#fff0f0}
+#obra-aviso.erro{background:#fff0f0;border:2px solid #c81e1e;color:#9d1c1c;font-size:18px}
 .sec{margin:18px 0 8px;color:#087a38}
 .kv .ja{font-weight:900}.kv .pt{color:#617384;font-size:13px;font-weight:700}
 
@@ -159,7 +162,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <div id="nova-top">
 <button class="back" data-action="voltar">‹ <span data-h="voltar">Voltar</span></button>
 <div id="obra-caixa">
-<h2 data-h="escolhaObraTitulo">1. Escolha a obra</h2>
+<h2><span data-h="escolhaObraTitulo">1. Escolha a obra</span> <span class="obrig">* <span data-h="obrigatorio">obrigatório</span></span></h2>
 <p class="mut" data-h="escolhaObraTexto">Obra que já existe: escolha na lista. Primeira vez: toque em “+ Obra nova”, escreva nome e endereço uma vez — ela fica registrada ao enviar.</p>
 <p class="note" id="obra-aviso" role="alert" hidden></p>
 <label for="obra-escolha" data-h="obra">Obra</label><select id="obra-escolha"></select>
@@ -554,7 +557,7 @@ pronta:"pronta",tirarFoto:"Tirar esta foto",fecharFoto:"Fechar foto",
 fotoNaoEnviadaAlt:"Foto escolhida, ainda não enviada",preparandoFoto:"Preparando foto {a} de {n}…",
 fotosNaoAbriram:"{n} foto(s) não abriram neste aparelho e não foram juntadas.",
 fotosProntas:"{n} foto(s) prontas. Reduzidas no celular, sem localização.",
-escolhaObraPrimeiro:"Escolha a obra primeiro.",escrevaNomeObraNova:"Escreva o nome da obra nova.",
+obrigatorio:"obrigatório",escolhaObraPrimeiro:"Escolha a obra primeiro.",escrevaNomeObraNova:"Escreva o nome da obra nova.",escrevaEnderecoObraNova:"Escreva o endereço da obra nova.",
 obraSemNumero:"A obra foi criada sem número. Tente de novo.",escolhaData:"Escolha a data da ficha.",
 fichaSemNumero:"A ficha foi salva sem número. Tente de novo — o código dela evita duplicar.",
 fotosSubiramN:"{a} de {n} fotos subiram",enviandoOutras:" · enviando as outras — mantenha esta tela aberta.",
@@ -673,7 +676,7 @@ pronta:"準備OK",tirarFoto:"この写真を外す",fecharFoto:"写真を閉じ�
 fotoNaoEnviadaAlt:"選んだ写真（まだ送っていません）",preparandoFoto:"写真 {a}/{n} を準備中…",
 fotosNaoAbriram:"写真 {n}枚はこの端末で開けず、追加されませんでした。",
 fotosProntas:"写真 {n}枚 準備OK。携帯で小さくし、位置情報はありません。",
-escolhaObraPrimeiro:"先に現場を選んでください。",escrevaNomeObraNova:"新しい現場名を書いてください。",
+obrigatorio:"必須",escolhaObraPrimeiro:"先に現場を選んでください。",escrevaNomeObraNova:"新しい現場名を書いてください。",escrevaEnderecoObraNova:"新しい現場の住所を書いてください。",
 obraSemNumero:"現場は番号なしで作成されました。もう一度どうぞ。",escolhaData:"日報の日付を選んでください。",
 fichaSemNumero:"日報は番号なしで保存されました。もう一度どうぞ — コードで重複を防ぎます。",
 fotosSubiramN:"写真 {a}/{n}枚 アップロード済み",enviandoOutras:" · 残りを送信中 — この画面を開いたままにしてください。",
@@ -793,7 +796,7 @@ pronta:"siap",tirarFoto:"Buang foto ini",fecharFoto:"Tutup foto",
 fotoNaoEnviadaAlt:"Foto yang dipilih, belum dikirim",preparandoFoto:"Menyiapkan foto {a} dari {n}…",
 fotosNaoAbriram:"{n} foto tidak terbuka di HP ini dan tidak ditambahkan.",
 fotosProntas:"{n} foto siap. Diperkecil di HP, tanpa lokasi.",
-escolhaObraPrimeiro:"Pilih lokasi dulu.",escrevaNomeObraNova:"Tulis nama lokasi baru.",
+obrigatorio:"wajib",escolhaObraPrimeiro:"Pilih lokasi dulu.",escrevaNomeObraNova:"Tulis nama lokasi baru.",escrevaEnderecoObraNova:"Tulis alamat lokasi baru.",
 obraSemNumero:"Lokasi dibuat tanpa nomor. Coba lagi.",escolhaData:"Pilih tanggal laporan.",
 fichaSemNumero:"Laporan tersimpan tanpa nomor. Coba lagi — kodenya mencegah ganda.",
 fotosSubiramN:"{a} dari {n} foto terunggah",enviandoOutras:" · mengirim yang lain — biarkan layar ini terbuka.",
@@ -913,7 +916,7 @@ falhou:"❌ අසාර්ථකයි",pronta:"සූදානම්",tirarFot
 fotoNaoEnviadaAlt:"තෝරන ලද ඡායාරූපය, තවම යවා නැත",preparandoFoto:"ඡායාරූපය {a}/{n} සූදානම් කරමින්…",
 fotosNaoAbriram:"ඡායාරූප {n}ක් මේ දුරකථනයේ නොඇරුණු අතර එක් කළේ නැත.",
 fotosProntas:"ඡායාරූප {n}ක් සූදානම්. දුරකථනයේ කුඩා කර ඇත, ස්ථානය නැත.",
-escolhaObraPrimeiro:"මුලින්ම වැඩබිම තෝරන්න.",escrevaNomeObraNova:"අලුත් වැඩබිමේ නම ලියන්න.",
+obrigatorio:"අනිවාර්යයි",escolhaObraPrimeiro:"මුලින්ම වැඩබිම තෝරන්න.",escrevaNomeObraNova:"අලුත් වැඩබිමේ නම ලියන්න.",escrevaEnderecoObraNova:"අලුත් වැඩබිමේ ලිපිනය ලියන්න.",
 obraSemNumero:"වැඩබිම අංකයක් නැතිව සාදන ලදී. නැවත උත්සාහ කරන්න.",escolhaData:"වාර්තාවේ දිනය තෝරන්න.",
 fichaSemNumero:"වාර්තාව අංකයක් නැතිව සුරකින ලදී. නැවත උත්සාහ කරන්න — එහි කේතය දෙගුණ වීම වළක්වයි.",
 fotosSubiramN:"ඡායාරූප {a}/{n}ක් උඩුගත කර ඇත",enviandoOutras:" · අනෙක්වා යවමින් — මේ තිරය ඇරලා තබන්න.",
@@ -1033,7 +1036,7 @@ falhou:"❌ தோல்வி",pronta:"தயார்",tirarFoto:"இந்த
 fotoNaoEnviadaAlt:"தேர்ந்தெடுத்த புகைப்படம், இன்னும் அனுப்பப்படவில்லை",preparandoFoto:"புகைப்படம் {a}/{n} தயார் செய்கிறது…",
 fotosNaoAbriram:"{n} புகைப்படங்கள் இந்த தொலைபேசியில் திறக்கவில்லை, சேர்க்கப்படவில்லை.",
 fotosProntas:"{n} புகைப்படங்கள் தயார். தொலைபேசியில் சிறிதாக்கப்பட்டது, இடம் இல்லை.",
-escolhaObraPrimeiro:"முதலில் வேலை இடத்தைத் தேர்ந்தெடுக்கவும்.",escrevaNomeObraNova:"புதிய இடத்தின் பெயரை எழுதவும்.",
+obrigatorio:"கட்டாயம்",escolhaObraPrimeiro:"முதலில் வேலை இடத்தைத் தேர்ந்தெடுக்கவும்.",escrevaNomeObraNova:"புதிய இடத்தின் பெயரை எழுதவும்.",escrevaEnderecoObraNova:"புதிய இடத்தின் முகவரியை எழுதவும்.",
 obraSemNumero:"இடம் எண் இல்லாமல் உருவாக்கப்பட்டது. மீண்டும் முயற்சி செய்யவும்.",escolhaData:"அறிக்கையின் தேதியைத் தேர்ந்தெடுக்கவும்.",
 fichaSemNumero:"அறிக்கை எண் இல்லாமல் சேமிக்கப்பட்டது. மீண்டும் முயற்சி செய்யவும் — அதன் குறியீடு இரட்டையைத் தடுக்கும்.",
 fotosSubiramN:"{a}/{n} புகைப்படங்கள் பதிவேற்றப்பட்டது",enviandoOutras:" · மற்றவற்றை அனுப்புகிறது — இந்தத் திரையைத் திறந்து வைக்கவும்.",
@@ -1102,6 +1105,8 @@ function aplicarIdioma(novo) {
   });
   document.querySelectorAll("[data-lang]").forEach(b =>
     b.setAttribute("aria-pressed", String(b.dataset.lang === novo)));
+  const avisoObra = $("obra-aviso");
+  if (avisoObra && avisoObra.dataset.erroChave) avisoObra.textContent = "❌ " + H(avisoObra.dataset.erroChave);
   atualizarDia();
 }
 document.querySelectorAll("[data-lang]").forEach(b =>
@@ -2882,7 +2887,37 @@ function aplicarIdentidade() {
   return nome;
 }
 function campoFicha(nome) { return document.querySelector("#ficha [name=\"" + nome + "\"]"); }
+/* Obra é OBRIGATÓRIA (Max, 2026-12-12): sem escolha — ou obra nova sem
+   nome/endereço, espaços não contam — nada salva nem vai ao grupo/e-mail/
+   fotos, e a conferência é ANTES de qualquer chamada ao Google. O botão
+   fica ativo de propósito: apertar leva a pessoa à barra em vermelho com
+   o aviso no idioma dela, em vez de um botão morto sem explicação. */
+function faltaObra() {
+  const sel = $("obra-escolha");
+  if (!sel.value) return { el: sel, chave: "escolhaObraPrimeiro" };
+  if (sel.value === "__nova__") {
+    if (!$("nova-obra-nome").value.trim()) return { el: $("nova-obra-nome"), chave: "escrevaNomeObraNova" };
+    if (!$("nova-obra-endereco").value.trim()) return { el: $("nova-obra-endereco"), chave: "escrevaEnderecoObraNova" };
+  }
+  return null;
+}
+function limparFaltaObra() {
+  document.querySelectorAll("#obra-caixa .falta").forEach(e => {
+    e.classList.remove("falta"); e.removeAttribute("aria-invalid"); });
+  const a = $("obra-aviso");
+  if (a.dataset.erroChave) { delete a.dataset.erroChave; a.classList.remove("erro");
+    a.hidden = true; a.textContent = ""; }
+}
+function mostrarFaltaObra(f) {
+  limparFaltaObra();
+  f.el.classList.add("falta"); f.el.setAttribute("aria-invalid", "true");
+  const a = $("obra-aviso");
+  a.dataset.erroChave = f.chave; a.classList.add("erro");
+  a.textContent = "❌ " + H(f.chave); a.hidden = false;
+  $("obra-caixa").scrollIntoView({ behavior: "smooth", block: "start" });
+}
 function sincronizarObra() {
+  limparFaltaObra();
   const sel = $("obra-escolha"), site = campoFicha("Nome da obra e endereço");
   const nova = sel.value === "__nova__";
   $("obra-nova-campos").hidden = !nova;
@@ -2924,8 +2959,8 @@ function atualizarNovaValidada(obras) {
       ? H("criarNaoLiberado")
       : obras.some(w => w.id === escolha && w.status === "archived")
         ? H("obraArquivadaAviso") : H("obraForaLista")) + H("escolhaOutra");
-    aviso.hidden = false;
-  } else aviso.hidden = true;
+    delete aviso.dataset.erroChave; aviso.classList.remove("erro"); aviso.hidden = false;
+  } else if (!aviso.dataset.erroChave) aviso.hidden = true;
   aplicarIdentidade(); sincronizarObra();
 }
 async function telaNova(v, seq) {
@@ -2955,7 +2990,7 @@ function reiniciarNova() {
   $("foto-status").textContent = ""; $("foto-progresso").hidden = true;
   $("enviar-sem-fotos").hidden = true; $("voltar-historico").hidden = true;
   $("nova-obra-nome").value = ""; $("nova-obra-endereco").value = "";
-  $("obra-aviso").hidden = true; $("obra-aviso").textContent = "";
+  limparFaltaObra(); $("obra-aviso").hidden = true; $("obra-aviso").textContent = "";
   mostrarFotosNovas();
 }
 function mostrarFotosNovas() {
@@ -3075,10 +3110,10 @@ async function salvarNoHistorico() {
   await garantirValidacao();   /* cache local nunca salva sem o servidor confirmar */
   sincronizarObra();
   const sel = $("obra-escolha");
-  if (!sel.value) throw new ErroApi(H("escolhaObraPrimeiro"), "SEM_OBRA");
+  const falta = faltaObra();   /* outra vez: a lista conferida pode ter tirado a obra */
+  if (falta) { mostrarFaltaObra(falta); throw new ErroApi(H(falta.chave), "SEM_OBRA"); }
   if (sel.value === "__nova__") {
     const nome = $("nova-obra-nome").value.trim(), endereco = $("nova-obra-endereco").value.trim();
-    if (!nome) throw new ErroApi(H("escrevaNomeObraNova"), "SEM_OBRA");
     if (!envio.workId) {
       const d = await api("createWork", { clientUuid: envio.workClientUuid,
         nome: nome, endereco: endereco });
@@ -3298,6 +3333,11 @@ async function enviarGrupoEEmail() {
 }
 async function enviarFichaCompleta(pularFotos) {
   if (envio.enviando) return;
+  if (!envio.fichaId) {   /* sem obra não sai nada, nem a conferência ao Google */
+    sincronizarObra();
+    const falta = faltaObra();
+    if (falta) { mostrarFaltaObra(falta); return; }
+  }
   envio.enviando = true;
   const b = $("send"), s = $("status");
   b.disabled = true; b.textContent = T("sending");
@@ -3346,6 +3386,10 @@ async function enviarFichaCompleta(pularFotos) {
       b.disabled = false; b.textContent = T("sendAgain");
     }
   } catch (e) {
+    if (e && e.code === "SEM_OBRA") {   /* aviso já está na barra, em vermelho */
+      s.textContent = ""; b.disabled = false; b.textContent = T("send");
+      envio.enviando = false; return;
+    }
     s.textContent = "❌ " + (e && e.message ? e.message : H("naoEnviar")) +
       "\n" + H(envio.fichaId ? "fichaContinuaSalva" : "nadaEnviadoGrupo");
     b.disabled = false; b.textContent = T("sendAgain");
