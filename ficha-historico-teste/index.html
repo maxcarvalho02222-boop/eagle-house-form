@@ -6,6 +6,8 @@
 <!-- Arranque: README 2026-12-12. Preconnect não segura pintura nem load; ícone vazio evita favicon.ico. -->
 <link rel="preconnect" href="https://static.line-scdn.net">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
+<!-- Apps Script responde 302 p/ script.googleusercontent.com: sem isto, TLS nova a meio do bootstrap. -->
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#e9eef3;color:#142634}
@@ -37,6 +39,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .kv{background:#fff;border:1.5px solid #d5dee7;border-radius:15px;padding:6px 16px}.kv div{padding:12px 0;border-bottom:1px solid #e5ebf0}.kv div:last-child{border:0}.kv small{display:block;color:#617384;font-weight:800}.kv b{font-size:17px}
 .toast{background:#0d2d45;color:#fff;border-radius:13px;padding:14px;margin-bottom:14px;font-weight:800}
 .mut{color:#617384}.search{margin-bottom:12px}
+#dados-aparelho{margin:0 0 12px;font-size:13px;font-weight:700}
 
 #nova-wrap{max-width:560px;margin:auto;min-height:100dvh;background:#f4f7fa}
 #nova-top{padding:16px 16px 0}
@@ -1040,9 +1043,20 @@ function preencherGradeFotos(fichas, seq) {
    aprovada (com hash do id, nunca o id), permissões, obras ativas mínimas
    e a data. Token e sub puro nunca são guardados. Sem sub decodificado,
    não há cache local. O cache só adianta a tela: quem vale é o servidor,
-   conferido em segundo plano ao abrir e, se faltar, antes de salvar. */
+   conferido em segundo plano ao abrir e, se faltar, antes de salvar.
+   O HISTÓRICO também abre do aparelho (2026-12-12), mas SÓ depois de o
+   liff.init() confirmar quem é: antes disso não sabemos a pessoa, e pintar
+   dado em cache podia mostrar o histórico de outra conta num aparelho
+   partilhado. Depois do init, o hash do sub tem de bater; poupa-se a viagem
+   lenta (Google), que vai em segundo plano e corrige a tela. Fica guardado
+   só o que o bootstrap já mandou a esta pessoa — obras, líderes e as fichas
+   de HOJE (sem fotos, sem miniaturas, sem clientUuid, sem token/sub), com
+   hora, no máximo 7 dias e ~500 KB. Tela marcada como dado do aparelho;
+   escrever (ficha, obra, arquivar) espera sempre o servidor; recusa,
+   pendente/bloqueado ou outra pessoa apagam o cache na hora. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
+let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
   try {
     if (!texto || !window.crypto || !crypto.subtle) return "";
@@ -1069,17 +1083,26 @@ async function guardarCacheLocal(obras) {
   const caps = {};
   ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
-  try {
-    localStorage.setItem(CACHE_LOCAL_CHAVE, JSON.stringify({
-      versao: CACHE_LOCAL_VERSAO, subHash: subHash,
-      me: { displayName: String(state.me.displayName || ""), role: String(state.me.role || ""),
-        status: "aprovado", idHash: idHash },
-      capabilities: caps,
-      obras: (obras || []).filter(w => w.status === "active")
-        .map(w => ({ obraId: w.id, nome: w.name, endereco: w.address, status: "ativa" })),
-      data: isoLocal()
-    }));
-  } catch (_) {}
+  const guardado = {
+    versao: CACHE_LOCAL_VERSAO, subHash: subHash,
+    me: { displayName: String(state.me.displayName || ""), role: String(state.me.role || ""),
+      status: "aprovado", idHash: idHash },
+    capabilities: caps,
+    obras: (obras || []).filter(w => w.status === "active")
+      .map(w => ({ obraId: w.id, nome: w.name, endereco: w.address, status: "ativa" })),
+    data: isoLocal()
+  };
+  if (aberturaBruta) {
+    /* Teto de tamanho: localStorage é pequeno e partilhado. Grande demais,
+       cai primeiro o dia de hoje, depois o histórico todo — a ficha nova
+       continua a abrir do mínimo de sempre. */
+    guardado.historico = aberturaBruta;
+    if (JSON.stringify(guardado).length > 500000) {
+      guardado.historico = Object.assign({}, aberturaBruta, { hoje: undefined });
+      if (JSON.stringify(guardado).length > 500000) delete guardado.historico;
+    }
+  }
+  try { localStorage.setItem(CACHE_LOCAL_CHAVE, JSON.stringify(guardado)); } catch (_) {}
   if (idHash) idHashCache = idHash;
 }
 function lerCacheLocal() {
@@ -1096,6 +1119,20 @@ function lerCacheLocal() {
 }
 function semearCache(chave, dados) { state.cache.set(chave, { dados: dados, em: Date.now() }); }
 function jaEmCache(chave) { return (state.cache.get(chave) || {}).dados !== undefined; }
+function soCampos(o, chaves) {
+  const r = {}; chaves.forEach(k => { if (o && o[k] !== undefined) r[k] = o[k]; }); return r;
+}
+function historicoDoAparelho(c) {
+  const h = c && c.historico;
+  if (!h || !h.quando || Date.now() - h.quando > 7 * 86400000 || h.quando > Date.now() + 60000)
+    return null;   /* velho demais (ou relógio torto): caminho normal, servidor primeiro */
+  return h;
+}
+function horaAparelho(q) {
+  const d = new Date(q), hm = String(d.getHours()).padStart(2, "0") + ":" +
+    String(d.getMinutes()).padStart(2, "0");
+  return isoLocal(d) === isoLocal() ? hm : dataCurta(isoLocal(d)) + " " + hm;
+}
 function aplicarAbertura(d, dia) {
   state.me = d.user || {}; state.capabilities = d.capabilities || {};
   if (state.me.status !== "aprovado") return null;   /* pendente/bloqueado: só user+capabilities */
@@ -1110,6 +1147,19 @@ function aplicarAbertura(d, dia) {
     semearCache("fichas:" + JSON.stringify({ date: dia }),
       d.hoje.fichas.map(normFicha).filter(f => f.id)
         .sort((a, b) => String(b.date).localeCompare(String(a.date))));
+  /* Retrato p/ a próxima abertura: só campos das telas, SEM fotos/miniaturas
+     (bytes e IDs de foto ficam no servidor) e sem clientUuid. A hora é a
+     desta resposta — escrever depois não a renova, para a tela não mentir. */
+  if (Array.isArray(d.obras) || Array.isArray(d.leaders) || (d.hoje && Array.isArray(d.hoje.fichas))) {
+    aberturaBruta = { quando: Date.now(), dia: dia };
+    if (Array.isArray(d.obras)) aberturaBruta.obras = d.obras.map(w =>
+      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate"]));
+    if (Array.isArray(d.leaders)) aberturaBruta.lideres = d.leaders.map(l =>
+      soCampos(l, ["userId","displayName","fichaCount","workCount","photoCount","lastDate"]));
+    if (d.hoje && Array.isArray(d.hoje.fichas)) aberturaBruta.hoje = d.hoje.fichas.map(f =>
+      soCampos(f, ["fichaId","obraId","obraNome","autorNome","liderTexto","data",
+        "dinheiroIenes","dados","photoCount","lineSent","emailSent"]));
+  }
   return obras;
 }
 async function buscarBootstrap(dia) {
@@ -1133,7 +1183,16 @@ function validarComServidor() {
   if (validacaoEmCurso) return validacaoEmCurso;
   validacaoEmCurso = (async () => {
     const dia = isoLocal();
-    let d = await buscarBootstrap(dia);
+    let d;
+    try { d = await buscarBootstrap(dia); }
+    catch (e) {
+      /* Recusa do servidor (não é rede): o dado do aparelho não fica nem mais um toque. */
+      if (/UNAUTHORIZED|BLOCKED|FORBIDDEN|PENDING/.test(String(e && e.code || ""))) {
+        apagarCacheLocal(); aparelhoQuando = 0;
+        throw erroFinal(e.message || "Seu acesso ao histórico não está liberado.", e.code);
+      }
+      throw e;
+    }
     if (!d) {   /* servidor antigo: me + obras, como sempre */
       const [eu, lista] = await Promise.all([api("me", {}),
         api("listWorks", { includeArchived: true }).catch(() => null)]);
@@ -1150,7 +1209,7 @@ function validarComServidor() {
       throw erroFinal("Seu acesso ao histórico não está liberado.", "SEM_ACESSO");
     }
     if (outro) {
-      apagarCacheLocal(); await guardarCacheLocal(obras || []);
+      apagarCacheLocal(); aparelhoQuando = 0; await guardarCacheLocal(obras || []);
       state.novaPronta = false;   /* ficha limpa, na pessoa certa */
       if (state.view.name !== "nova" || !pode("saveFicha")) state.view = primeiraTelaPermitida();
       await render();
@@ -1158,6 +1217,16 @@ function validarComServidor() {
     }
     await guardarCacheLocal(obras || (state.cache.get("obras") || {}).dados || []);
     if (obras && state.view.name === "nova" && !$("nova-wrap").hidden) atualizarNovaValidada(obras);
+    if (aparelhoQuando) {
+      /* Dado fresco já semeado: redesenha uma tela de lista se a pessoa não
+         escreveu nada (busca/obra nova) — em detalhe/ficha tira só o aviso e
+         a próxima tela já vem fresca. Nunca apaga o que foi digitado. */
+      aparelhoQuando = 0;
+      const digitou = [...document.querySelectorAll("#app input")].some(i => i.value);
+      if (["hoje","obras","lideres"].includes(state.view.name) && !digitou)
+        await render();
+      else { const b = $("dados-aparelho"); if (b) b.remove(); }
+    }
   })().finally(() => { validacaoEmCurso = null; });
   return validacaoEmCurso;
 }
@@ -1181,7 +1250,12 @@ function casca(titulo, sub, corpo, grande) {
   $("nova-wrap").hidden = true; $("app").hidden = false;
   $("app").innerHTML =
     "<header><h1>" + esc(titulo) + "</h1><div class=\"sub\">" + esc(sub) + "</div></header>" +
-    "<main>" + (state.toast ? "<div class=\"toast\">" + esc(state.toast) + "</div>" : "") + corpo + "</main>" +
+    "<main>" + (aparelhoQuando && !validadoServidor
+      ? "<p class=\"mut\" id=\"dados-aparelho\" role=\"status\">" +
+        esc((aparelhoSemLigacao ? "Sem ligação agora — dados deste aparelho, de "
+          : "Dados deste aparelho, de ") + horaAparelho(aparelhoQuando) +
+          (aparelhoSemLigacao ? "." : " · atualizando…")) + "</p>" : "") +
+    (state.toast ? "<div class=\"toast\">" + esc(state.toast) + "</div>" : "") + corpo + "</main>" +
     (grande !== false && pode("saveFicha")
       ? "<button class=\"big\" data-action=\"nova\">+ Nova ficha</button>" : "");
   state.toast = "";
@@ -2109,6 +2183,7 @@ document.addEventListener("click", async e => {
       const nome = $("obra-nome").value.trim(), endereco = $("obra-endereco").value.trim();
       if (!nome) { alert("Escreva o nome da obra."); return; }
       botao.disabled = true;
+      await garantirValidacao();   /* dado do aparelho nunca escreve sem o servidor */
       state.obraNovaUuid = state.obraNovaUuid || novoUuid();
       const d = await api("createWork", { clientUuid: state.obraNovaUuid, nome: nome, endereco: endereco });
       normObra(d.obra); invalidarDados(); guardarCacheLocal([...state.works.values()]); state.obraNovaUuid = "";
@@ -2121,6 +2196,7 @@ document.addEventListener("click", async e => {
         ? "Finalizar e arquivar " + w.name + "? Nada é apagado."
         : "Restaurar " + w.name + " para as obras ativas?")) return;
       botao.disabled = true;
+      await garantirValidacao();
       await api(arquivar ? "archiveWork" : "restoreWork", { obraId: w.id });
       w.status = arquivar ? "archived" : "active"; invalidarDados(); guardarCacheLocal([...state.works.values()]);
       state.toast = arquivar ? w.name + " foi para Arquivadas. Nada foi apagado." : w.name + " voltou para as ativas.";
@@ -2194,19 +2270,54 @@ async function iniciar() {
   try {
     await lerSubHash();
     const pedida = pedidaNome();
-    /* Nova ficha depois da 1ª vez: abre NA HORA pelo cache local mínimo,
+    /* Depois da 1ª vez, nova ficha E histórico abrem NA HORA pelo aparelho,
        sem esperar o Google; o bootstrap confere em segundo plano e corrige
-       nome/obras (ou troca a tela, se o acesso mudou). */
-    if (pedida === "nova") {
+       a tela (ou troca-a, se o acesso mudou). */
+    {
+      /* SÓ aqui, depois do init e com o hash do sub a bater (lerCacheLocal):
+         antes do init não sabemos quem é e nada do aparelho é pintado. */
       const c = lerCacheLocal();
-      if (c && (c.capabilities || {}).canWriteFichas) {
+      if (c) {
+        const h = historicoDoAparelho(c), diaC = isoLocal();
         state.me = { displayName: c.me.displayName, role: c.me.role, status: "aprovado" };
         state.capabilities = c.capabilities || {}; idHashCache = c.me.idHash || "";
-        semearCache("obras", c.obras.map(normObra).filter(w => w.id));
-        state.view = { name: "nova" }; state.stack = [];
-        await render();
-        validarComServidor().catch(() => {});   /* salvar espera/repete se faltar */
-        return;
+        const alvo = pedida === "nova"
+          ? ((c.capabilities || {}).canWriteFichas ? { name: "nova" } : null)
+          : telaPedida() || primeiraTelaPermitida();
+        /* Só abre do aparelho se a tela pedida estiver mesmo cá: hoje só do
+           próprio dia (de manhã cedo, servidor primeiro, como sempre). */
+        const tem = alvo && (alvo.name === "nova" ||
+          (alvo.name === "hoje" && h && h.dia === diaC && Array.isArray(h.hoje)) ||
+          (alvo.name === "lideres" && h && Array.isArray(h.lideres)) ||
+          (alvo.name === "obras" && h && Array.isArray(h.obras)));
+        if (tem) {
+          if (h && Array.isArray(h.obras)) semearCache("obras", h.obras.map(normObra).filter(w => w.id));
+          else semearCache("obras", c.obras.map(normObra).filter(w => w.id));
+          if (h && Array.isArray(h.lideres))
+            semearCache("lideres", h.lideres.map(normLider).filter(l => l.id)
+              .sort((a, b) => a.name.localeCompare(b.name)));
+          if (h && h.dia === diaC && Array.isArray(h.hoje))
+            semearCache("fichas:" + JSON.stringify({ date: diaC }),
+              h.hoje.map(normFicha).filter(f => f.id)
+                .sort((a, b) => String(b.date).localeCompare(String(a.date))));
+          if (h) aparelhoQuando = h.quando;   /* também na ficha nova: voltar mostra o aviso */
+          state.view = alvo; state.stack = [];
+          await render();
+          validarComServidor().catch(e => {
+            if (e && e.final) {   /* pendente/outra pessoa já trocaram a tela; recusa troca aqui */
+              if (!["SEM_ACESSO","OUTRO_USUARIO"].includes(e.code))
+                telaSimples("Sem acesso", e.message || "Seu acesso ao histórico não está liberado.",
+                  "<button class=\"green\" data-action=\"reiniciar\">Tentar de novo</button>");
+              return;
+            }
+            aparelhoSemLigacao = true;   /* rede: fica o dado do aparelho, dito na tela */
+            const b = $("dados-aparelho");
+            if (b) b.textContent = "Sem ligação agora — dados deste aparelho, de " +
+              horaAparelho(aparelhoQuando) + ".";
+          });   /* escrever espera/repete se faltar */
+          return;
+        }
+        state.me = null; state.capabilities = {};   /* sem a tela cá: servidor primeiro */
       }
     }
     /* Abertura padrão/histórico (e a 1ª vez): UMA chamada só. O bootstrap
