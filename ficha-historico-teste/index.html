@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Fichas dos líderes — histórico</title>
+<!-- Arranque: README 2026-12-12. Preconnect não segura pintura nem load; ícone vazio evita favicon.ico. -->
+<link rel="preconnect" href="https://static.line-scdn.net">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#e9eef3;color:#142634}
 #app{max-width:560px;margin:auto;min-height:100dvh;background:#f4f7fa;position:relative;padding-bottom:96px}
@@ -76,14 +80,8 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .foto-real img{width:100%;height:100%;object-fit:cover;display:block}
 .foto-real:before{display:none}
 .foto-grande{width:100%;border-radius:14px;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-.arquivo-nome{font-weight:800;word-break:break-all}
 .exportar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .exportar .pill{min-height:52px;color:#087a38}
-.green.escuro{background:#0d2d45}
-#preparado{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px}
-#preparado[hidden]{display:none}
-.preparado-card{background:#fff;border-radius:18px;padding:20px;width:min(528px,100%)}
-.preparado-card h2{margin-top:0}
 #fotos-novas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .foto-nova{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#d5dee7}
 .foto-nova img{width:100%;height:100%;object-fit:cover;display:block}
@@ -128,7 +126,10 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Ficha/5 idiomas/relatório JP+PT/Flex/e-mail: reaproveitados de ../../liff/index.html.
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
-<div id="app"></div>
+<!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando…</p></main></div>
+<!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <div id="nova-wrap" hidden>
 <header><h1>Nova ficha</h1><div class="sub">histórico · fotos da obra</div></header>
 <div id="nova-top">
@@ -283,7 +284,6 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 </form>
 </main></div>
 </div>
-<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 "use strict";
 /* Conteúdo idêntico à folha 解体工事 週間作業記録 do Max (modelo-ficha.pdf),
@@ -476,19 +476,38 @@ function descreverErro(e) {
   const msg = e.message || String(e);
   return (codigo ? "código " + codigo + " — " : "") + String(msg).slice(0, 220);
 }
+/* Prazo p/ promessa sem abort (SDK). e.prazo = "não confirmou", não "recusou". */
+function comPrazo(promessa, ms, mensagem) {
+  return new Promise((ok, erro) => {
+    const t = setTimeout(() => { const e = new Error(mensagem); e.prazo = true; erro(e); }, ms);
+    Promise.resolve(promessa).then(v => { clearTimeout(t); ok(v); },
+      e => { clearTimeout(t); erro(e); });
+  });
+}
+let liffInitBruta = null, liffInitPromise = null;
 async function initLiff() {
-  if (!window.liff || CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
+  if (CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
+  if (!window.liff) {
+    liffInitError = "o programa do LINE não carregou — confira a internet e toque Tentar de novo";
+    return;
+  }
   try {
-    await liff.init({ liffId: CONFIG.liffId });
-    liffReady = true;
-    if (liff.isLoggedIn()) {
-      /* Perfil é só metadado do e-mail: NÃO segura a abertura (quem vale é o
-         nome cadastrado que o servidor liga ao LINE ID verificado). */
-      liff.getProfile().then(p => { lineDisplayName = (p && p.displayName) || ""; }).catch(() => {});
-    }
+    /* liff.init() uma vez só; prazo por tentativa, retry espera a mesma promessa. */
+    if (!liffInitBruta) liffInitBruta = liff.init({ liffId: CONFIG.liffId });
+    await comPrazo(liffInitBruta, 15000, "o LINE demorou demais para responder");
+    liffReady = true; liffInitError = "";
+    /* Sem getProfile() (rede sem prazo só p/ metadado do e-mail): nome do token, sem rede. */
+    try {
+      const d = liff.getDecodedIDToken ? liff.getDecodedIDToken() : null;
+      lineDisplayName = (d && d.name) || "";
+    } catch (_) {}
   } catch (e) { liffReady = false; liffInitError = descreverErro(e); }
 }
-const liffInitPromise = initLiff();
+function prepararLiff() {
+  if (liffReady) return Promise.resolve();
+  if (!liffInitPromise) liffInitPromise = initLiff().finally(() => { liffInitPromise = null; });
+  return liffInitPromise;
+}
 function limpo(v) { return String(v == null ? "" : v).trim(); }
 
 /* Relatório pros administradores: mesma ordem da folha, japonês primeiro
@@ -707,6 +726,7 @@ async function enviarEmail(f, relatorio, meta) {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(data)
     });
+    await r.text();   /* prazo até ao fim do corpo, não só aos cabeçalhos */
   } finally { clearTimeout(timer); }
   if (!r.ok) throw new Error("FormSubmit " + r.status);
 }
@@ -791,19 +811,20 @@ async function api(action, payload, opcoes) {
   if (!idToken) throw new ErroApi("Falta a identificação do LINE.", "SEM_ID_TOKEN");
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opcoes.timeoutMs || 30000);
-  let r;
+  let r, texto;
   try {
     r = await fetch(CONFIG.apiUrl, {
       method: "POST", signal: ctl.signal, redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: action, idToken: idToken, payload: payload || {} })
     });
+    /* Corpo DENTRO do prazo: fetch() resolve nos cabeçalhos; antes, corpo parado = pendurado p/ sempre. */
+    texto = await r.text();
   } catch (e) {
     throw new ErroApi(e && e.name === "AbortError"
       ? "O servidor demorou demais. Confira a internet e tente de novo."
       : "Sem ligação com o servidor. Confira a internet e tente de novo.", "REDE");
   } finally { clearTimeout(timer); }
-  const texto = await r.text();
   let j = null;
   try { j = JSON.parse(texto); } catch (_) {}
   if (j === null) {
@@ -1925,18 +1946,28 @@ async function enviarGrupoEEmail() {
       partes.push({ type: "text", text: relatorio.slice(i, i + 4500) });
     partes.push({ type: "text", text: TEXTO_PROXIMA + CONFIG.liffId +
       "\n\n履歴を見る / Ver histórico:\nhttps://liff.line.me/" + CONFIG.liffId + "?tela=lideres" });
+    /* Prazo não é recusa: pode ter entregue sem confirmar -> sem fallback automático
+       (duplicaria). requestAll() sem prazo: é consentimento da pessoa. */
+    const mandar = m => comPrazo(liff.sendMessages(m), 30000, "o LINE não confirmou o envio");
     try {
-      await liff.sendMessages([montarFlex(f), montarProximaFicha()]);
+      await mandar([montarFlex(f), montarProximaFicha()]);
       lineSent = true;
     } catch (e1) {
-      if (String(e1 && e1.code) === "403" && liff.permission && liff.permission.requestAll) {
-        try { await liff.permission.requestAll();
-          await liff.sendMessages([montarFlex(f), montarProximaFicha()]); lineSent = true; }
-        catch (_) {}
-      }
-      if (!lineSent) {
-        try { await liff.sendMessages(partes); lineSent = true; }
-        catch (e2) { erroLine = descreverErro(e2) + " (cartão: " + descreverErro(e1) + ")"; }
+      if (e1 && e1.prazo) {
+        erroLine = "o LINE não confirmou o envio — confira o grupo antes de enviar de novo";
+      } else {
+        if (String(e1 && e1.code) === "403" && liff.permission && liff.permission.requestAll) {
+          try { await liff.permission.requestAll();
+            await mandar([montarFlex(f), montarProximaFicha()]); lineSent = true; }
+          catch (e3) { if (e3 && e3.prazo)
+            erroLine = "o LINE não confirmou o envio — confira o grupo antes de enviar de novo"; }
+        }
+        if (!lineSent && !erroLine) {
+          try { await mandar(partes); lineSent = true; }
+          catch (e2) { erroLine = e2 && e2.prazo
+            ? "o LINE não confirmou o envio — confira o grupo antes de enviar de novo"
+            : descreverErro(e2) + " (cartão: " + descreverErro(e1) + ")"; }
+        }
       }
     }
     if (lineSent) await marcarEnviado("line");
@@ -2141,7 +2172,7 @@ function telaPedida() {
 }
 async function iniciar() {
   carregando("Fichas dos líderes");
-  await liffInitPromise;
+  await prepararLiff();
   if (!window.liff || !liffReady) {
     return telaSimples("Abra pelo LINE",
       "O histórico precisa ser aberto pelo LINE para saber quem você é." +
@@ -2218,6 +2249,12 @@ async function iniciar() {
 }
 window.HistoricoApp = { esc: esc, api: api, normFicha: normFicha, normObra: normObra,
   abrirDownload: abrirDownload, montarFlex: montarFlex, tamanhoNomeFlex: tamanhoNomeFlex, nomeArquivoSeguro: nomeArquivoSeguro };
-iniciar();
+/* Arranque SÓ pós-load (barra verde travada, README): a navegação carrega página+SDK
+   async; LINE/Google (bootstrap, miniaturas, prefetch — tudo nasce de iniciar()) vêm
+   depois. Sem load em 15s (SDK pendurado), arranca e a tela diz o que falta. */
+let arranqueFeito = false;
+function arrancar() { if (arranqueFeito) return; arranqueFeito = true; iniciar(); }
+if (document.readyState === "complete") arrancar();
+else { window.addEventListener("load", arrancar, { once: true }); setTimeout(arrancar, 15000); }
 
 </script></body></html>
