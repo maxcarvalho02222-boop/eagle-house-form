@@ -128,8 +128,22 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .dois-botoes .salvar{background:#0d2d45}
 .exportar-titulo{font-size:16px;color:#617384;margin-top:26px}
 #ficha-real input[name="Líder"]{background:#eef2f5;font-weight:800}
-#app header h1{padding-right:146px}
-#idioma-historico{position:absolute;right:14px;top:20px;width:138px;margin:0;padding:7px 8px;font-size:14px;font-weight:800;border-radius:999px}
+/* Idiomas do histórico à vista (Max, 2026-12-12): os mesmos 5 botões da
+   ficha, menores, numa faixa própria ABAIXO do cabeçalho escuro — o balão
+   verde do próprio LINE cobre o canto superior da página e não é nosso.
+   Nomes completos, sem rolagem escondida: a 390px são 2 linhas (3+2),
+   em vez de encolher a letra até não se ler ou esconder o Bahasa
+   Indonesia. Botões de 38px; faixa toda ~98px nessa largura, e rola para
+   fora com a página (quem fica fixo é só o cabeçalho). */
+.idiomas-historico{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;background:#dfe8f0;border-bottom:1.5px solid #cbd6e0}
+.idiomas-historico button{min-height:38px;padding:6px 11px;background:#fff;color:#142634;border:2px solid #cbd6e0;border-radius:999px;font-size:14px;font-weight:800;white-space:nowrap}
+.idiomas-historico button[aria-pressed="true"]{background:#06c755;border-color:#06c755;color:#fff}
+.sel-barra .pill.adicionar-fotos{background:#06c755;border-color:#06c755;color:#fff}
+.sel-barra .pill:disabled{opacity:.55}
+#adicao-fotos{margin:0 0 12px}
+#adicao-fotos progress{width:100%;height:18px;accent-color:#06c755}
+#adicao-fotos p{margin:6px 0;font-weight:750}
+#adicao-fotos .sel-barra{margin:8px 0 0}
 </style></head><body>
 <!-- CÓPIA SEPARADA do histórico real. Não é a ficha viva e não foi publicada.
      Ficha/5 idiomas/relatório JP+PT/Flex/e-mail: reaproveitados de ../../liff/index.html.
@@ -139,6 +153,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando…</p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
+<input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
 <div id="nova-wrap" hidden>
 <header><h1 data-h="novaFicha">Nova ficha</h1><div class="sub" data-h="novaSub">histórico · fotos da obra</div></header>
 <div id="nova-top">
@@ -563,6 +578,12 @@ confiraGrupo:"Confira: abrir pelo link DENTRO do grupo e permitir o envio quando
 enviarDeNovoSoFalta:"Enviar de novo manda só o que falta, sem duplicar.",
 naoEnviar:"Não deu para enviar.",fichaContinuaSalva:"A ficha continua salva no histórico.",
 nadaEnviadoGrupo:"Nada foi enviado para o grupo. Confira e toque ENVIAR de novo.",
+adicionarFotos:"+ Adicionar fotos",
+enviandoFotosN:"Enviando fotos… {a} de {n} subiram. Mantenha esta tela aberta.",
+fotosAdicionadasN:"✅ {n} foto(s) adicionadas a esta ficha.",
+fotosNaoAdicionadasN:"{n} de {t} foto(s) não subiram. As que subiram ficaram nesta ficha.",
+tentarFotosFaltam:"Tentar de novo só as que faltam",fechar:"Fechar",
+soAutorAdiciona:"Só o autor da ficha ou o administrador pode adicionar fotos a ela.",
 erro_UNAUTHORIZED:"Sessão do LINE inválida ou expirada. Abra de novo pelo LINE.",
 erro_PENDING_APPROVAL:"Seu acesso ainda precisa ser aprovado.",erro_BLOCKED:"Seu acesso está bloqueado.",
 erro_FORBIDDEN:"Você não tem permissão para isto.",erro_NOT_FOUND:"Não encontrado ou sem acesso.",
@@ -676,6 +697,12 @@ confiraGrupo:"確認：グループの中のリンクから開き、LINEが聞�
 enviarDeNovoSoFalta:"再送信は足りないものだけ送り、重複しません。",
 naoEnviar:"送れませんでした。",fichaContinuaSalva:"日報は履歴に保存されたままです。",
 nadaEnviadoGrupo:"グループには何も送られていません。確認して再送信を押してください。",
+adicionarFotos:"+ 写真を追加",
+enviandoFotosN:"写真を送信中… {a}/{n}枚 アップロード済み。この画面を開いたままにしてください。",
+fotosAdicionadasN:"✅ 写真 {n}枚をこの日報に追加しました。",
+fotosNaoAdicionadasN:"写真 {t}枚のうち {n}枚がアップロードできませんでした。済んだ写真はこの日報に残っています。",
+tentarFotosFaltam:"足りない写真だけもう一度",fechar:"閉じる",
+soAutorAdiciona:"この日報に写真を追加できるのは、作成者か管理者だけです。",
 erro_UNAUTHORIZED:"LINEのセッションが無効か期限切れです。LINEからもう一度開いてください。",
 erro_PENDING_APPROVAL:"利用にはまだ承認が必要です。",erro_BLOCKED:"利用が止められています。",
 erro_FORBIDDEN:"これをする許可がありません。",erro_NOT_FOUND:"見つからないか、アクセスできません。",
@@ -790,6 +817,12 @@ confiraGrupo:"Periksa: buka dari tautan DI DALAM grup dan izinkan pengiriman saa
 enviarDeNovoSoFalta:"Kirim lagi hanya mengirim yang kurang, tanpa ganda.",
 naoEnviar:"Tidak bisa mengirim.",fichaContinuaSalva:"Laporan tetap tersimpan di riwayat.",
 nadaEnviadoGrupo:"Tidak ada yang terkirim ke grup. Periksa dan tekan KIRIM lagi.",
+adicionarFotos:"+ Tambah foto",
+enviandoFotosN:"Mengirim foto… {a} dari {n} sudah terunggah. Biarkan layar ini terbuka.",
+fotosAdicionadasN:"✅ {n} foto ditambahkan ke laporan ini.",
+fotosNaoAdicionadasN:"{n} dari {t} foto tidak terunggah. Yang sudah terunggah tetap di laporan ini.",
+tentarFotosFaltam:"Coba lagi yang belum saja",fechar:"Tutup",
+soAutorAdiciona:"Hanya pembuat laporan atau admin yang bisa menambah foto ke laporan ini.",
 erro_UNAUTHORIZED:"Sesi LINE tidak sah atau habis. Buka lagi lewat LINE.",
 erro_PENDING_APPROVAL:"Akses Anda masih perlu disetujui.",erro_BLOCKED:"Akses Anda diblokir.",
 erro_FORBIDDEN:"Anda tidak punya izin untuk ini.",erro_NOT_FOUND:"Tidak ditemukan atau tidak ada akses.",
@@ -904,6 +937,12 @@ confiraGrupo:"බලන්න: කණ්ඩායම ඇතුළත සබැ�
 enviarDeNovoSoFalta:"නැවත යැවීම අඩු දේ පමණක් යවයි, දෙගුණ නොකරයි.",
 naoEnviar:"යැවිය නොහැකි විය.",fichaContinuaSalva:"වාර්තාව ඉතිහාසයේ සුරකි ඇත.",
 nadaEnviadoGrupo:"කණ්ඩායමට කිසිවක් යවා නැත. බලලා නැවත යවන්න ඔබන්න.",
+adicionarFotos:"+ ඡායාරූප එකතු කරන්න",
+enviandoFotosN:"ඡායාරූප යවමින්… {a}/{n}ක් උඩුගත කර ඇත. මේ තිරය ඇරලා තබන්න.",
+fotosAdicionadasN:"✅ ඡායාරූප {n}ක් මේ වාර්තාවට එකතු කර ඇත.",
+fotosNaoAdicionadasN:"ඡායාරූප {t}න් {n}ක් උඩුගත නොවීය. උඩුගත වූ ඒවා මේ වාර්තාවේ තිබේ.",
+tentarFotosFaltam:"අඩු ඡායාරූප පමණක් නැවත උත්සාහ කරන්න",fechar:"වසන්න",
+soAutorAdiciona:"මේ වාර්තාවට ඡායාරූප එකතු කළ හැක්කේ එය සාදපු කෙනාට නැත්නම් පරිපාලකට පමණි.",
 erro_UNAUTHORIZED:"LINE සැසිය වලංගු නැත නැත්නම් කල් ඉකුත් වී ඇත. LINE හරහා නැවත අරින්න.",
 erro_PENDING_APPROVAL:"ඔබේ ප්‍රවේශය තවම අනුමත කළ යුතුයි.",erro_BLOCKED:"ඔබේ ප්‍රවේශය අවහිර කර ඇත.",
 erro_FORBIDDEN:"මෙයට ඔබට අවසර නැත.",erro_NOT_FOUND:"හමු නොවීය නැත්නම් ප්‍රවේශය නැත.",
@@ -1018,6 +1057,12 @@ confiraGrupo:"பார்க்கவும்: குழுவுக்கு�
 enviarDeNovoSoFalta:"மீண்டும் அனுப்புவது குறையும் பொருட்களை மட்டும் அனுப்பும், இரட்டையாக்காது.",
 naoEnviar:"அனுப்ப முடியவில்லை.",fichaContinuaSalva:"அறிக்கை வரலாற்றில் சேமிக்கப்பட்டிருக்கும்.",
 nadaEnviadoGrupo:"குழுவிற்கு எதுவும் அனுப்பப்படவில்லை. பார்த்து மீண்டும் அனுப்பு என்பதைத் தொடவும்.",
+adicionarFotos:"+ புகைப்படங்கள் சேர்",
+enviandoFotosN:"புகைப்படங்களை அனுப்புகிறது… {a}/{n} பதிவேற்றப்பட்டது. இந்தத் திரையைத் திறந்து வைக்கவும்.",
+fotosAdicionadasN:"✅ {n} புகைப்படங்கள் இந்த அறிக்கையில் சேர்க்கப்பட்டது.",
+fotosNaoAdicionadasN:"{t} புகைப்படங்களில் {n} பதிவேற்றப்படவில்லை. பதிவேற்றப்பட்டவை இந்த அறிக்கையில் உள்ளன.",
+tentarFotosFaltam:"குறையும் புகைப்படங்களை மட்டும் மீண்டும் முயற்சி செய்",fechar:"மூடு",
+soAutorAdiciona:"இந்த அறிக்கையில் புகைப்படங்கள் சேர்க்க அதை உருவாக்கியவருக்கோ நிர்வாகிக்கோ மட்டுமே முடியும்.",
 erro_UNAUTHORIZED:"LINE அமர்வு செல்லாது அல்லது காலாவதியானது. LINE வழியாக மீண்டும் திறக்கவும்.",
 erro_PENDING_APPROVAL:"உங்கள் அணுகல் இன்னும் ஒப்புதல் பெற வேண்டும்.",erro_BLOCKED:"உங்கள் அணுகல் தடுக்கப்பட்டது.",
 erro_FORBIDDEN:"இதற்கு உங்களுக்கு அனுமதி இல்லை.",erro_NOT_FOUND:"கிடைக்கவில்லை அல்லது அணுகல் இல்லை.",
@@ -1051,7 +1096,6 @@ function aplicarIdioma(novo) {
   document.documentElement.lang = I18N[novo].html;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
   document.querySelectorAll("[data-h]").forEach(el => { el.textContent = H(el.dataset.h); });
-  const selH = $("idioma-historico"); if (selH) selH.value = novo;
   [["", "escolhaObraOpcao"], ["__nova__", "maisObraNova"]].forEach(([v, k]) => {
     const o = document.querySelector('#obra-escolha option[value="' + v + '"]');
     if (o) o.textContent = H(k);
@@ -1347,7 +1391,7 @@ async function enviarEmail(f, relatorio, meta) {
 const state = {
   me: null, view: { name: "hoje" }, stack: [], toast: "", seq: 0,
   works: new Map(), leaders: new Map(), fichas: new Map(), photos: new Map(),
-  capabilities: {}, currentPhoto: null, novaPronta: false,
+  capabilities: {}, currentPhoto: null, novaPronta: false, adicao: null, adicaoAlvo: "",
   selecao: null, fotoFiles: new Map(), fotoBuscas: new Map(),
   fotoTokens: new Map(), fotoTokenBuscas: new Map(), cache: new Map()
 };
@@ -1858,13 +1902,18 @@ function casca(titulo, sub, corpo, grande) {
   $("nova-wrap").hidden = true; $("app").hidden = false;
   $("app").innerHTML =
     "<header><h1>" + esc(titulo) + "</h1>" +
-    /* seletor compacto, mesma chave/estado da ficha (ficha-idioma), sem rede */
-    "<select id=\"idioma-historico\" aria-label=\"" + esc(H("idioma")) + "\">" +
+    "<div class=\"sub\">" + esc(sub) + "</div></header>" +
+    /* Os 5 idiomas à vista, como na ficha, só menores (Max, 2026-12-12:
+       nada de dropdown), ABAIXO do cabeçalho escuro para o balão do LINE
+       não os cobrir. Mesma chave/estado da ficha (ficha-idioma), sem rede.
+       data-idioma, não data-lang: data-lang é dos botões grandes do
+       formulário, que ficam como estão. */
+    "<nav class=\"idiomas-historico\" aria-label=\"" + esc(H("idioma")) + "\">" +
     [["pt", "Português"], ["ja", "日本語"], ["id", "Bahasa Indonesia"],
      ["si", "සිංහල"], ["ta", "தமிழ்"]]
-      .map(x => "<option value=\"" + x[0] + "\"" + (idioma === x[0] ? " selected" : "") +
-        ">" + x[1] + "</option>").join("") + "</select>" +
-    "<div class=\"sub\">" + esc(sub) + "</div></header>" +
+      .map(x => "<button type=\"button\" data-action=\"idioma-historico\" data-idioma=\"" + x[0] +
+        "\" data-id=\"" + x[0] + "\" aria-pressed=\"" + (idioma === x[0]) + "\">" +
+        x[1] + "</button>").join("") + "</nav>" +
     "<main>" + (aparelhoQuando && !validadoServidor
       ? "<p class=\"mut\" id=\"dados-aparelho\" role=\"status\">" +
         esc(H(aparelhoSemLigacao ? "semLigacaoAparelho" : "dadosAparelho",
@@ -1914,16 +1963,62 @@ function podeApagarFoto(p) {
   const eu = state.me && state.me.userId, ficha = state.fichas.get(p.fichaId);
   return !!(eu && (p.createdBy === eu || (ficha && ficha.leaderId === eu)));
 }
-function gradeFotos(fotos, esperando) {
-  state.selecao = { ativa: false, ids: new Set(), fotos: fotos, esperando: !!esperando };
+/* Adicionar fotos a uma ficha já salva (Max, 2026-12-12). O servidor já
+   permitia (uploadPhoto: autor da ficha OU admin, FORBIDDEN para os outros,
+   clientUuid idempotente) e manda cá o que basta para saber com segurança:
+   autorUserId da ficha, o nosso userId e isAdmin. Por isso o botão só
+   aparece a quem pode mesmo — escritório só-leitura e líder de outra ficha
+   nem o veem. Isto só decide o botão; quem vale é o servidor, e um
+   FORBIDDEN a meio (permissão mudou) sai dito no painel, traduzido.
+   Ficha vinda do retrato do aparelho ainda não traz o autor: o botão entra
+   quando a conferência com o servidor acabar (telaFicha redesenha). */
+function podeAdicionarFotos(ficha) {
+  if (!ficha || !state.me) return false;
+  if (state.capabilities.isAdmin) return true;
+  return !!(state.me.userId && ficha.leaderId && ficha.leaderId === state.me.userId);
+}
+function botaoAdicionarFotos(sel) {
+  if (!sel.fichaId || sel.ativa || !podeAdicionarFotos(state.fichas.get(sel.fichaId))) return "";
+  return "<button class=\"pill adicionar-fotos\" data-action=\"adicionar-fotos-ficha\"" +
+    (state.adicao && state.adicao.emCurso ? " disabled" : "") + ">" +
+    esc(H("adicionarFotos")) + "</button>";
+}
+function painelAdicao(sel) {
+  const a = state.adicao;
+  if (!a || a.fichaId !== sel.fichaId) return "";
+  const n = a.itens.length, subidas = a.itens.filter(x => x.status === "enviada").length;
+  if (a.emCurso) return "<div id=\"adicao-fotos\" role=\"status\"><progress max=\"" + n +
+    "\" value=\"" + (a.fase === "preparando" ? Math.max(0, a.atual - 1) : a.terminadas) +
+    "\"></progress><p>" + esc(a.fase === "preparando"
+      ? H("preparandoFoto", { a: Math.max(1, a.atual), n: n })
+      : H("enviandoFotosN", { a: subidas, n: n })) + "</p></div>";
+  if (a.fase === "feito") return "<div id=\"adicao-fotos\" role=\"status\"><p>" +
+    esc(H("fotosAdicionadasN", { n: n })) + "</p><div class=\"sel-barra\">" +
+    "<button class=\"pill\" data-action=\"fechar-adicao\">" + esc(H("fechar")) + "</button></div></div>";
+  /* Erro parcial honesto: as que subiram já estão na grade e ficam; tentar
+     de novo manda só as que faltam, com o mesmo clientUuid (sem duplicar). */
+  const motivo = a.erro || (a.itens.find(x => x.error) || {}).error || "";
+  return "<div id=\"adicao-fotos\" role=\"alert\"><p>" +
+    esc(H("fotosNaoAdicionadasN", { n: n - subidas, t: n })) +
+    (motivo ? " " + esc(H("motivo", { x: motivo })) : "") + "</p>" +
+    "<div class=\"sel-barra\"><button class=\"pill adicionar-fotos\" data-action=\"tentar-adicao\">" +
+    esc(H("tentarFotosFaltam")) + "</button>" +
+    "<button class=\"pill\" data-action=\"fechar-adicao\">" + esc(H("fechar")) + "</button></div></div>";
+}
+function gradeFotos(fotos, esperando, fichaId) {
+  state.selecao = { ativa: false, ids: new Set(), fotos: fotos, esperando: !!esperando,
+    fichaId: fichaId || "" };   /* só a ficha aberta tem fichaId: álbum não adiciona */
   return "<div id=\"grade-fotos\">" + conteudoGrade() + "</div>";
 }
 function conteudoGrade() {
   const sel = state.selecao || { ativa: false, ids: new Set(), fotos: [] };
-  if (!sel.fotos.length) return "<p class=\"mut\">" + esc(H(sel.esperando ? "carregandoFotos" : "nenhumaFoto")) + "</p>";
+  const painel = painelAdicao(sel), adicionar = botaoAdicionarFotos(sel);
+  if (!sel.fotos.length) return (adicionar ? "<div class=\"sel-barra\">" + adicionar + "</div>" : "") +
+    painel + "<p class=\"mut\">" + esc(H(sel.esperando ? "carregandoFotos" : "nenhumaFoto")) + "</p>";
   const n = sel.ids.size;
   const barra = !sel.ativa
-    ? "<div class=\"sel-barra\"><button class=\"pill\" data-action=\"selecionar-fotos\">" + esc(H("selecionar")) + "</button></div>"
+    ? "<div class=\"sel-barra\">" + adicionar +
+      "<button class=\"pill\" data-action=\"selecionar-fotos\">" + esc(H("selecionar")) + "</button></div>"
     : "<div class=\"sel-barra\">" +
       "<button class=\"pill\" data-action=\"cancelar-selecao\">" + esc(H("cancelar")) + "</button>" +
       "<button class=\"pill\" data-action=\"selecionar-tudo\">" + esc(H("selecionarTudo")) + "</button>" +
@@ -1938,7 +2033,7 @@ function conteudoGrade() {
       (sel.ativa ? "<span class=\"marca\">" + (marcada ? "✓" : "") + "</span>" : "") +
       "<span>" + esc(dataCurta(p.date)) + "</span></button>";
   }).join("") + "</div>";
-  if (!sel.ativa || !n) return barra + grade;
+  if (!sel.ativa || !n) return barra + painel + grade;
   /* as cheias já vêm vindo em segundo plano desde o toque de marcar, para o
      toque final abrir a folha do aparelho na hora (o iPhone exige o toque) */
   const direto = compartilhaArquivos();
@@ -1950,7 +2045,7 @@ function conteudoGrade() {
      Direto, várias fotos são imagens; ZIP é só o fallback, dito no botão. */
   const escolhidas = sel.fotos.filter(p => sel.ids.has(p.id));
   const apaga = escolhidas.length && escolhidas.every(podeApagarFoto);
-  return barra + grade + "<div id=\"acoes-fotos\"" + (apaga ? " class=\"com-apagar\"" : "") + ">" +
+  return barra + painel + grade + "<div id=\"acoes-fotos\"" + (apaga ? " class=\"com-apagar\"" : "") + ">" +
     "<button id=\"enviar-selecionadas\" data-action=\"enviar-selecionadas\"" +
     (carregando ? " disabled" : "") + ">" +
     esc(carregando ? H("carregandoDe", { a: prontas, n: n }) : H("enviarN", { n: n })) + "</button>" +
@@ -2221,9 +2316,15 @@ async function telaFicha(v, seq) {
     esc(valorHistorico(d, "Dia da semana") || "—") + "</b></div></div>" +
     SECOES.map(s => "<h2 class=\"sec\">" + rotuloHistorico(s[0]) + "</h2><div class=\"kv\">" +
       s[1].map(linha).join("") + "</div>").join("") +
-    "<h2>" + esc(H("fotosDia")) + "</h2>" + gradeFotos(f.photos, f.photoCount > f.photos.length) +
+    "<h2>" + esc(H("fotosDia")) + "</h2>" + gradeFotos(f.photos, f.photoCount > f.photos.length, f.id) +
     botoesExportar(H("exportarDia"), "exportar-ficha"), false);
   carregarMiniaturas(f.photos);
+  /* Ficha do retrato do aparelho não traz o autor; se a conferência já está
+     a caminho, redesenhar quando ela chegar faz o Adicionar fotos (e o
+     dado fresco) entrar sem a pessoa ter de voltar e abrir outra vez.
+     Sem conferência em curso não se começa uma aqui: abrir ficha não é
+     desculpa para uma viagem nova ao Google. */
+  if (validacaoEmCurso) validarComServidor().then(() => { if (atual(seq)) render(); }).catch(() => {});
 }
 
 /* ---------- baixar / compartilhar / exportações ---------- */
@@ -2736,8 +2837,23 @@ async function fotoGrande(fonte) {
 }
 const respirar = () => new Promise(r =>
   window.requestAnimationFrame ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0));
+function arquivosDeFoto(files) {
+  return [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+}
+/* Preparo único das fotos (ficha nova E ficha já salva): 2048px JPEG 0.88
+   com recodificação se ficar grande, miniatura 360, canvas apaga o EXIF. */
+async function prepararFoto(file) {
+  const fonte = await decodificarImagem(file);
+  try {
+    const grande = await fotoGrande(fonte);
+    const mini = await canvasJpeg(fonte, 360, 0.75);
+    return { blob: grande.blob, thumbnailBlob: mini.blob,
+      width: grande.width, height: grande.height,
+      thumbnailWidth: mini.width, thumbnailHeight: mini.height };
+  } finally { if (fonte.close) fonte.close(); }
+}
 async function adicionarFotos(files) {
-  const lista = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+  const lista = arquivosDeFoto(files);
   let falhas = 0;
   /* uma por vez, com respiro p/ a tela pintar o progresso entre fotos:
      lote grande não congela o telefone nem segura memória de tudo junto */
@@ -2745,16 +2861,11 @@ async function adicionarFotos(files) {
     $("foto-status").textContent = H("preparandoFoto", { a: i + 1, n: lista.length });
     await respirar();
     try {
-      const fonte = await decodificarImagem(lista[i]);
-      const grande = await fotoGrande(fonte);
-      const mini = await canvasJpeg(fonte, 360, 0.75);
-      if (fonte.close) fonte.close();
-      envio.photos.push({
-        clientUuid: novoUuid(), originalName: lista[i].name || "foto.jpg",
-        blob: grande.blob, thumbnailBlob: mini.blob, width: grande.width, height: grande.height,
-        thumbnailWidth: mini.width, thumbnailHeight: mini.height,
-        previewUrl: URL.createObjectURL(mini.blob), fullPreviewUrl: URL.createObjectURL(grande.blob), status: "pronta", error: ""
-      });
+      const x = await prepararFoto(lista[i]);
+      envio.photos.push(Object.assign({
+        clientUuid: novoUuid(), originalName: lista[i].name || "foto.jpg" }, x, {
+        previewUrl: URL.createObjectURL(x.thumbnailBlob),
+        fullPreviewUrl: URL.createObjectURL(x.blob), status: "pronta", error: "" }));
     } catch (_) { falhas++; }
     mostrarFotosNovas();
   }
@@ -2816,6 +2927,100 @@ async function salvarNoHistorico() {
   if (salvo.emailSent) emailSent = true;
   invalidarDados(); guardarCacheLocal([...state.works.values()]); travarFicha();
 }
+/* Uma foto, o mesmo pedido nos dois caminhos. Nome claro do arquivo é
+   gerado no servidor, na exportação; clientUuid estável = repetir não duplica. */
+async function subirUmaFoto(fichaId, p) {
+  return api("uploadPhoto", {
+    fichaId: fichaId, clientUuid: p.clientUuid,
+    jpegBase64: await blobParaBase64(p.blob),
+    thumbBase64: await blobParaBase64(p.thumbnailBlob),
+    width: p.width, height: p.height
+  }, { timeoutMs: 120000 });
+}
+/* Fotos novas numa ficha já salva. Nada de relatório outra vez: nem grupo,
+   nem e-mail, nem markSent — só uploadPhoto, que o backend implantado já
+   aceita do autor ou do admin. A foto que sobe entra na grade NA HORA com
+   as imagens que já estão no aparelho (miniatura e cheia no cache da
+   sessão: ver, selecionar, enviar e salvar sem viagem nenhuma), sem
+   recarregar a ficha nem o bootstrap. Listas/contagens são invalidadas
+   como no apagar, para a contagem velha não voltar do cache nem do
+   retrato do aparelho. */
+function registrarFotoAdicionada(fichaId, item, d) {
+  const ficha = state.fichas.get(fichaId);
+  const foto = normFoto((d && d.foto) || {}, ficha);   /* createdBy vem do servidor: Apagar decide por ele */
+  if (!foto.id) throw new ErroApi(H("erroServidor"), "FOTO_SEM_ID");
+  foto.thumb = URL.createObjectURL(item.thumbnailBlob);
+  state.photos.set(foto.id, foto);
+  state.fotoFiles.set(foto.id, new File([item.blob], nomeFoto(foto), { type: "image/jpeg" }));
+  if (ficha && !(ficha.photos || []).some(x => x.id === foto.id)) {
+    ficha.photos = (ficha.photos || []).concat(foto);
+    ficha.photoCount = numero(ficha.photoCount) + 1;
+  }
+  const sel = state.selecao;
+  if (sel && sel.fichaId === fichaId && !sel.fotos.some(x => x.id === foto.id))
+    sel.fotos = sel.fotos.concat(foto);
+  item.photoId = foto.id;
+}
+async function correrAdicao() {
+  const a = state.adicao;
+  if (!a || a.emCurso) return;
+  a.emCurso = true; a.erro = ""; a.fase = "preparando"; a.atual = 0;
+  atualizarGrade();
+  try {
+    await garantirValidacao();   /* dado do aparelho nunca escreve sem o servidor */
+    if (!podeAdicionarFotos(state.fichas.get(a.fichaId)))
+      throw new ErroApi(H("soAutorAdiciona"), "FORBIDDEN");
+    /* preparo uma a uma, com respiro, como na ficha nova */
+    for (let i = 0; i < a.itens.length; i++) {
+      const x = a.itens[i];
+      if (x.status === "enviada" || x.blob) continue;
+      a.atual = i + 1; atualizarGrade(); await respirar();
+      try { Object.assign(x, await prepararFoto(x.file)); x.status = "pronta"; x.error = ""; }
+      catch (_) { x.status = "falhou"; x.error = H("naoLerFoto"); }
+    }
+    const pendentes = a.itens.filter(x => x.blob && x.status !== "enviada");
+    pendentes.forEach(x => { x.status = "pronta"; x.error = ""; });
+    a.fase = "enviando";
+    a.terminadas = a.itens.length - pendentes.length;
+    atualizarGrade();
+    let proxima = 0, subiu = false;
+    /* 3 por vez, como no envio da ficha nova */
+    await Promise.all(Array.from({ length: Math.min(3, pendentes.length) }, async () => {
+      while (proxima < pendentes.length) {
+        const x = pendentes[proxima++];
+        try {
+          registrarFotoAdicionada(a.fichaId, x, await subirUmaFoto(a.fichaId, x));
+          x.status = "enviada"; x.error = ""; subiu = true;
+        } catch (e) {
+          x.status = "falhou";
+          x.error = e && e.code === "FORBIDDEN" ? H("soAutorAdiciona")
+            : (e && e.message ? e.message : H("erroServidor"));
+        }
+        a.terminadas++; atualizarGrade();   /* a que subiu já se vê na grade */
+      }
+    }));
+    if (subiu) {
+      invalidarDados(); aberturaBruta = null;   /* contagem velha não volta do aparelho */
+      guardarCacheLocal([...state.works.values()]);
+    }
+  } catch (e) {
+    a.erro = e && e.code === "FORBIDDEN" ? H("soAutorAdiciona")
+      : (e && e.message ? e.message : H("erroServidor"));
+  } finally {
+    a.emCurso = false;
+    a.fase = a.itens.every(x => x.status === "enviada") ? "feito" : "falhou";
+    atualizarGrade();
+  }
+}
+async function adicionarFotosFicha(files) {
+  const lista = arquivosDeFoto(files);
+  if (!lista.length || !state.adicaoAlvo || (state.adicao && state.adicao.emCurso)) return;
+  state.adicao = { fichaId: state.adicaoAlvo, fase: "preparando", atual: 0, terminadas: 0,
+    erro: "", emCurso: false,
+    itens: lista.map(f => ({ clientUuid: novoUuid(), file: f,
+      originalName: f.name || "foto.jpg", status: "esperando", error: "" })) };
+  await correrAdicao();
+}
 async function subirFotos() {
   const pendentes = envio.photos.filter(p => p.status !== "enviada");
   const barra = $("foto-progresso");
@@ -2835,13 +3040,7 @@ async function subirFotos() {
     while (proxima < pendentes.length) {
       const p = pendentes[proxima++];
       try {
-        /* nome claro do arquivo é gerado no servidor, na exportação */
-        await api("uploadPhoto", {
-          fichaId: envio.fichaId, clientUuid: p.clientUuid,
-          jpegBase64: await blobParaBase64(p.blob),
-          thumbBase64: await blobParaBase64(p.thumbnailBlob),
-          width: p.width, height: p.height
-        }, { timeoutMs: 120000 });
+        await subirUmaFoto(envio.fichaId, p);
         p.status = "enviada"; p.error = "";
       } catch (e) { p.status = "falhou"; p.error = e && e.message ? e.message : "falhou"; }
       terminadas++; progresso();
@@ -2980,6 +3179,10 @@ $("btn-galeria").addEventListener("click", () => $("foto-galeria").click());
 ["foto-camera", "foto-galeria"].forEach(id => $(id).addEventListener("change", async e => {
   await adicionarFotos(e.target.files || []); e.target.value = "";
 }));
+$("fotos-ficha-input").addEventListener("change", async e => {
+  const files = [...(e.target.files || [])]; e.target.value = "";
+  await adicionarFotosFicha(files);
+});
 
 /* ---------- ações (delegadas; só IDs) ---------- */
 /* Dedo na foto já promove/começa a cheia, sem esperar o clique fechar; não
@@ -2991,17 +3194,22 @@ document.addEventListener("pointerdown", e => {
   const p = state.photos.get(botao.dataset.id || "");
   if (p) buscarFotoCheia(p, 0).catch(() => {});
 });
-document.addEventListener("change", e => {
-  if (e.target.id !== "idioma-historico") return;
-  aplicarIdioma(e.target.value);   /* mesma chave da ficha; render usa o cache */
-  if (state.me && state.me.status !== "aprovado") return telaDoStatus();   /* código fica, sem rede */
-  if (state.me) render();   /* ainda a abrir: a tela que chegar já vem no idioma novo */
-});
 document.addEventListener("click", async e => {
   const botao = e.target.closest("[data-action]"); if (!botao) return;
   const acao = botao.dataset.action, id = botao.dataset.id || "";
   try {
-    if (acao === "aba") ir({ name: id }, { limpar: true, substituir: true });
+    if (acao === "idioma-historico") {
+      aplicarIdioma(id);   /* mesma chave da ficha; render usa o cache, sem rede */
+      if (state.me && state.me.status !== "aprovado") telaDoStatus();   /* código fica */
+      else if (state.me) await render();   /* ainda a abrir: a tela que chegar já vem no idioma novo */
+    }
+    else if (acao === "adicionar-fotos-ficha") {
+      state.adicaoAlvo = (state.selecao && state.selecao.fichaId) || "";
+      if (state.adicaoAlvo) $("fotos-ficha-input").click();
+    }
+    else if (acao === "tentar-adicao") await correrAdicao();
+    else if (acao === "fechar-adicao") { state.adicao = null; atualizarGrade(); }
+    else if (acao === "aba") ir({ name: id }, { limpar: true, substituir: true });
     else if (acao === "voltar") voltar();
     else if (acao === "tentar") render();
     else if (acao === "reiniciar") iniciar();
