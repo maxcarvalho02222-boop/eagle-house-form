@@ -48,15 +48,71 @@
    link público das fotos. CONFIG.apiUrl = mesma URL /exec do index.html. */
 const CONFIG = { apiUrl: "https://script.google.com/macros/s/AKfycbxjwf1f0rp4j7O1jV4-pPiqVQ5BvqY8XA6gUBD6TazIPBtx-QZb7N8YdH7kDtPLt6n9dQ/exec" };
 
-let resgates = [], modo = "t";   /* f=enviar fotos, s=salvar, t=arquivo (PDF/ZIP) */
+let resgates = [], modo = "t", langFragmento = "";   /* f=enviar fotos, s=salvar, t=arquivo (PDF/ZIP) */
 try {
   const h = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
-  modo = h.get("f") ? "f" : h.get("s") ? "s" : "t";
+  modo = h.get("f") ? "f" : h.get("s") ? "s" : "t"; langFragmento = h.get("lang") || "";
   resgates = String(h.get(modo) || "").split(",").filter(x => /^[a-f0-9]{32}$/.test(x));
   history.replaceState(null, "", window.location.pathname + window.location.search);
 } catch (_) {}
 
 const $ = id => document.getElementById(id);
+/* Mesmo idioma do histórico: vem no fragmento (&lang=, o armazenamento do
+   LINE pode não ser o do navegador de fora) ou da chave partilhada.
+   Sinhala/Tamil: tradução da Muse, funcionário deve conferir. */
+const DL = {
+ pt:{titulo:"Fichas dos líderes",buscando:"Buscando…",enviar:"Enviar",salvar:"Salvar",
+  vencido:"Este link já foi usado ou venceu. Abra de novo pelo LINE.",
+  semServidor:"O histórico ainda não foi ligado ao servidor.",buscandoFotos:"Buscando fotos {a}/{n}…",
+  naoBuscar:"Não deu para buscar. Abra de novo pelo LINE.",fotoPronta:"{n} foto pronta.",
+  fotosProntas:"{n} fotos prontas.",pronto:"Pronto.",salvarN:"Salvar ({n})",salvarZip:"Salvar ZIP ({n})",
+  toqueSalvar:" Toque Salvar e escolha Salvar imagem.",enviarN:"Enviar ({n})",
+  naoAbriu:"Este aparelho não abriu o envio daqui. Dá para salvar e enviar do aparelho.",
+  naoAbriu2:"Este aparelho não abriu o envio. Dá para salvar e enviar do aparelho."},
+ ja:{titulo:"班長の日報",buscando:"取得中…",enviar:"送る",salvar:"保存",
+  vencido:"このリンクは使用済みか期限切れです。LINEからもう一度開いてください。",
+  semServidor:"履歴はまだサーバーにつながっていません。",buscandoFotos:"写真を取得中 {a}/{n}…",
+  naoBuscar:"取得できませんでした。LINEからもう一度開いてください。",fotoPronta:"写真 {n}枚 準備OK。",
+  fotosProntas:"写真 {n}枚 準備OK。",pronto:"準備OK。",salvarN:"保存（{n}）",salvarZip:"ZIPで保存（{n}）",
+  toqueSalvar:"「保存」を押して「画像を保存」を選んでください。",enviarN:"送る（{n}）",
+  naoAbriu:"この端末ではここから送信できません。保存して端末から送れます。",
+  naoAbriu2:"この端末では送信できませんでした。保存して端末から送れます。"},
+ id:{titulo:"Laporan ketua tim",buscando:"Mengambil…",enviar:"Kirim",salvar:"Simpan",
+  vencido:"Tautan ini sudah dipakai atau habis. Buka lagi lewat LINE.",
+  semServidor:"Riwayat belum disambungkan ke server.",buscandoFotos:"Mengambil foto {a}/{n}…",
+  naoBuscar:"Tidak bisa mengambil. Buka lagi lewat LINE.",fotoPronta:"{n} foto siap.",
+  fotosProntas:"{n} foto siap.",pronto:"Siap.",salvarN:"Simpan ({n})",salvarZip:"Simpan ZIP ({n})",
+  toqueSalvar:" Tekan Simpan dan pilih Simpan gambar.",enviarN:"Kirim ({n})",
+  naoAbriu:"HP ini tidak membuka pengiriman dari sini. Bisa menyimpan dan mengirim dari HP.",
+  naoAbriu2:"HP ini tidak membuka pengiriman. Bisa menyimpan dan mengirim dari HP."},
+ si:{titulo:"කණ්ඩායම් නායකයන්ගේ වාර්තා",buscando:"ගනිමින්…",enviar:"යවන්න",salvar:"සුරකින්න",
+  vencido:"මේ සබැඳිය දැනටමත් භාවිතා කර ඇත නැත්නම් කල් ඉකුත් වී ඇත. LINE හරහා නැවත අරින්න.",
+  semServidor:"ඉතිහාසය තවම සේවාදායකයට සම්බන්ධ කර නැත.",buscandoFotos:"ඡායාරූප ගනිමින් {a}/{n}…",
+  naoBuscar:"ගත නොහැකි විය. LINE හරහා නැවත අරින්න.",fotoPronta:"ඡායාරූප {n}ක් සූදානම්.",
+  fotosProntas:"ඡායාරූප {n}ක් සූදානම්.",pronto:"සූදානම්.",salvarN:"සුරකින්න ({n})",salvarZip:"ZIP සුරකින්න ({n})",
+  toqueSalvar:" සුරකින්න ඔබලා ඡායාරූපය සුරකින්න තෝරන්න.",enviarN:"යවන්න ({n})",
+  naoAbriu:"මේ දුරකථනය මෙතැනින් යැවීම ඇරියේ නැත. සුරකලා දුරකථනයෙන් යැවිය හැකිය.",
+  naoAbriu2:"මේ දුරකථනය යැවීම ඇරියේ නැත. සුරකලා දුරකථනයෙන් යැවිය හැකිය."},
+ ta:{titulo:"குழுத் தலைவர்களின் அறிக்கைகள்",buscando:"எடுக்கிறது…",enviar:"அனுப்பு",salvar:"சேமி",
+  vencido:"இந்த இணைப்பு ஏற்கனவே பயன்படுத்தப்பட்டது அல்லது காலாவதியானது. LINE வழியாக மீண்டும் திறக்கவும்.",
+  semServidor:"வரலாறு இன்னும் சர்வருடன் இணைக்கப்படவில்லை.",buscandoFotos:"புகைப்படங்கள் எடுக்கிறது {a}/{n}…",
+  naoBuscar:"எடுக்க முடியவில்லை. LINE வழியாக மீண்டும் திறக்கவும்.",fotoPronta:"{n} புகைப்படம் தயார்.",
+  fotosProntas:"{n} புகைப்படங்கள் தயார்.",pronto:"தயார்.",salvarN:"சேமி ({n})",salvarZip:"ZIP சேமி ({n})",
+  toqueSalvar:" சேமி என்பதைத் தொட்டு படத்தைச் சேமி என்பதைத் தேர்ந்தெடுக்கவும்.",enviarN:"அனுப்பு ({n})",
+  naoAbriu:"இந்த தொலைபேசி இங்கிருந்து அனுப்புதலைத் திறக்கவில்லை. சேமித்து தொலைபேசியில் இருந்து அனுப்பலாம்.",
+  naoAbriu2:"இந்த தொலைபேசி அனுப்புதலைத் திறக்கவில்லை. சேமித்து தொலைபேசியில் இருந்து அனுப்பலாம்."}
+};
+let idiomaDL = "pt";
+try {
+  idiomaDL = DL[langFragmento] ? langFragmento
+    : DL[localStorage.getItem("ficha-idioma")] ? localStorage.getItem("ficha-idioma") : "pt";
+  localStorage.setItem("ficha-idioma", idiomaDL);
+} catch (_) {}
+const D = (k, v) => { let s = DL[idiomaDL][k] || DL.pt[k] || k;
+  Object.keys(v || {}).forEach(x => { s = s.split("{" + x + "}").join(String(v[x])); }); return s; };
+document.querySelector("h1").textContent = D("titulo");
+$("status").textContent = D("buscando"); $("enviar").textContent = D("enviar");
+$("salvar").textContent = D("salvar");
 let arquivos = [];   /* File[] — só na memória desta página */
 
 function falhar(mensagem) {
@@ -84,8 +140,8 @@ async function resgatar(token) {
     });
     const j = await r.json();
     if (!j || j.ok !== true)
-      throw new Error((j && j.error && j.error.message) ||
-        "Este link já foi usado ou venceu. Abra de novo pelo LINE.");
+      throw new Error(j && j.error && j.error.code === "DOWNLOAD_EXPIRED" ? D("vencido")
+        : (j && j.error && j.error.message) || D("vencido"));
     const d = j.data || {};
     const nome = String(d.fileName || "arquivo").split(/[\\/]/).pop() || "arquivo";
     const blob = base64ParaBlob(d.base64, d.mimeType);
@@ -93,15 +149,15 @@ async function resgatar(token) {
   } finally { clearTimeout(timer); }
 }
 async function buscar() {
-  if (!resgates.length) return falhar("Este link já foi usado ou venceu. Abra de novo pelo LINE.");
-  if (/COLAR_AQUI/.test(CONFIG.apiUrl)) return falhar("O histórico ainda não foi ligado ao servidor.");
+  if (!resgates.length) return falhar(D("vencido"));
+  if (/COLAR_AQUI/.test(CONFIG.apiUrl)) return falhar(D("semServidor"));
   const total = resgates.length;
   $("progresso").max = total;
   let prontos = 0;
   const mostrar = () => {
     $("progresso").value = prontos;
     $("status").textContent = total > 1
-      ? "Buscando fotos " + prontos + "/" + total + "…" : "Buscando…";
+      ? D("buscandoFotos", { a: prontos, n: total }) : D("buscando");
   };
   mostrar();
   try {
@@ -118,7 +174,7 @@ async function buscar() {
     arquivos = resultados;
   } catch (e) {
     return falhar(e && e.message ? e.message :
-      "Não deu para buscar. Abra de novo pelo LINE.");
+      D("naoBuscar"));
   }
   $("progresso").hidden = true;
   const fotos = arquivos.every(f => /^image\//.test(f.type));
@@ -126,23 +182,23 @@ async function buscar() {
     $("nome").textContent = arquivos[0].name; $("nome").hidden = false;
   }
   $("status").textContent = fotos
-    ? arquivos.length + (arquivos.length === 1 ? " foto pronta." : " fotos prontas.")
-    : "Pronto.";
+    ? D(arquivos.length === 1 ? "fotoPronta" : "fotosProntas", { n: arquivos.length })
+    : D("pronto");
   const podeEnviar = !!(navigator.share && navigator.canShare &&
     navigator.canShare({ files: arquivos }));
   if (arquivos.length > 1)
     $("salvar").textContent = modo === "s" && fotos && podeEnviar
-      ? "Salvar (" + arquivos.length + ")" : "Salvar ZIP (" + arquivos.length + ")";
+      ? D("salvarN", { n: arquivos.length }) : D("salvarZip", { n: arquivos.length });
   if (modo === "s" && fotos && podeEnviar)
-    $("status").textContent += " Toque Salvar e escolha Salvar imagem.";
+    $("status").textContent += D("toqueSalvar");
   /* Enviar e Salvar separados, sempre: quem veio enviar vê Enviar; quem veio
      salvar vê Salvar; PDF/ZIP mostra os dois, cada um com o seu nome. */
   if (modo === "s") $("salvar").hidden = false;
   else if (modo === "f" && podeEnviar) {
-    $("enviar").textContent = arquivos.length > 1 ? "Enviar (" + arquivos.length + ")" : "Enviar";
+    $("enviar").textContent = arquivos.length > 1 ? D("enviarN", { n: arquivos.length }) : D("enviar");
     $("enviar").hidden = false;
   } else if (modo === "f") {
-    $("status").textContent = "Este aparelho não abriu o envio daqui. Dá para salvar e enviar do aparelho.";
+    $("status").textContent = D("naoAbriu");
     $("salvar").hidden = false;
   } else {
     if (podeEnviar) $("enviar").hidden = false;
@@ -185,7 +241,7 @@ $("enviar").addEventListener("click", async () => {
   catch (e) {
     if (e && e.name === "AbortError") return;
     $("salvar").hidden = false;
-    $("status").textContent = "Este aparelho não abriu o envio. Dá para salvar e enviar do aparelho.";
+    $("status").textContent = D("naoAbriu2");
   }
 });
 $("salvar").addEventListener("click", async () => {
