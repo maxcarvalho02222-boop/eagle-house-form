@@ -37,6 +37,10 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #nova-wrap{max-width:560px;margin:auto;min-height:100dvh;background:#f4f7fa}
 #nova-top{padding:16px 16px 0}
 #nova-top label{display:block;margin-bottom:2px}
+#obra-caixa{background:#fff;border:2.5px solid #06c755;border-radius:14px;padding:14px 16px 2px;margin-bottom:4px}
+#obra-caixa h2{margin:0 0 4px}
+#obra-caixa .mut{margin:0 0 10px}
+#obra-escolha{font-size:19px;font-weight:800;min-height:60px}
 .sec{margin:18px 0 8px;color:#087a38}
 .kv .ja{font-weight:900}.kv .pt{color:#617384;font-size:13px;font-weight:700}
 
@@ -108,10 +112,14 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <header><h1>Nova ficha</h1><div class="sub">histórico · fotos da obra</div></header>
 <div id="nova-top">
 <button class="back" data-action="voltar">‹ Voltar</button>
+<div id="obra-caixa">
+<h2>1. Escolha a obra</h2>
+<p class="mut">Obra que já existe: escolha na lista. Primeira vez: toque em “+ Obra nova”, escreva nome e endereço uma vez — ela fica registrada ao enviar.</p>
 <label for="obra-escolha">Obra</label><select id="obra-escolha"></select>
 <div id="obra-nova-campos" hidden>
 <label for="nova-obra-nome">Nome da obra nova</label><input id="nova-obra-nome">
 <label for="nova-obra-endereco">Endereço da obra nova</label><input id="nova-obra-endereco">
+</div>
 </div>
 </div>
 <div id="ficha-real"><main>
@@ -126,7 +134,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <h1 data-i18n="title"></h1>
 <form id="ficha">
 <label data-i18n="leader"></label><input name="Líder" readonly aria-readonly="true">
-<label data-i18n="site"></label><input name="Nome da obra e endereço">
+<label data-i18n="site"></label><input name="Nome da obra e endereço" readonly aria-readonly="true">
 <p class="sub" data-i18n="instruction"></p>
 
 <div class="dia">
@@ -1277,7 +1285,7 @@ function sincronizarObra() {
     site.value = [nome, end].filter(Boolean).join(" · ");
   } else {
     const w = state.works.get(sel.value);
-    if (w) site.value = [w.name, w.address].filter(Boolean).join(" · ");
+    site.value = w ? [w.name, w.address].filter(Boolean).join(" · ") : "";
   }
 }
 async function telaNova(v, seq) {
@@ -1289,6 +1297,8 @@ async function telaNova(v, seq) {
   if (!envio.fichaId) {
     const sel = $("obra-escolha"), escolhido = v.workId || sel.value;
     sel.textContent = "";
+    const vazio = document.createElement("option");
+    vazio.value = ""; vazio.textContent = "— Escolha a obra —"; sel.appendChild(vazio);
     obras.sort((a, b) => a.name.localeCompare(b.name)).forEach(w => {
       const o = document.createElement("option");
       o.value = w.id; o.textContent = w.name + (w.address ? " — " + w.address : "");
@@ -1296,13 +1306,16 @@ async function telaNova(v, seq) {
     });
     if (pode("createWork")) {
       const o = document.createElement("option");
-      o.value = "__nova__"; o.textContent = "+ Outra obra / obra nova"; sel.appendChild(o);
+      o.value = "__nova__"; o.textContent = "+ Obra nova"; sel.appendChild(o);
     }
-    if ([...sel.options].some(o => o.value === escolhido)) sel.value = escolhido;
+    if (escolhido && [...sel.options].some(o => o.value === escolhido)) sel.value = escolhido;
+    else if (!obras.length && pode("createWork")) sel.value = "__nova__";
+    else sel.value = "";
     sincronizarObra();
   }
   aplicarIdentidade();
   $("app").hidden = true; $("nova-wrap").hidden = false;
+  window.scrollTo(0, 0);
   state.novaPronta = true;
 }
 function reiniciarNova() {
