@@ -35,12 +35,13 @@ button:disabled{background:#9ca3af}#status{font-size:18px;font-weight:700;text-a
 </style>
 </head>
 <body><main>
-<nav class="idiomas" aria-label="Idioma">
+<nav class="idiomas" id="idiomas" aria-label="Idioma">
 <button type="button" data-lang="pt">Português</button>
 <button type="button" data-lang="ja">日本語</button>
 <button type="button" data-lang="id">Bahasa Indonesia</button>
 <button type="button" data-lang="si">සිංහල</button>
 <button type="button" data-lang="ta">தமிழ்</button>
+<button type="button" data-lang="en">English</button>
 </nav>
 <h1 data-i18n="title"></h1>
 <form id="ficha">
@@ -159,7 +160,7 @@ button:disabled{background:#9ca3af}#status{font-size:18px;font-weight:700;text-a
 <script>
 "use strict";
 /* Conteúdo idêntico à folha 解体工事 週間作業記録 do Max (modelo-ficha.pdf),
-   em 5 idiomas (pro funcionário entender). Relatório pros administradores:
+   em 6 idiomas (pro funcionário entender). Relatório pros administradores:
    japonês primeiro + português, pela CONFIG abaixo — sem seletor pro funcionário
    não confundir. Campos/opções/números saem traduzidos; texto livre vai como
    escrito (sem serviço de tradução, nada é mandado pra fora).
@@ -197,6 +198,10 @@ sentBoth:"✅ Enviado no grupo e por e-mail. Obrigado!",
 sentEmail:"✅ Enviado por e-mail.\nFora do LINE o relatório não entra sozinho no grupo — copie o texto abaixo e cole no grupo.",
 failed:"❌ Não enviou: {x}. Toque ENVIAR de novo ou copie o texto abaixo e cole no grupo.",
 group:"grupo do LINE",email:"e-mail",
+idioma:"Idioma",codigoErro:"código {x} — ",erroSemDetalhe:"erro sem detalhe",cartao:"cartão: {x}",
+sentGroupOnly:"✅ Enviado no grupo. A cópia por e-mail falhou ({x}). Pode tocar ENVIAR DE NOVO que só o e-mail vai, sem duplicar no grupo.",
+lineNotStarted:"(LINE não iniciou: {x})",motivo:"Motivo: {x}",abertoDe:"Aberto de: {x}",desconhecido:"desconhecido",
+confiraGrupo:"Confira: abrir pelo link DENTRO do grupo (não de serviços recentes) e permitir o envio quando o LINE perguntar.",
 days:["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"]},
 
 ja:{html:"ja",title:"解体工事 週間作業記録",leader:"班長",site:"現場名・住所",
@@ -219,6 +224,10 @@ sentBoth:"✅ グループとメールに送信しました。ありがとうご
 sentEmail:"✅ メールで送信しました。\nLINEの外ではグループに入りません。下の文章をコピーしてグループに貼ってください。",
 failed:"❌ 送信できませんでした：{x}。もう一度送信するか、下の文章をコピーしてください。",
 group:"LINEグループ",email:"メール",
+idioma:"言語",codigoErro:"コード {x} — ",erroSemDetalhe:"詳細のないエラー",cartao:"カード：{x}",
+sentGroupOnly:"✅ グループに送信しました。メールのコピーは失敗しました（{x}）。再送信を押すとメールだけ送られ、グループで重複しません。",
+lineNotStarted:"（LINEが開始しませんでした：{x}）",motivo:"理由：{x}",abertoDe:"開いた場所：{x}",desconhecido:"不明",
+confiraGrupo:"確認：グループの中のリンクから開き（最近のサービスからではなく）、LINEが聞いたら送信を許可してください。",
 days:["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"]},
 
 id:{html:"id",title:"Catatan kerja mingguan pembongkaran",leader:"Ketua tim",site:"Nama lokasi dan alamat",
@@ -245,6 +254,10 @@ sentBoth:"✅ Terkirim ke grup dan e-mail. Terima kasih!",
 sentEmail:"✅ Terkirim lewat e-mail.\nDi luar LINE laporan tidak masuk grup sendiri — salin teks di bawah dan tempel di grup.",
 failed:"❌ Tidak terkirim: {x}. Tekan KIRIM lagi atau salin teks di bawah.",
 group:"grup LINE",email:"e-mail",
+idioma:"Bahasa",codigoErro:"kode {x} — ",erroSemDetalhe:"kesalahan tanpa rincian",cartao:"kartu: {x}",
+sentGroupOnly:"✅ Terkirim ke grup. Salinan e-mail gagal ({x}). Tekan KIRIM LAGI, hanya e-mail yang dikirim, tidak dobel di grup.",
+lineNotStarted:"(LINE tidak mulai: {x})",motivo:"Sebab: {x}",abertoDe:"Dibuka dari: {x}",desconhecido:"tidak diketahui",
+confiraGrupo:"Periksa: buka dari tautan DI DALAM grup (bukan dari layanan terakhir) dan izinkan pengiriman saat LINE bertanya.",
 days:["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"]},
 
 si:{html:"si",title:"කඩා ඉවත් කිරීමේ සතිපතා වැඩ වාර්තාව",leader:"කණ්ඩායම් නායකයා",site:"වැඩබිමේ නම සහ ලිපිනය",
@@ -271,6 +284,10 @@ sentBoth:"✅ කණ්ඩායමට සහ විද්‍යුත් තැ
 sentEmail:"✅ විද්‍යුත් තැපෑලෙන් යැව්වා.\nLINE එකෙන් පිටත වාර්තාව කණ්ඩායමට නොයයි — පහත පෙළ පිටපත් කර කණ්ඩායමට දමන්න.",
 failed:"❌ යැවීමට නොහැකි විය: {x}. නැවත යවන්න හෝ පහත පෙළ පිටපත් කරන්න.",
 group:"LINE කණ්ඩායම",email:"විද්‍යුත් තැපෑල",
+idioma:"භාෂාව",codigoErro:"කේතය {x} — ",erroSemDetalhe:"විස්තර නැති දෝෂය",cartao:"කාඩ්පත: {x}",
+sentGroupOnly:"✅ කණ්ඩායමට යැව්වා. විද්‍යුත් තැපැල් පිටපත අසාර්ථක විය ({x}). නැවත යවන්න ඔබන්න — යන්නේ විද්‍යුත් තැපෑල පමණි, කණ්ඩායමේ දෙවරක් නොයයි.",
+lineNotStarted:"(LINE ආරම්භ වූයේ නැත: {x})",motivo:"හේතුව: {x}",abertoDe:"ඇරියේ මෙතැනින්: {x}",desconhecido:"නොදන්නා",
+confiraGrupo:"බලන්න: කණ්ඩායම ඇතුළත සබැඳියෙන් අරින්න (මෑත සේවා වලින් නොවේ), LINE අහන විට යැවීමට ඉඩ දෙන්න.",
 days:["ඉරිදා","සඳුදා","අඟහරුවාදා","බදාදා","බ්‍රහස්පතින්දා","සිකුරාදා","සෙනසුරාදා"]},
 
 ta:{html:"ta",title:"இடிப்பு வேலை வாராந்திர பதிவு",leader:"குழுத் தலைவர்",site:"வேலை இடத்தின் பெயர் மற்றும் முகவரி",
@@ -299,7 +316,39 @@ sentBoth:"✅ குழுவிற்கும் மின்னஞ்சல�
 sentEmail:"✅ மின்னஞ்சலில் அனுப்பப்பட்டது.\nLINE-க்கு வெளியே அறிக்கை குழுவில் சேராது — கீழுள்ள உரையை நகலெடுத்து குழுவில் போடவும்.",
 failed:"❌ அனுப்ப முடியவில்லை: {x}. மீண்டும் அனுப்பவும் அல்லது கீழுள்ள உரையை நகலெடுக்கவும்.",
 group:"LINE குழு",email:"மின்னஞ்சல்",
-days:["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"]}
+idioma:"மொழி",codigoErro:"குறியீடு {x} — ",erroSemDetalhe:"விவரம் இல்லாத பிழை",cartao:"அட்டை: {x}",
+sentGroupOnly:"✅ குழுவிற்கு அனுப்பப்பட்டது. மின்னஞ்சல் நகல் தோல்வியடைந்தது ({x}). மீண்டும் அனுப்பவும் என்பதை அழுத்தவும் — மின்னஞ்சல் மட்டும் செல்லும், குழுவில் இருமுறை செல்லாது.",
+lineNotStarted:"(LINE தொடங்கவில்லை: {x})",motivo:"காரணம்: {x}",abertoDe:"திறந்த இடம்: {x}",desconhecido:"தெரியவில்லை",
+confiraGrupo:"பார்க்கவும்: குழுவுக்குள் உள்ள இணைப்பில் இருந்து திறக்கவும் (சமீபத்திய சேவைகளில் இருந்து அல்ல), LINE கேட்கும் போது அனுப்புதலை அனுமதிக்கவும்.",
+days:["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"]},
+en:{html:"en",title:"Weekly demolition work report",leader:"Team leader",site:"Job name and address",
+instruction:"Fill this in at the end of work, for the next morning meeting.",date:"Date",
+s1:"Job and work hours",firstDay:"Check on the first day",ac:"Number of air conditioners",
+heaters:"Number of heaters",zero:"If there are none, write “0”.",truck:"Truck",other:"Other",
+otherTruck:"Other truck",vehicle:"Truck number",workers:"Number of workers",
+arrival:"Arrival time",departure:"Leaving time",internal:"Inside demolition",people:"People",
+totalRooms:"Total rooms",doneToday:"Finished today",inProgress:"Still working",boardType:"Board type",
+gypsum:"Plasterboard",plywood:"Plywood",machine:"Machine demolition",manual:"Hand work",
+started:"Started",halfHouse:"Half of the house",toFloor:"Down to the floor",houseDemolished:"House demolished",
+foundation:"Foundation (concrete)",finalCleaning:"Final cleaning finished",
+doneRemaining:"Work done and work left",removalToday:"Taken out today",removals:"Number of loads",
+material:"Material",destination:"Taken to",scaffold:"Scaffold",assemble:"Put up",dismantle:"Take down",
+completed:"Finished",sidesDone:"Sides finished",metal:"Metal taken out",metalNote:"Iron, aluminium, other",
+finalStage:"Check at the end of the job",wiring:"Wires",faucet:"Tap",removed:"Removed",
+notRemoved:"Not removed",none:"There is none",equipment:"Tools and machines",useRental:"Used / rented",
+returnedStorage:"Returned / where it is kept",nextDay:"Next day",workGoal:"Work and goal",
+tools:"Tools",money:"Cash (yen)",use:"What it is for",
+copy:"COPY REPORT",send:"SEND",sending:"SENDING...",sentBtn:"SENT",sendAgain:"SEND AGAIN",
+copied:"COPIED ✅",copyManual:"Choose the text above and copy it yourself.",
+sentBoth:"✅ Sent to the group and by email. Thank you!",
+sentEmail:"✅ Sent by email.\nOutside LINE the report does not go into the group by itself — copy the text below and paste it in the group.",
+failed:"❌ Not sent: {x}. Tap SEND again or copy the text below and paste it in the group.",
+group:"LINE group",email:"email",
+idioma:"Language",codigoErro:"code {x} — ",erroSemDetalhe:"error with no detail",cartao:"card: {x}",
+sentGroupOnly:"✅ Sent to the group. The email copy failed ({x}). Tap SEND AGAIN and only the email will go, without repeating it in the group.",
+lineNotStarted:"(LINE did not start: {x})",motivo:"Reason: {x}",abertoDe:"Opened from: {x}",desconhecido:"unknown",
+confiraGrupo:"Check: open it from the link INSIDE the group (not from recent services) and allow sending when LINE asks.",
+days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}
 };
 
 let liffReady = false, liffInitError = "", lineDisplayName = "", emailSent = false, lineSent = false;
@@ -322,6 +371,7 @@ function aplicarIdioma(novo) {
   idioma = novo;
   try { localStorage.setItem("ficha-idioma", novo); } catch (_) {}
   document.documentElement.lang = I18N[novo].html;
+  $("idiomas").setAttribute("aria-label", T("idioma"));
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
   document.querySelectorAll("[data-lang]").forEach(b =>
     b.setAttribute("aria-pressed", String(b.dataset.lang === novo)));
@@ -337,10 +387,10 @@ aplicarIdioma(idioma);
 $("data").addEventListener("change", atualizarDia);
 
 function descreverErro(e) {
-  if (!e) return "erro sem detalhe";
+  if (!e) return T("erroSemDetalhe");
   const codigo = e.code != null ? e.code : (e.name || "");
   const msg = e.message || String(e);
-  return (codigo ? "código " + codigo + " — " : "") + String(msg).slice(0, 220);
+  return (codigo ? T("codigoErro").replace("{x}", codigo) : "") + String(msg).slice(0, 220);
 }
 async function initLiff() {
   if (!window.liff || CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
@@ -604,7 +654,7 @@ $("ficha").addEventListener("submit", async e => {
       }
       if (!lineSent) {
         try { await liff.sendMessages(partes); lineSent = true; }
-        catch (e2) { erroLine = descreverErro(e2) + " (cartão: " + descreverErro(e1) + ")"; }
+        catch (e2) { erroLine = descreverErro(e2) + " (" + T("cartao").replace("{x}", descreverErro(e1)) + ")"; }
       }
     }
   }
@@ -617,19 +667,18 @@ $("ficha").addEventListener("submit", async e => {
   if (lineSent && emailSent) {
     s.textContent = T("sentBoth"); b.textContent = T("sentBtn");
   } else if (lineSent) {
-    s.textContent = "✅ Enviado no grupo. A cópia por e-mail falhou (" + erroEmail +
-      "). Pode tocar ENVIAR DE NOVO que só o e-mail vai, sem duplicar no grupo.";
+    s.textContent = T("sentGroupOnly").replace("{x}", erroEmail);
     b.disabled = false; b.textContent = T("sendAgain");
   } else if (!dentroDoLine && emailSent) {
     s.textContent = T("sentEmail") + (liffInitError
-      ? "\n(LINE não iniciou: " + liffInitError + ")" : "");
+      ? "\n" + T("lineNotStarted").replace("{x}", liffInitError) : "");
     b.textContent = T("sentBtn");
   } else {
     const faltou = [erroLine ? T("group") : "", erroEmail ? T("email") : ""].filter(Boolean).join(" / ");
     s.textContent = T("failed").replace("{x}", faltou) +
-      "\nMotivo: " + (erroLine || erroEmail || liffInitError || "desconhecido") +
-      (contexto ? "\nAberto de: " + contexto : "") +
-      (erroLine ? "\nConfira: abrir pelo link DENTRO do grupo (não de serviços recentes) e permitir o envio quando o LINE perguntar." : "");
+      "\n" + T("motivo").replace("{x}", erroLine || erroEmail || liffInitError || T("desconhecido")) +
+      (contexto ? "\n" + T("abertoDe").replace("{x}", contexto) : "") +
+      (erroLine ? "\n" + T("confiraGrupo") : "");
     b.disabled = false; b.textContent = T("sendAgain");
   }
   s.scrollIntoView({ behavior: "smooth" });
