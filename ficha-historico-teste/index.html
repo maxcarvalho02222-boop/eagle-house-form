@@ -173,7 +173,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando…</p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>tradutor-direto-20261215</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -3196,9 +3196,11 @@ function telaFichaSemAcesso() {
 /* Tradutor do texto livre da ficha SALVA (Max, 2026-12-14; botão também
    junto do título de cada seção com texto livre, porque rolado até ao
    Dia seguinte o do topo não se via — todos são o mesmo botão/estado,
-   sem ID nenhum para não duplicar). Só com
-   capabilities.canTranslateFicha === true (backend antigo nem mostra
-   botão quebrado), só ao toque e uma chamada para todos os campos: o
+   sem ID nenhum para não duplicar). NÃO se esconde atrás de
+   capabilities.canTranslateFicha: retrato velho/validação atrasada ou
+   caída deixavam o botão invisível em silêncio (iPhone do Max,
+   2026-12-15). Backend V5 está no ar e o servidor é a autoridade;
+   só ao toque e uma chamada para todos os campos: o
    cliente manda SÓ {fichaId, target}, o servidor lê a ficha, confere a
    permissão e omite vazio/número/igual. Original fica exatamente como
    hoje; a tradução entra abaixo, marcada, e nunca toca dados, e-mail,
@@ -3208,15 +3210,20 @@ const CAMPOS_LIVRES = ["Outro caminhão", "Total de cômodos", "Concluído hoje"
   "Em andamento", "O que foi feito e o que falta", "Material", "Destino",
   "Lados já feitos", "Metal retirado (ferro, alumínio, outros)", "Uso / aluguel",
   "Devolvido / local guardado", "Trabalho e meta", "Ferramentas", "Uso"];
-const _traducoes = new Map(), _traducoesEmVoo = new Set(), _traducoesFalhas = new Set();
+const _traducoes = new Map(), _traducoesEmVoo = new Set(), _traducoesFalhas = new Map();
+function estadoTraducao(chave, cache) {
+  if (_traducoesFalhas.has(chave))
+    return _traducoesFalhas.get(chave) === "UNAUTHORIZED"
+      ? H("erro_UNAUTHORIZED") : H("falhaTraducao");
+  return cache && cache.mostrar && !Object.keys(cache.traducoes).length
+    ? H("traducaoVazia") : "";
+}
 function chaveTraducao(fichaId, lang) { return fichaId + "\u0000" + (lang || idioma); }
 function botaoTraducao(f, d, campos, local) {
-  if (!state.capabilities || state.capabilities.canTranslateFicha !== true ||
-      !(campos || CAMPOS_LIVRES).some(c => CAMPOS_LIVRES.includes(c) && limpo(d[c]))) return "";
+  if (!(campos || CAMPOS_LIVRES).some(c => CAMPOS_LIVRES.includes(c) && limpo(d[c]))) return "";
   const chave = chaveTraducao(f.id), cache = _traducoes.get(chave);
   const voando = _traducoesEmVoo.has(chave);
-  const estado = _traducoesFalhas.has(chave) ? H("falhaTraducao")
-    : cache && cache.mostrar && !Object.keys(cache.traducoes).length ? H("traducaoVazia") : "";
+  const estado = estadoTraducao(chave, cache);
   return "<div class=\"traducao-ficha\" data-local-traducao=\"" + esc(local || "topo") +
     "\"><button class=\"pill\" data-action=\"traduzir-ficha\"" +
     " data-id=\"" + esc(f.id) + "\"" + (voando ? " disabled" : "") + ">" +
@@ -3255,8 +3262,7 @@ function pintarTraducoes(fichaId) {
       : cache ? H(cache.mostrar ? "esconderTraducao" : "mostrarTraducao") : H("traduzir");
   });
   document.querySelectorAll(".traducao-estado").forEach(estado => {
-    estado.textContent = _traducoesFalhas.has(chave) ? H("falhaTraducao")
-      : cache && cache.mostrar && !Object.keys(cache.traducoes).length ? H("traducaoVazia") : "";
+    estado.textContent = estadoTraducao(chave, cache);
     estado.hidden = !estado.textContent;
   });
 }
@@ -3275,8 +3281,10 @@ async function traduzirFicha(fichaId) {
       if (typeof vindas[c] === "string" && vindas[c].trim()) traducoes[c] = vindas[c];
     });
     _traducoes.set(chave, { traducoes: traducoes, mostrar: true });
-  } catch (_) {
-    _traducoesFalhas.add(chave);   /* cota/rede/servidor: frase simples, original intacto */
+  } catch (e) {
+    /* login expirado tem frase própria (reabrir pelo LINE); cota/rede/
+       servidor sem suporte: frase simples e botão livre p/ tentar de novo */
+    _traducoesFalhas.set(chave, String(e && e.code || ""));
   } finally {
     _traducoesEmVoo.delete(chave);
     pintarTraducoes(fichaId);   /* idioma mudou a meio: pinta o ATUAL, nunca o velho */
