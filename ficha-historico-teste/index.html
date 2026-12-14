@@ -85,6 +85,15 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .foto-real:before{display:none}
 .foto-grande{width:100%;border-radius:14px;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .foto-qualidade{margin:8px 2px 0;font-size:13px;font-weight:700}
+/* Foto grande para os lados (Max, 2026-12-14): pan-y deixa a rolagem
+   vertical com o aparelho; o gesto horizontal é tratado no fim do toque,
+   sem preventDefault, para não matar toque longo nem a página. */
+.foto-palco{position:relative;touch-action:pan-y}
+.foto-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:58px;border:0;border-radius:14px;background:rgba(13,45,69,.78);color:#fff;font-size:34px;line-height:1;font-weight:800;z-index:2;padding:0}
+.foto-nav.anterior{left:8px}.foto-nav.proxima{right:8px}
+.foto-nav:disabled{opacity:.22}
+.foto-contador{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.68);color:#fff;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:900;pointer-events:none;z-index:2}
+.foto-esperando{min-height:320px;display:flex;align-items:center;justify-content:center;background:#d5dee7;border-radius:14px;color:#435363;font-weight:800;padding:20px;text-align:center}
 .exportar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .exportar .pill{min-height:52px;color:#087a38}
 #fotos-novas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
@@ -526,7 +535,7 @@ selecionadasN1:"{n} selecionada",selecionarFotoDe:"Selecionar foto de {d}",abrir
 carregandoDe:"Carregando {a}/{n}…",enviarN:"Enviar ({n})",salvarN:"Salvar ({n})",
 salvarZipN:"Salvar ZIP ({n})",salvar:"Salvar",enviar:"Enviar",apagarN:"Apagar ({n})",
 foto:"Foto",fotoFicha:"foto da ficha",fotoObra:"Foto da obra",
-qualidadeCheia:"Carregando qualidade cheia…",apagarEstaFoto:"Apagar esta foto",
+qualidadeCheia:"Carregando qualidade cheia…",fotoAnterior:"Foto anterior",fotoProxima:"Foto seguinte",apagarEstaFoto:"Apagar esta foto",
 fotosDia:"Fotos deste dia",fichaCompleta:"ficha completa",ficha:"Ficha",weekday:"Dia da semana",
 semAcesso:"Sem acesso",semAcessoTexto:"Seu acesso ao histórico não está liberado. Fale com o responsável.",
 acessoNaoInclui:"Seu acesso não inclui esta parte do histórico.",naoCarregar:"Não deu para carregar.",
@@ -645,7 +654,7 @@ selecionarFotoDe:"{d}の写真を選択",abrirFotoDe:"{d}の写真を開く",
 carregandoDe:"読み込み中 {a}/{n}…",enviarN:"送る（{n}）",salvarN:"保存（{n}）",
 salvarZipN:"ZIPで保存（{n}）",salvar:"保存",enviar:"送る",apagarN:"削除（{n}）",
 foto:"写真",fotoFicha:"日報の写真",fotoObra:"現場の写真",
-qualidadeCheia:"高画質を読み込み中…",apagarEstaFoto:"この写真を削除",
+qualidadeCheia:"高画質を読み込み中…",fotoAnterior:"前の写真",fotoProxima:"次の写真",apagarEstaFoto:"この写真を削除",
 fotosDia:"この日の写真",fichaCompleta:"日報の全内容",ficha:"日報",weekday:"曜日",
 semAcesso:"アクセスできません",semAcessoTexto:"履歴の利用が許可されていません。担当者に聞いてください。",
 acessoNaoInclui:"この部分の利用は許可されていません。",naoCarregar:"読み込めませんでした。",
@@ -765,7 +774,7 @@ selecionarFotoDe:"Pilih foto {d}",abrirFotoDe:"Buka foto {d}",
 carregandoDe:"Memuat {a}/{n}…",enviarN:"Kirim ({n})",salvarN:"Simpan ({n})",
 salvarZipN:"Simpan ZIP ({n})",salvar:"Simpan",enviar:"Kirim",apagarN:"Hapus ({n})",
 foto:"Foto",fotoFicha:"foto laporan",fotoObra:"Foto lokasi",
-qualidadeCheia:"Memuat kualitas penuh…",apagarEstaFoto:"Hapus foto ini",
+qualidadeCheia:"Memuat kualitas penuh…",fotoAnterior:"Foto sebelumnya",fotoProxima:"Foto berikutnya",apagarEstaFoto:"Hapus foto ini",
 fotosDia:"Foto hari ini",fichaCompleta:"laporan lengkap",ficha:"Laporan",weekday:"Hari",
 semAcesso:"Tidak ada akses",semAcessoTexto:"Akses Anda ke riwayat belum dibuka. Tanya penanggung jawab.",
 acessoNaoInclui:"Akses Anda tidak termasuk bagian riwayat ini.",naoCarregar:"Tidak bisa memuat.",
@@ -885,7 +894,7 @@ selecionarFotoDe:"{d} ඡායාරූපය තෝරන්න",abrirFotoDe:"
 carregandoDe:"පූරණය වෙමින් {a}/{n}…",enviarN:"යවන්න ({n})",salvarN:"සුරකින්න ({n})",
 salvarZipN:"ZIP සුරකින්න ({n})",salvar:"සුරකින්න",enviar:"යවන්න",apagarN:"මකන්න ({n})",
 foto:"ඡායාරූපය",fotoFicha:"වාර්තාවේ ඡායාරූපය",fotoObra:"වැඩබිමේ ඡායාරූපය",
-qualidadeCheia:"සම්පූර්ණ ගුණාත්මකභාවය පූරණය වෙමින්…",apagarEstaFoto:"මේ ඡායාරූපය මකන්න",
+qualidadeCheia:"සම්පූර්ණ ගුණාත්මකභාවය පූරණය වෙමින්…",fotoAnterior:"පෙර ඡායාරූපය",fotoProxima:"ඊළඟ ඡායාරූපය",apagarEstaFoto:"මේ ඡායාරූපය මකන්න",
 fotosDia:"මේ දිනයේ ඡායාරූප",fichaCompleta:"සම්පූර්ණ වාර්තාව",ficha:"වාර්තාව",weekday:"සතියේ දිනය",
 semAcesso:"ප්‍රවේශය නැත",semAcessoTexto:"ඉතිහාසයට ඔබේ ප්‍රවේශය විවෘත කර නැත. වගකිවයුත්තාගෙන් අහන්න.",
 acessoNaoInclui:"ඔබේ ප්‍රවේශයට ඉතිහාසයේ මේ කොටස නැත.",naoCarregar:"පූරණය කළ නොහැකි විය.",
@@ -1005,7 +1014,7 @@ selecionarFotoDe:"{d} புகைப்படத்தைத் தேர்ந
 carregandoDe:"ஏற்றுகிறது {a}/{n}…",enviarN:"அனுப்பு ({n})",salvarN:"சேமி ({n})",
 salvarZipN:"ZIP சேமி ({n})",salvar:"சேமி",enviar:"அனுப்பு",apagarN:"அழி ({n})",
 foto:"புகைப்படம்",fotoFicha:"அறிக்கையின் புகைப்படம்",fotoObra:"வேலை இடத்தின் புகைப்படம்",
-qualidadeCheia:"முழு தரத்தை ஏற்றுகிறது…",apagarEstaFoto:"இந்தப் புகைப்படத்தை அழி",
+qualidadeCheia:"முழு தரத்தை ஏற்றுகிறது…",fotoAnterior:"முந்தைய புகைப்படம்",fotoProxima:"அடுத்த புகைப்படம்",apagarEstaFoto:"இந்தப் புகைப்படத்தை அழி",
 fotosDia:"இந்த நாளின் புகைப்படங்கள்",fichaCompleta:"முழு அறிக்கை",ficha:"அறிக்கை",weekday:"வார நாள்",
 semAcesso:"அணுகல் இல்லை",semAcessoTexto:"வரலாற்றுக்கான உங்கள் அணுகல் திறக்கப்படவில்லை. பொறுப்பாளரிடம் கேட்கவும்.",
 acessoNaoInclui:"உங்கள் அணுகலில் வரலாற்றின் இந்தப் பகுதி இல்லை.",naoCarregar:"ஏற்ற முடியவில்லை.",
@@ -1122,7 +1131,7 @@ selecionadasN1:"{n} selected",selecionarFotoDe:"Select photo from {d}",abrirFoto
 carregandoDe:"Loading {a}/{n}…",enviarN:"Send ({n})",salvarN:"Save ({n})",
 salvarZipN:"Save ZIP ({n})",salvar:"Save",enviar:"Send",apagarN:"Delete ({n})",
 foto:"Photo",fotoFicha:"report photo",fotoObra:"Job photo",
-qualidadeCheia:"Loading full quality…",apagarEstaFoto:"Delete this photo",
+qualidadeCheia:"Loading full quality…",fotoAnterior:"Previous photo",fotoProxima:"Next photo",apagarEstaFoto:"Delete this photo",
 fotosDia:"Photos from this day",fichaCompleta:"full report",ficha:"Report",weekday:"Day of the week",
 semAcesso:"No access",semAcessoTexto:"Your access to the history is not open. Talk to the person in charge.",
 acessoNaoInclui:"Your access does not include this part of the history.",naoCarregar:"Could not load.",
@@ -2960,8 +2969,8 @@ function pararPrefetch() {
   if (_observadorGrade) _observadorGrade.disconnect();
   cancelarTrabalhos(t => t.prioridade >= 2);
 }
-function adiantarVizinhas(p) {
-  const fotos = (state.selecao && state.selecao.fotos) || [];
+function adiantarVizinhas(p, colecao) {
+  const fotos = colecao || (state.selecao && state.selecao.fotos) || [];
   const i = fotos.findIndex(x => x.id === p.id);
   if (i < 0) return;
   [fotos[i - 1], fotos[i + 1]].forEach(x => { if (x) prefetchFoto(x, 2); });
@@ -3085,29 +3094,102 @@ async function apagarFotos(fotos, botao) {
     return { fora: fora, falhas: falhas };
   } finally { if (botao) { botao.disabled = false; botao.textContent = antes; } }
 }
+/* Passar para o lado na foto grande (Max, 2026-12-14). A coleção é a
+   grade visível de onde a pessoa veio, na mesma ordem: álbum do mês da
+   obra, fotos da ficha/dia ou álbum do líder. Só viajam IDs que o servidor
+   já mandou àquela pessoa; cada cheia continua a pedir permissão ao
+   servidor. Sem loop: no começo/fim a seta daquele lado fica desligada. */
+function colecaoFoto(v) {
+  let ids = Array.isArray(v.fotos) ? v.fotos : [];
+  if (!ids.includes(v.id)) {
+    const grade = ((state.selecao && state.selecao.fotos) || []).map(p => p.id);
+    ids = grade.includes(v.id) ? grade : [v.id];
+  }
+  ids = [...new Set(ids)].filter(id => id === v.id || state.photos.has(id));
+  v.fotos = ids;
+  return ids.map(id => state.photos.get(id) || { id: id, date: "", filename: "" });
+}
+function trocarFoto(delta) {
+  const v = state.view;
+  if (!v || v.name !== "foto") return;
+  const ids = colecaoFoto(v).map(p => p.id), i = ids.indexOf(v.id);
+  const j = Math.min(ids.length - 1, Math.max(0, i + delta));
+  if (i < 0 || j === i) return;
+  /* substituir, nunca empilhar: Voltar continua a ir à grade de origem */
+  state.view = { name: "foto", id: ids[j], fotos: ids };
+  render();
+}
+function ligarGestoFoto() {
+  const palco = $("foto-palco");
+  if (!palco || palco.dataset.gesto) return;
+  palco.dataset.gesto = "1";
+  let inicio = null;
+  palco.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { inicio = null; return; }
+    const t = e.touches[0];
+    inicio = { x: t.clientX, y: t.clientY, quando: Date.now() };
+  }, { passive: true });
+  palco.addEventListener("touchcancel", () => { inicio = null; }, { passive: true });
+  palco.addEventListener("touchend", e => {
+    if (!inicio || e.changedTouches.length !== 1) { inicio = null; return; }
+    const t = e.changedTouches[0], dx = t.clientX - inicio.x, dy = t.clientY - inicio.y;
+    const demorou = Date.now() - inicio.quando > 1500;
+    inicio = null;
+    /* limiar + claramente horizontal: toque curto, rolagem vertical e
+       toque longo não trocam de foto */
+    if (demorou || Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+    trocarFoto(dx < 0 ? 1 : -1);   /* esquerda = seguinte; direita = anterior */
+  }, { passive: true });
+}
 async function telaFoto(v, seq) {
-  const p = state.photos.get(v.id) || { id: v.id, date: "", filename: "" };
+  const colecao = colecaoFoto(v);
+  const indice = Math.max(0, colecao.findIndex(p => p.id === v.id));
+  const p = colecao[indice] || { id: v.id, date: "", filename: "" };
   const ficha = state.fichas.get(p.fichaId);
   state.currentPhoto = p;
   if (!compartilhaArquivos()) adiantarFoto(p);   /* resgate pronto antes do toque */
-  const desenhar = (src, aCarregar) => casca(H("foto") + " · " + dataCurta(p.date), ficha ? nomeObra(ficha) : H("fotoFicha"),
-    "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("voltar")) + "</button>" +
-    "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"" + esc(H("fotoObra")) + "\">" +
-    (aCarregar
-      ? "<p class=\"mut foto-qualidade\" id=\"foto-qualidade\" role=\"status\">" + esc(H("qualidadeCheia")) + "</p>" : "") +
-    "<div class=\"dois-botoes\"><button class=\"green\" data-action=\"enviar-foto\">" + esc(H("enviar")) + "</button>" +
-    "<button class=\"green salvar\" data-action=\"salvar-foto\">" + esc(H("salvar")) + "</button></div>" +
-    (podeApagarFoto(p)
-      ? "<button class=\"danger\" data-action=\"apagar-foto\">" + esc(H("apagarEstaFoto")) + "</button>" : ""), false);
+  const navegacao = colecao.length > 1
+    ? "<button class=\"foto-nav anterior\" data-action=\"foto-anterior\" aria-label=\"" +
+      esc(H("fotoAnterior")) + "\"" + (indice === 0 ? " disabled" : "") + ">‹</button>" +
+      "<button class=\"foto-nav proxima\" data-action=\"foto-proxima\" aria-label=\"" +
+      esc(H("fotoProxima")) + "\"" + (indice === colecao.length - 1 ? " disabled" : "") + ">›</button>" +
+      "<span class=\"foto-contador\">" + (indice + 1) + "/" + colecao.length + "</span>"
+    : "";
+  const desenhar = (src, aCarregar) => {
+    casca(H("foto") + " · " + dataCurta(p.date), ficha ? nomeObra(ficha) : H("fotoFicha"),
+      "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("voltar")) + "</button>" +
+      "<div class=\"foto-palco\" id=\"foto-palco\">" +
+      (src
+        ? "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"" + esc(H("fotoObra")) + "\">"
+        : "<div class=\"foto-esperando\" role=\"status\">" + esc(H("carregando")) + "</div>") +
+      navegacao + "</div>" +
+      (aCarregar
+        ? "<p class=\"mut foto-qualidade\" id=\"foto-qualidade\" role=\"status\">" + esc(H("qualidadeCheia")) + "</p>" : "") +
+      "<div class=\"dois-botoes\"><button class=\"green\" data-action=\"enviar-foto\">" + esc(H("enviar")) + "</button>" +
+      "<button class=\"green salvar\" data-action=\"salvar-foto\">" + esc(H("salvar")) + "</button></div>" +
+      (podeApagarFoto(p)
+        ? "<button class=\"danger\" data-action=\"apagar-foto\">" + esc(H("apagarEstaFoto")) + "</button>" : ""), false);
+    ligarGestoFoto();
+  };
   if (state.fotoFiles.has(p.id)) {
     desenhar(URL.createObjectURL(state.fotoFiles.get(p.id)));   /* pré-busca pronta: 0 viagem */
-    adiantarVizinhas(p); return;
+    adiantarVizinhas(p, colecao); return;
   }
-  if (p.thumb) desenhar(p.thumb, true);   /* miniatura na hora, dita como tal; a cheia troca depois */
-  else carregando(H("foto"));
+  /* miniatura na hora, dita como tal; sem miniatura, palco com setas já —
+     foto lenta não prende a pessoa nesta foto */
+  desenhar(p.thumb || "", true);
   const busca = buscarFotoCheia(p, 0);   /* toque primeiro; vizinhas só depois de ela entrar */
-  adiantarVizinhas(p);
-  const file = await busca;   /* cache: enviar não busca de novo */
+  adiantarVizinhas(p, colecao);
+  let file;
+  try { file = await busca; }   /* cache: enviar não busca de novo */
+  catch (e) {
+    if (!atual(seq)) return;
+    const aviso = $("foto-qualidade"), esperando = document.querySelector(".foto-esperando");
+    const texto = (e && e.message ? e.message : H("naoBuscarFoto")) + " " + H("toqueDeNovo");
+    if (aviso) { aviso.textContent = texto; aviso.setAttribute("role", "alert"); }
+    if (esperando) esperando.textContent = H("naoBuscarFoto");
+    return;   /* setas, gesto, Voltar e botões ficam vivos; nada fingido */
+  }
   if (!atual(seq)) return;
   const img = document.querySelector(".foto-grande");
   if (img) {
@@ -3692,7 +3774,12 @@ document.addEventListener("click", async e => {
     else if (acao === "obra") ir({ name: "obra", id: id, tab: "fichas", month: mesAtual() });
     else if (acao === "lider") ir({ name: "lider", id: id, month: mesAtual() });
     else if (acao === "ficha") ir({ name: "ficha", id: id });
-    else if (acao === "foto") ir({ name: "foto", id: id });
+    else if (acao === "foto") {
+      const grade = ((state.selecao && state.selecao.fotos) || []).map(p => p.id);
+      ir({ name: "foto", id: id, fotos: grade.includes(id) ? grade : [id] });
+    }
+    else if (acao === "foto-anterior") trocarFoto(-1);
+    else if (acao === "foto-proxima") trocarFoto(1);
     else if (acao === "mes") { state.view.month = mesSoma(state.view.month || mesAtual(), Number(id)); render(); }
     else if (acao === "obra-aba") { state.view.tab = id; render(); }
     else if (acao === "lider-modo") { state.view.mode = id; render(); }
