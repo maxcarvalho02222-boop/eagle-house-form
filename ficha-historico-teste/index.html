@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer}.tab,.pill{border:1.5px solid #cbd6e0;backgro
 .money small{color:#9d1c1c;font-weight:900;letter-spacing:.4px}.money b{display:block;color:#c81e1e;font-size:31px;margin-top:2px}
 h2{font-size:20px;margin:18px 0 10px}.card{width:100%;text-align:left;background:#fff;border:1.5px solid #d5dee7;border-radius:15px;padding:15px 16px;margin:0 0 10px;display:block;color:#142634}
 .card:active{background:#edf7f0}.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.t{font-size:18px;font-weight:850}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
+.t{font-size:18px;font-weight:850}.obra-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.obra-topo .t{min-width:0;overflow-wrap:anywhere}.lider-obra{background:#e7f6ec;color:#087a38;border:1px solid #bfe6cc;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}.obra-fotos{margin-left:auto;white-space:nowrap}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
 .big{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(528px,calc(100% - 32px));border:0;background:#06c755;color:#fff;border-radius:15px;padding:18px;font-size:19px;font-weight:900;box-shadow:0 8px 24px #0003;z-index:6}
 .back{background:none;border:0;color:#087a38;font-weight:900;padding:0 0 12px;font-size:17px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat{background:#fff;border:1.5px solid #d5dee7;border-radius:14px;text-align:center;padding:13px 4px}.stat b{font-size:26px;display:block}.stat span{color:#617384}
@@ -1543,7 +1543,8 @@ const state = {
   works: new Map(), leaders: new Map(), fichas: new Map(), photos: new Map(),
   capabilities: {}, currentPhoto: null, novaPronta: false, adicao: null, adicaoAlvo: "",
   selecao: null, fotoFiles: new Map(), fotoBuscas: new Map(),
-  fotoTokens: new Map(), fotoTokenBuscas: new Map(), cache: new Map()
+  fotoTokens: new Map(), fotoTokenBuscas: new Map(), cache: new Map(),
+  lideresObras: new Map()
 };
 let idToken = "";   /* nunca guardado em storage, nunca mostrado */
 
@@ -1667,7 +1668,9 @@ function normObra(w) {
   w = w || {};
   const o = { id: String(w.obraId || ""), name: String(w.nome || H("obraSemNome")),
     address: String(w.endereco || ""),
-    status: w.status === "arquivada" ? "archived" : "active", leaderName: "",
+    status: w.status === "arquivada" ? "archived" : "active",
+    leaderName: String(w.lastLeaderName || ""),
+    liderServidor: String(w.lastLeaderName || ""),
     photoCount: numero(w.photoCount), fichaCount: numero(w.fichaCount),
     lastDate: String(w.lastDate || "").slice(0, 10) };
   if (o.id) state.works.set(o.id, Object.assign({}, state.works.get(o.id), o));
@@ -1698,7 +1701,8 @@ function normFicha(f) {
     workId: String(f.obraId || ""), workName: String(f.obraNome || ""),
     leaderId: String(f.autorUserId || ""),
     leaderName: String(f.autorNome || f.liderTexto || campos["Líder"] || ""),
-    date: String(f.data || campos["Data"] || "").slice(0, 10), fields: campos,
+    date: String(f.data || campos["Data"] || "").slice(0, 10),
+    createdAt: String(f.createdAt || ""), fields: campos,
     photoCount: numero(f.photoCount), photos: [],
     lineSent: !!f.lineSent, emailSent: !!f.emailSent };
   o.money = f.dinheiroIenes !== undefined ? numero(f.dinheiroIenes) : numero(campos[CAMPO_DINHEIRO]);
@@ -1712,7 +1716,33 @@ function normFicha(f) {
     if (!o.photos.length && antes.photos) o.photos = antes.photos;
     state.fichas.set(o.id, Object.assign({}, antes, o));
   }
+  registrarLiderFicha(o);
   return o;
+}
+/* Líder do cartão da obra (Max, 2026-12-14): a obra não tem líder fixo no
+   modelo — obra_usuarios é só acesso e pode ter várias pessoas. Vale o
+   autor da ficha VISÍVEL mais recente da obra (data; no mesmo dia, a
+   criada por último). O servidor já corta as fichas por permissão, por
+   isso ninguém vê nome de ficha que não pode ver. */
+function registrarLiderFicha(f) {
+  if (!f.workId || !f.leaderName || !f.date) return;
+  const antes = state.lideresObras.get(f.workId);
+  const chave = f.date + " " + (f.createdAt || "");
+  if (antes && antes.fichaId !== f.id && chave < antes.chave) return;
+  if (antes && antes.fichaId !== f.id && chave === antes.chave) return;
+  state.lideresObras.set(f.workId,
+    { nome: f.leaderName, data: f.date, chave: chave, fichaId: f.id });
+}
+function nomeLiderObra(w) {
+  const l = state.lideresObras.get(w.id);
+  /* ficha conhecida mais velha que a última da obra não prova quem é o
+     líder de agora: melhor vazio até a lista resumida confirmar */
+  const nome = (l && (!w.lastDate || l.data >= w.lastDate) ? l.nome : "") ||
+    w.liderServidor || "";
+  w.leaderName = nome;
+  const guardada = state.works.get(w.id);
+  if (guardada && guardada !== w) guardada.leaderName = nome;
+  return nome;
 }
 function nomeObra(f) {
   return f.workName || (state.works.get(f.workId) || {}).name ||
@@ -1818,6 +1848,52 @@ function carregarObras(status, seq) {
   /* uma lista só (ativas + arquivadas): cada tela filtra aqui, sem nova viagem */
   return comCache("obras", async () =>
     ((await api("listWorks", { includeArchived: true })).obras || []).map(normObra).filter(w => w.id), seq);
+}
+let _buscaLideresObras = null;
+const _lideresObrasTentados = new Map();
+/* Só quando o bootstrap/cache não provam o líder de alguma obra com ficha:
+   UMA lista resumida (sem dados da folha nem fotos, mais recente primeiro),
+   nunca uma chamada por obra. Para assim que as obras em falta ficam
+   provadas; páginas de 500 só num histórico muito grande. A tela já pintou
+   — isto corre em fundo e só preenche as pílulas. */
+function buscarLideresObras(faltam) {
+  if (_buscaLideresObras) return _buscaLideresObras.then(() => buscarLideresObras(faltam));
+  const agora = Date.now();
+  const pedir = faltam.filter(w => agora - (_lideresObrasTentados.get(w.id) || 0) > 45000);
+  if (!pedir.length) return Promise.resolve(false);
+  pedir.forEach(w => _lideresObrasTentados.set(w.id, agora));
+  _buscaLideresObras = (async () => {
+    let offset = 0, total = Infinity;
+    while (offset < total && pedir.some(w => !nomeLiderObra(w))) {
+      const d = await api("listFichas", { limit: 500, offset: offset });
+      const pagina = d.fichas || [];
+      total = numero(d.total);
+      pagina.forEach(normFicha);
+      if (!pagina.length) break;
+      offset += pagina.length;
+    }
+    return true;
+  })().catch(() => false).finally(() => { _buscaLideresObras = null; });
+  return _buscaLideresObras;
+}
+function completarLideresObras(obras, seq) {
+  /* retrato do aparelho com bootstrap a caminho: nenhuma viagem paralela;
+     quando o servidor confirma, a tela redesenha e só aí se completa */
+  if (aparelhoQuando && !validadoServidor) return;
+  const faltam = obras.filter(w => w.fichaCount > 0 && !nomeLiderObra(w));
+  if (!faltam.length) return;
+  buscarLideresObras(faltam).then(() => {
+    if (!atual(seq)) return;
+    document.querySelectorAll('[data-action="obra"]').forEach(cartao => {
+      const w = obras.find(x => x.id === cartao.dataset.id);
+      const pilula = cartao.querySelector(".lider-obra");
+      if (!w || !pilula) return;
+      const nome = nomeLiderObra(w);
+      pilula.textContent = nome;
+      pilula.hidden = !nome;
+      cartao.dataset.s = (w.name + " " + w.address + " " + nome).toLowerCase();
+    });
+  });
 }
 function carregarLideres(seq) {
   return comCache("lideres", async () =>
@@ -2044,7 +2120,7 @@ function registrarListaRetrato(payload, brutas) {
   listasRetrato = listasRetrato.filter(x => x.chave !== chave);
   listasRetrato.push({ chave: chave, quando: Date.now(), fichas: brutas.map(f =>
     soCampos(f, ["fichaId","obraId","obraNome","autorNome","liderTexto","data",
-      "dinheiroIenes","dados","photoCount","lineSent","emailSent"])) });
+      "dinheiroIenes","dados","photoCount","lineSent","emailSent","createdAt"])) });
   listasRetrato = listasRetrato.slice(-10);
   guardarCacheLocal((state.cache.get("obras") || {}).dados ||
     [...state.works.values()]).catch(() => {});
@@ -2092,7 +2168,7 @@ function aplicarAbertura(d, dia) {
       soCampos(l, ["userId","displayName","fichaCount","workCount","photoCount","lastDate"]));
     if (d.hoje && Array.isArray(d.hoje.fichas)) aberturaBruta.hoje = d.hoje.fichas.map(f =>
       soCampos(f, ["fichaId","obraId","obraNome","autorNome","liderTexto","data",
-        "dinheiroIenes","dados","photoCount","lineSent","emailSent"]));
+        "dinheiroIenes","dados","photoCount","lineSent","emailSent","createdAt"]));
   }
   return obras;
 }
@@ -2447,15 +2523,17 @@ async function telaObras(v, seq) {
     .filter(w => w.status === (arq ? "archived" : "active"))
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!atual(seq)) return;
+  obras.forEach(nomeLiderObra);
   casca(H(arq ? "arquivadas" : "obras"), H(arq ? "nadaApagado" : "soAtivas"),
     (arq ? "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("obras")) + "</button>" : abas("obras")) +
     "<input class=\"search\" id=\"busca\" type=\"search\" placeholder=\"" + esc(H("buscarObra")) + "\" aria-label=\"" + esc(H("buscarObra")) + "\">" +
     "<div>" + (obras.map(w =>
       "<button class=\"card item\" data-s=\"" + esc((w.name + " " + w.address + " " + w.leaderName).toLowerCase()) +
       "\" data-action=\"obra\" data-id=\"" + esc(w.id) + "\">" +
-      "<div class=\"row\"><span class=\"t\">" + esc(w.name) + "</span><span class=\"mut\">" +
-      esc(H("fotosN", { n: w.photoCount })) + "</span></div><div class=\"d\">" +
-      esc([w.leaderName, w.address, w.lastDate ? H("ultimaFicha", { d: dataCurta(w.lastDate) }) : ""]
+      "<div class=\"obra-topo\"><span class=\"t\">" + esc(w.name) + "</span>" +
+      "<span class=\"lider-obra\"" + (w.leaderName ? "" : " hidden") + ">" + esc(w.leaderName) + "</span>" +
+      "<span class=\"mut obra-fotos\">" + esc(H("fotosN", { n: w.photoCount })) + "</span></div><div class=\"d\">" +
+      esc([w.address, w.lastDate ? H("ultimaFicha", { d: dataCurta(w.lastDate) }) : ""]
         .filter(Boolean).join(" · ")) + "</div></button>").join("") ||
       "<p class=\"mut\">" + esc(H("nenhumaObra")) + "</p>") + "</div>" +
     (arq ? "" :
@@ -2466,6 +2544,7 @@ async function telaObras(v, seq) {
           "<label for=\"obra-endereco\">" + esc(H("endereco")) + "</label><input id=\"obra-endereco\">" +
           "<button class=\"green\" data-action=\"criar-obra\">" + esc(H("criarObra")) + "</button>" : "")));
   ligarBusca();
+  completarLideresObras(obras, seq);
 }
 async function telaObra(v, seq) {
   let w = state.works.get(v.id);
