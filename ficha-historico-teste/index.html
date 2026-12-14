@@ -53,6 +53,10 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #obra-aviso.erro{background:#fff0f0;border:2px solid #c81e1e;color:#9d1c1c;font-size:18px}
 .sec{margin:18px 0 8px;color:#087a38}
 .kv .ja{font-weight:900}.kv .pt{color:#617384;font-size:13px;font-weight:700}
+#traducao-ficha{margin:12px 0 4px}#traducao-ficha .pill{min-height:48px;color:#087a38}
+#traducao-ficha .pill:disabled{opacity:.55}#traducao-estado{margin:8px 2px 0}
+.kv .traducao-automatica{margin:8px 0 0;padding:9px 11px;background:#eef7f1;border-left:3px solid #06c755;border-radius:8px}
+.kv .traducao-automatica small{color:#087a38}.kv .traducao-automatica span{font-size:16px;font-weight:750}
 
 #ficha-real *{box-sizing:border-box}#ficha-real{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:#eef2f6;color:#16242f}
 #ficha-real main{max-width:640px;margin:auto;padding:18px 14px 116px}
@@ -537,6 +541,10 @@ salvarZipN:"Salvar ZIP ({n})",salvar:"Salvar",enviar:"Enviar",apagarN:"Apagar ({
 foto:"Foto",fotoFicha:"foto da ficha",fotoObra:"Foto da obra",
 qualidadeCheia:"Carregando qualidade cheia…",fotoAnterior:"Foto anterior",fotoProxima:"Foto seguinte",apagarEstaFoto:"Apagar esta foto",
 fotosDia:"Fotos deste dia",fichaCompleta:"ficha completa",ficha:"Ficha",weekday:"Dia da semana",
+traduzir:"Traduzir",traduzindo:"Traduzindo…",traducaoAutomatica:"Tradução automática",
+esconderTraducao:"Esconder tradução",mostrarTraducao:"Mostrar tradução",
+falhaTraducao:"Não deu para traduzir agora. O original continua aqui — tente de novo.",
+traducaoVazia:"Nada para traduzir nestes campos.",
 semAcesso:"Sem acesso",semAcessoTexto:"Seu acesso ao histórico não está liberado. Fale com o responsável.",
 acessoNaoInclui:"Seu acesso não inclui esta parte do histórico.",naoCarregar:"Não deu para carregar.",
 tentarDeNovo:"Tentar de novo",voltarHoje:"Voltar para Hoje",
@@ -663,6 +671,10 @@ salvarZipN:"ZIPで保存（{n}）",salvar:"保存",enviar:"送る",apagarN:"削�
 foto:"写真",fotoFicha:"日報の写真",fotoObra:"現場の写真",
 qualidadeCheia:"高画質を読み込み中…",fotoAnterior:"前の写真",fotoProxima:"次の写真",apagarEstaFoto:"この写真を削除",
 fotosDia:"この日の写真",fichaCompleta:"日報の全内容",ficha:"日報",weekday:"曜日",
+traduzir:"翻訳する",traduzindo:"翻訳中…",traducaoAutomatica:"自動翻訳",
+esconderTraducao:"翻訳を隠す",mostrarTraducao:"翻訳を表示",
+falhaTraducao:"今は翻訳できませんでした。原文はそのままです。もう一度試してください。",
+traducaoVazia:"翻訳する内容がありません。",
 semAcesso:"アクセスできません",semAcessoTexto:"履歴の利用が許可されていません。担当者に聞いてください。",
 acessoNaoInclui:"この部分の利用は許可されていません。",naoCarregar:"読み込めませんでした。",
 tentarDeNovo:"もう一度",voltarHoje:"今日に戻る",
@@ -790,6 +802,10 @@ salvarZipN:"Simpan ZIP ({n})",salvar:"Simpan",enviar:"Kirim",apagarN:"Hapus ({n}
 foto:"Foto",fotoFicha:"foto laporan",fotoObra:"Foto lokasi",
 qualidadeCheia:"Memuat kualitas penuh…",fotoAnterior:"Foto sebelumnya",fotoProxima:"Foto berikutnya",apagarEstaFoto:"Hapus foto ini",
 fotosDia:"Foto hari ini",fichaCompleta:"laporan lengkap",ficha:"Laporan",weekday:"Hari",
+traduzir:"Terjemahkan",traduzindo:"Menerjemahkan…",traducaoAutomatica:"Terjemahan otomatis",
+esconderTraducao:"Sembunyikan terjemahan",mostrarTraducao:"Tampilkan terjemahan",
+falhaTraducao:"Belum bisa menerjemahkan sekarang. Teks aslinya tetap di sini — coba lagi.",
+traducaoVazia:"Tidak ada yang perlu diterjemahkan.",
 semAcesso:"Tidak ada akses",semAcessoTexto:"Akses Anda ke riwayat belum dibuka. Tanya penanggung jawab.",
 acessoNaoInclui:"Akses Anda tidak termasuk bagian riwayat ini.",naoCarregar:"Tidak bisa memuat.",
 tentarDeNovo:"Coba lagi",voltarHoje:"Kembali ke Hari ini",
@@ -917,6 +933,10 @@ salvarZipN:"ZIP සුරකින්න ({n})",salvar:"සුරකින්න
 foto:"ඡායාරූපය",fotoFicha:"වාර්තාවේ ඡායාරූපය",fotoObra:"වැඩබිමේ ඡායාරූපය",
 qualidadeCheia:"සම්පූර්ණ ගුණාත්මකභාවය පූරණය වෙමින්…",fotoAnterior:"පෙර ඡායාරූපය",fotoProxima:"ඊළඟ ඡායාරූපය",apagarEstaFoto:"මේ ඡායාරූපය මකන්න",
 fotosDia:"මේ දිනයේ ඡායාරූප",fichaCompleta:"සම්පූර්ණ වාර්තාව",ficha:"වාර්තාව",weekday:"සතියේ දිනය",
+traduzir:"පරිවර්තනය කරන්න",traduzindo:"පරිවර්තනය වෙමින්…",traducaoAutomatica:"ස්වයංක්‍රීය පරිවර්තනය",
+esconderTraducao:"පරිවර්තනය සඟවන්න",mostrarTraducao:"පරිවර්තනය පෙන්වන්න",
+falhaTraducao:"දැන් පරිවර්තනය කළ නොහැකි විය. මුල් පෙළ එලෙසම තිබේ — නැවත උත්සාහ කරන්න.",
+traducaoVazia:"පරිවර්තනය කිරීමට දෙයක් නැත.",
 semAcesso:"ප්‍රවේශය නැත",semAcessoTexto:"ඉතිහාසයට ඔබේ ප්‍රවේශය විවෘත කර නැත. වගකිවයුත්තාගෙන් අහන්න.",
 acessoNaoInclui:"ඔබේ ප්‍රවේශයට ඉතිහාසයේ මේ කොටස නැත.",naoCarregar:"පූරණය කළ නොහැකි විය.",
 tentarDeNovo:"නැවත උත්සාහ කරන්න",voltarHoje:"අදට ආපසු",
@@ -1044,6 +1064,10 @@ salvarZipN:"ZIP சேமி ({n})",salvar:"சேமி",enviar:"அனுப�
 foto:"புகைப்படம்",fotoFicha:"அறிக்கையின் புகைப்படம்",fotoObra:"வேலை இடத்தின் புகைப்படம்",
 qualidadeCheia:"முழு தரத்தை ஏற்றுகிறது…",fotoAnterior:"முந்தைய புகைப்படம்",fotoProxima:"அடுத்த புகைப்படம்",apagarEstaFoto:"இந்தப் புகைப்படத்தை அழி",
 fotosDia:"இந்த நாளின் புகைப்படங்கள்",fichaCompleta:"முழு அறிக்கை",ficha:"அறிக்கை",weekday:"வார நாள்",
+traduzir:"மொழிபெயர்",traduzindo:"மொழிபெயர்க்கிறது…",traducaoAutomatica:"தானியங்கி மொழிபெயர்ப்பு",
+esconderTraducao:"மொழிபெயர்ப்பை மறை",mostrarTraducao:"மொழிபெயர்ப்பைக் காட்டு",
+falhaTraducao:"இப்போது மொழிபெயர்க்க முடியவில்லை. மூல உரை அப்படியே உள்ளது — மீண்டும் முயற்சி செய்.",
+traducaoVazia:"மொழிபெயர்க்க எதுவும் இல்லை.",
 semAcesso:"அணுகல் இல்லை",semAcessoTexto:"வரலாற்றுக்கான உங்கள் அணுகல் திறக்கப்படவில்லை. பொறுப்பாளரிடம் கேட்கவும்.",
 acessoNaoInclui:"உங்கள் அணுகலில் வரலாற்றின் இந்தப் பகுதி இல்லை.",naoCarregar:"ஏற்ற முடியவில்லை.",
 tentarDeNovo:"மீண்டும் முயற்சி செய்",voltarHoje:"இன்றுக்குத் திரும்பு",
@@ -1168,6 +1192,10 @@ salvarZipN:"Save ZIP ({n})",salvar:"Save",enviar:"Send",apagarN:"Delete ({n})",
 foto:"Photo",fotoFicha:"report photo",fotoObra:"Job photo",
 qualidadeCheia:"Loading full quality…",fotoAnterior:"Previous photo",fotoProxima:"Next photo",apagarEstaFoto:"Delete this photo",
 fotosDia:"Photos from this day",fichaCompleta:"full report",ficha:"Report",weekday:"Day of the week",
+traduzir:"Translate",traduzindo:"Translating…",traducaoAutomatica:"Automatic translation",
+esconderTraducao:"Hide translation",mostrarTraducao:"Show translation",
+falhaTraducao:"Could not translate now. The original is still here — try again.",
+traducaoVazia:"Nothing to translate in these fields.",
 semAcesso:"No access",semAcessoTexto:"Your access to the history is not open. Talk to the person in charge.",
 acessoNaoInclui:"Your access does not include this part of the history.",naoCarregar:"Could not load.",
 tentarDeNovo:"Try again",voltarHoje:"Back to Today",
@@ -1748,14 +1776,155 @@ function normLider(l) {
   if (o.id) state.leaders.set(o.id, Object.assign({}, state.leaders.get(o.id), o));
   return o;
 }
+/* Miniaturas guardadas no aparelho (2026-12-14), registo SEPARADO do
+   retrato: o retrato continua sem fotos nem IDs e não pinta imagem
+   nenhuma sozinho. Aqui ficam só bytes de miniatura 360px amarrados ao
+   hash SHA-256 do sub (o mesmo subHash de sempre), com a chave de cada
+   foto derivada por hash de subHash+photoId — nunca token, sub puro,
+   photoId puro nem ID de Drive. Só normFoto() consulta isto, e normFoto
+   só corre com IDs que o servidor acabou de mandar a esta pessoa
+   (bootstrap/lista/getFicha/upload): foto que o servidor não mandou
+   agora não reaparece do aparelho. Outra pessoa, recusa ou
+   apagarCacheLocal() apagam o registo; foto apagada sai e fica marcada
+   na sessão para uma viagem em voo não a ressuscitar.
+   Tetos: 1,2 milhão de caracteres serializados (~1,2 MB em ASCII; com os
+   ~500 mil do retrato fica ~1,7 milhão, abaixo do localStorage típico de
+   ~5 MB e com margem para o LINE/outras chaves), entrada acima de 160 mil
+   caracteres de base64 (~120 KB binários, muito acima de uma 360px/0.75
+   normal) não entra, TTL de 7 dias a contar da gravação (usar não renova)
+   e LRU pela última utilização. Quota cheia encolhe e tenta uma vez, em
+   silêncio — cache nunca quebra a tela. */
+const MINIATURAS_CHAVE = "ficha-historico-miniaturas", MINIATURAS_VERSAO = 1;
+const MINIATURAS_TETO = 1200000, MINIATURA_MAX = 160000, MINIATURAS_TTL = 7 * 86400000;
+let _cacheMiniaturas = null, _gravarMiniaturasAgendado = false;
+const _miniaturasApagadas = new Set();
+function hashCurto(texto, semente) {
+  /* cyrb53: só para a chave não ser o ID puro (quem amarra à pessoa é o
+     subHash SHA-256 dentro do texto e do registo); 4 sementes = colisão
+     prática nula entre as fotos de uma conta */
+  let h1 = 0xdeadbeef ^ semente, h2 = 0x41c6ce57 ^ semente;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function chaveMiniatura(id) {
+  const texto = subHash + ":" + id;
+  return [0, 1, 2, 3].map(s => hashCurto(texto, s)).join("-");
+}
+function base64Miniatura(v) {
+  const b = String(v || "").replace(/^data:image\/[a-z]+;base64,/i, "").replace(/\s/g, "");
+  return /^[A-Za-z0-9+/]+={0,2}$/.test(b) ? b : "";
+}
+function apagarCacheMiniaturas() {
+  _cacheMiniaturas = {};
+  try { localStorage.removeItem(MINIATURAS_CHAVE); } catch (_) {}
+}
+function lerCacheMiniaturas() {
+  if (_cacheMiniaturas) return _cacheMiniaturas;
+  _cacheMiniaturas = {};
+  if (!subHash) return _cacheMiniaturas;
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(MINIATURAS_CHAVE) || "null"); } catch (_) {}
+  if (!c) return _cacheMiniaturas;
+  if (c.versao !== MINIATURAS_VERSAO || c.subHash !== subHash ||
+      !c.fotos || typeof c.fotos !== "object") {
+    apagarCacheMiniaturas();   /* outra pessoa/versão: não usa e não deixa no aparelho */
+    return _cacheMiniaturas;
+  }
+  const agora = Date.now();
+  Object.entries(c.fotos).forEach(([k, e]) => {
+    if (e && typeof e.b === "string" && e.b.length <= MINIATURA_MAX &&
+        base64Miniatura(e.b) === e.b && numero(e.c) &&
+        agora - e.c <= MINIATURAS_TTL && e.c <= agora + 60000)
+      _cacheMiniaturas[k] = { b: e.b, c: e.c, u: numero(e.u) || e.c };
+  });
+  return _cacheMiniaturas;
+}
+function agendarGravarMiniaturas() {
+  /* um setItem por lote/resposta, nunca um por foto a serializar 1,2 MB */
+  if (_gravarMiniaturasAgendado) return;
+  _gravarMiniaturasAgendado = true;
+  setTimeout(() => { _gravarMiniaturasAgendado = false; gravarCacheMiniaturas(); }, 0);
+}
+function gravarCacheMiniaturas() {
+  if (!subHash || !_cacheMiniaturas) return;
+  const agora = Date.now();
+  Object.entries(_cacheMiniaturas).forEach(([k, e]) => {
+    if (agora - e.c > MINIATURAS_TTL) delete _cacheMiniaturas[k];
+  });
+  const tamanho = () => Object.entries(_cacheMiniaturas)
+    .reduce((a, [k, e]) => a + k.length + e.b.length + 48, 96);
+  const encolher = teto => {
+    const velhas = Object.entries(_cacheMiniaturas).sort((a, b) => a[1].u - b[1].u);
+    while (velhas.length && tamanho() > teto) delete _cacheMiniaturas[velhas.shift()[0]];
+  };
+  encolher(MINIATURAS_TETO);
+  let texto = JSON.stringify({ versao: MINIATURAS_VERSAO, subHash: subHash, fotos: _cacheMiniaturas });
+  while (texto.length > MINIATURAS_TETO && Object.keys(_cacheMiniaturas).length) {
+    encolher(tamanho() - (texto.length - MINIATURAS_TETO) - 1);
+    texto = JSON.stringify({ versao: MINIATURAS_VERSAO, subHash: subHash, fotos: _cacheMiniaturas });
+  }
+  try { localStorage.setItem(MINIATURAS_CHAVE, texto); }
+  catch (_) {
+    /* quota: metade do teto e mais uma tentativa só, sempre em silêncio */
+    try {
+      encolher(MINIATURAS_TETO / 2);
+      localStorage.setItem(MINIATURAS_CHAVE,
+        JSON.stringify({ versao: MINIATURAS_VERSAO, subHash: subHash, fotos: _cacheMiniaturas }));
+    } catch (_) {}
+  }
+}
+function miniaturaGuardada(id) {
+  if (!subHash || !id || _miniaturasApagadas.has(id)) return "";
+  const cache = lerCacheMiniaturas(), e = cache[chaveMiniatura(id)];
+  if (!e) return "";
+  if (Date.now() - e.c > MINIATURAS_TTL) {
+    delete cache[chaveMiniatura(id)]; agendarGravarMiniaturas(); return "";
+  }
+  e.u = Date.now(); agendarGravarMiniaturas();   /* LRU; o TTL continua o da gravação */
+  return e.b;
+}
+function guardarMiniatura(id, base64) {
+  const b = base64Miniatura(base64);
+  if (!subHash || !id || !b || b.length > MINIATURA_MAX || _miniaturasApagadas.has(id)) return;
+  lerCacheMiniaturas()[chaveMiniatura(id)] = { b: b, c: Date.now(), u: Date.now() };
+  agendarGravarMiniaturas();
+}
+function esquecerMiniatura(id) {
+  _miniaturasApagadas.add(id);
+  if (subHash && id) {
+    delete lerCacheMiniaturas()[chaveMiniatura(id)];
+    gravarCacheMiniaturas();   /* apagada sai já, não no próximo lote */
+  }
+}
 function normFoto(p, ficha) {
   p = p || {};
-  const o = { id: String(p.photoId || ""),
-    fichaId: String(p.fichaId || (ficha && ficha.id) || ""),
-    date: String((ficha && ficha.date) || "").slice(0, 10),
-    filename: "", mimeType: String(p.mime || "image/jpeg"), createdBy: String(p.createdBy || ""),
-    thumb: (state.photos.get(String(p.photoId || "")) || {}).thumb || "" };
-  if (o.id) state.photos.set(o.id, Object.assign({}, state.photos.get(o.id), o));
+  const id = String(p.photoId || "");
+  /* UMA identidade por foto na sessão: a mesma foto em Hoje, no mês e na
+     grade é o mesmo objeto, por isso a miniatura que chega de uma viagem
+     antecipada entra na grade atual sem duplicar pedido nem cópia velha */
+  const o = (id && state.photos.get(id)) || { id: id, fichaId: "", date: "",
+    filename: "", mimeType: "image/jpeg", createdBy: "", thumb: "" };
+  if (p.fichaId || (ficha && ficha.id)) o.fichaId = String(p.fichaId || ficha.id);
+  if (ficha && ficha.date) o.date = String(ficha.date).slice(0, 10);
+  if (p.mime) o.mimeType = String(p.mime);
+  if (p.createdBy) o.createdBy = String(p.createdBy);
+  if (id && !_miniaturasApagadas.has(id)) {
+    /* inline do servidor (thumbBase64 sem data:) ganha; sem ele, o cache
+       do aparelho — nos dois casos só porque o servidor mandou este ID
+       agora. Backend antigo não manda o campo: getThumbs como antes */
+    const inline = base64Miniatura(p.thumbBase64);
+    if (inline) { o.thumb = "data:image/jpeg;base64," + inline; guardarMiniatura(id, inline); }
+    else if (!o.thumb) {
+      const guardada = miniaturaGuardada(id);
+      if (guardada) o.thumb = "data:image/jpeg;base64," + guardada;
+    }
+  }
+  if (id) state.photos.set(id, o);
   return o;
 }
 function normFicha(f) {
@@ -1978,8 +2147,13 @@ function carregarFichas(payload, seq) {
        includeFotos; aí completarFotos() busca ficha a ficha, como antes. */
     const todas = []; let offset = 0, total = Infinity;
     while (offset < total) {
+      /* includeThumbs SÓ num dia (payload.date): o servidor pode trazer
+         thumbBase64 com tetos e poupar a viagem do getThumbs; backend
+         antigo ignora o campo. Mês/histórico todo nunca — não atrasar o
+         texto nem inchar um álbum grande, lá vai getThumbs em lotes */
       const d = await api("listFichas",
-        Object.assign({}, payload, { includeDados: true, includeFotos: true, limit: 500, offset: offset }));
+        Object.assign({}, payload, { includeDados: true, includeFotos: true, limit: 500, offset: offset },
+          payload.date ? { includeThumbs: true } : {}));
       const pagina = d.fichas || [];
       total = numero(d.total);
       todas.push.apply(todas, pagina);
@@ -1992,26 +2166,38 @@ function carregarFichas(payload, seq) {
   }, seq);
 }
 function carregarFicha(id, seq) {
-  return comCache("ficha:" + id, async () => normFicha((await api("getFicha", { fichaId: id })).ficha), seq);
+  return comCache("ficha:" + id, async () =>
+    normFicha((await api("getFicha", { fichaId: id, includeThumbs: true })).ficha), seq);
 }
 let thumbsEmLote = true;   /* vira false se o servidor ainda for o antigo */
+/* Fila ÚNICA de miniaturas: uma viagem getThumbs de cada vez, IDs
+   reservados desde o pedido (grade, antecipada de hoje e mês nunca pedem
+   a mesma foto duas vezes, mesmo com um toque a meio da viagem) e grade
+   visível à frente de antecipada ainda na fila. Enquanto houver trabalho
+   de miniaturas (em voo ou na fila), nenhuma pré-busca de cheia 2/3 NOVA
+   começa (bombearTrabalhos) — cheia já em voo de tela anterior termina,
+   não se finge cancelamento de viagem já paga. */
+const _miniaturasPedidas = new Set(), _filaMiniaturas = [];
+let _miniaturasPendentes = 0, _miniaturasCorrendo = false, _ordemMiniatura = 0;
 function porMiniatura(x, base64) {
-  if (!base64) return;
-  x.thumb = String(base64).startsWith("data:") ? String(base64) : "data:image/jpeg;base64," + base64;
+  const b = base64Miniatura(base64);
+  if (!b || _miniaturasApagadas.has(x.id)) return;   /* apagada a meio não volta */
+  x.thumb = "data:image/jpeg;base64," + b;
   state.photos.set(x.id, x);
+  guardarMiniatura(x.id, b);
 }
 /* Lote de miniaturas entra SÓ nas células dele: reconstruir a grade toda
    (innerHTML) a cada lote de 24 repintava o álbum inteiro e trocava todas
    as células debaixo do dedo/observer. Célula re-observada para o
    IntersectionObserver disparar outra vez já com miniatura (é ele que
-   solta a pré-busca da cheia). Célula que não está na grade: caminho de
-   sempre, grade toda — nunca fica miniatura conhecida fora da tela. */
+   solta a pré-busca da cheia). Lote antecipado pode trazer fotos de
+   outra ficha: entram só as células que a grade ATUAL tem, sem
+   reconstruir a grade nem perder seleção/dedo. */
 function atualizarCelulasGrade(fotos) {
   const g = $("grade-fotos"); if (!g) return;
   const celulas = new Map([...g.querySelectorAll(".ph[data-id]")]
     .map(el => [el.dataset.id, el]));
-  if (fotos.some(x => !celulas.has(x.id))) return atualizarGrade();
-  fotos.forEach(x => {
+  fotos.filter(x => celulas.has(x.id)).forEach(x => {
     const celula = celulas.get(x.id);
     if (x.thumb && !celula.querySelector("img")) {
       const img = document.createElement("img");
@@ -2028,51 +2214,118 @@ function retomarGrade() {
   /* a tela mudou a meio dos lotes: se a tela nova tem grade, é ela que pede */
   if ($("grade-fotos") && state.selecao) carregarMiniaturas(state.selecao.fotos, state.seq);
 }
-async function miniaturasUmaAUma(fotos, seq) {
+function soltarMiniaturas(fotos) { fotos.forEach(x => _miniaturasPedidas.delete(x.id)); }
+function miniaturasAindaValem(trabalho) {
+  /* antecipada continua se a pessoa tocou na ficha (é esse o ponto), mas
+     não começa lote novo na ficha nova; visível só vale na tela dela */
+  return trabalho.antecipada ? state.view.name !== "nova"
+    : !trabalho.seq || atual(trabalho.seq);
+}
+async function miniaturasUmaAUma(fotos, trabalho) {
   /* caminho de sempre (backend antigo): getPhoto individual, 6 por vez */
   for (let i = 0; i < fotos.length; i += 6) {
-    if (seq && !atual(seq)) {
-      fotos.slice(i).forEach(x => { x._thumbBuscando = false; }); return retomarGrade();
+    if (!miniaturasAindaValem(trabalho)) {
+      soltarMiniaturas(fotos.slice(i)); return retomarGrade();
     }
-    await Promise.all(fotos.slice(i, i + 6).map(async x => {
+    const lote = fotos.slice(i, i + 6);
+    await Promise.all(lote.map(async x => {
       try { porMiniatura(x, (await api("getPhoto", { photoId: x.id, variant: "thumb" })).base64); }
       catch (_) { /* foto sem miniatura continua tocável */ }
-      x._thumbBuscando = false;
     }));
-    atualizarCelulasGrade(fotos.slice(i, i + 6));
+    soltarMiniaturas(lote);
+    atualizarCelulasGrade(lote);
   }
 }
-function carregarMiniaturas(fotos, seq) {
-  /* Preguiçosas e SEM bloquear a tela: texto e botões já estão de pé e as
-     miniaturas entram quando chegam, em lotes de 24 numa viagem só
-     (getThumbs aceita até 30). Já vista não busca de novo. Se o servidor
-     ainda não conhecer getThumbs, cai no getPhoto individual de sempre e
-     não tenta o lote outra vez nesta sessão. */
-  const faltam = fotos.filter(x => !x.thumb && !x._thumbBuscando);
-  faltam.forEach(x => { x._thumbBuscando = true; });
-  (async () => {
-    if (!thumbsEmLote) return miniaturasUmaAUma(faltam, seq);
-    for (let i = 0; i < faltam.length; i += 24) {
-      /* saiu da tela: os lotes seguintes não saem (o em voo termina, é uma
-         viagem já paga; a tela nova não fica atrás do álbum velho) */
-      if (seq && !atual(seq)) {
-        faltam.slice(i).forEach(x => { x._thumbBuscando = false; }); return retomarGrade();
-      }
-      const lote = faltam.slice(i, i + 24);
-      try {
-        const d = await api("getThumbs", { photoIds: lote.map(x => x.id) }, { timeoutMs: 60000 });
-        lote.forEach(x => { porMiniatura(x, (d.thumbs || {})[x.id]); x._thumbBuscando = false; });
-        atualizarCelulasGrade(lote);
-      } catch (e) {
-        if (e && e.code === "UNKNOWN_ACTION") {
-          thumbsEmLote = false;
-          return miniaturasUmaAUma(faltam.slice(i), seq);   /* este lote e o resto */
-        }
-        lote.forEach(x => { x._thumbBuscando = false; });   /* rede: sem martelar foto a foto */
-      }
+function lotesMiniaturas(n, antecipada) {
+  /* 6 (e tudo até 24) continua 1 viagem; antecipada já vem com teto de 24.
+     Álbum grande só começa com 12 quando isso NÃO acrescenta viagem
+     nenhuma (30 = 12+18, 49 = 12+24+13); 48 continua 24+24, porque o
+     custo fixo do Apps Script não paga uma viagem extra */
+  if (antecipada || n <= 24) return [n];
+  const primeiro = Math.ceil((n - 12) / 24) + 1 === Math.ceil(n / 24) ? 12 : 24;
+  const lotes = [primeiro];
+  for (let resto = n - primeiro; resto > 0; resto -= 24) lotes.push(Math.min(24, resto));
+  return lotes;
+}
+async function correrMiniaturas(trabalho) {
+  const faltam = trabalho.fotos;
+  if (!miniaturasAindaValem(trabalho)) { soltarMiniaturas(faltam); return retomarGrade(); }
+  if (!thumbsEmLote) return miniaturasUmaAUma(faltam, trabalho);
+  let i = 0;
+  for (const tamanho of lotesMiniaturas(faltam.length, trabalho.antecipada)) {
+    /* saiu da tela: os lotes seguintes não saem (o em voo termina, é uma
+       viagem já paga; a tela nova não fica atrás do álbum velho) */
+    if (!miniaturasAindaValem(trabalho)) {
+      soltarMiniaturas(faltam.slice(i)); return retomarGrade();
     }
-  })();
+    const lote = faltam.slice(i, i + tamanho); i += tamanho;
+    try {
+      const d = await api("getThumbs", { photoIds: lote.map(x => x.id) }, { timeoutMs: 60000 });
+      /* resposta parcial: quem veio entra e fica guardado; quem faltou é
+         solto sem martelar outra vez nesta rodada */
+      lote.forEach(x => porMiniatura(x, (d.thumbs || {})[x.id]));
+      soltarMiniaturas(lote);
+      atualizarCelulasGrade(lote);
+    } catch (e) {
+      if (e && e.code === "UNKNOWN_ACTION") {
+        thumbsEmLote = false;
+        return miniaturasUmaAUma(faltam.slice(i - tamanho), trabalho);
+      }
+      soltarMiniaturas(lote);   /* rede: sem martelar foto a foto */
+    }
+  }
+}
+function bombearMiniaturas() {
+  if (_miniaturasCorrendo) return;
+  _filaMiniaturas.sort((a, b) =>
+    (a.antecipada - b.antecipada) || a.ordem - b.ordem);
+  const trabalho = _filaMiniaturas.shift();
+  if (!trabalho) { bombearTrabalhos(); return; }   /* fundo de cheias retoma */
+  _miniaturasCorrendo = true;
+  correrMiniaturas(trabalho).catch(() => {}).finally(() => {
+    _miniaturasCorrendo = false; _miniaturasPendentes--;
+    bombearMiniaturas();
+  });
+}
+function carregarMiniaturas(fotos, seq, opcoes) {
+  /* Sem bloquear a tela: texto e botões já estão de pé e as miniaturas
+     entram quando chegam. Cache do aparelho/inline já entraram em
+     normFoto; já pedida (em voo ou na fila) não duplica. Pedido VISÍVEL
+     com miniatura em falta deita fora a fila de fundo de cheias 2/3 (só
+     fila: toque/seleção 0/1 e o que já voa ficam intactos) */
+  opcoes = opcoes || {};
+  if (!opcoes.antecipada && fotos.some(x => !x.thumb))
+    cancelarTrabalhos(t => t.prioridade >= 2);
+  const vistos = new Set();
+  const faltam = fotos.filter(x => x.id && !x.thumb && !_miniaturasApagadas.has(x.id) &&
+    !_miniaturasPedidas.has(x.id) && !vistos.has(x.id) && vistos.add(x.id));
+  if (!faltam.length) return fotos;
+  faltam.forEach(x => _miniaturasPedidas.add(x.id));
+  _miniaturasPendentes++;
+  _filaMiniaturas.push({ fotos: faltam, seq: seq, antecipada: !!opcoes.antecipada,
+    ordem: ++_ordemMiniatura });
+  bombearMiniaturas();
   return fotos;
+}
+function anteciparMiniaturasHoje(fichas, seq, chave) {
+  /* Só dado fresco do servidor já pintado: retrato sem IDs não tem fotos,
+     revalidação em voo não ganha concorrência (quando ela chegar, a tela
+     redesenha e só aí antecipa), saveData/2G/3G não antecipa (a grade
+     aberta busca normal) e ficha nova nunca. Teto de 24 em falta, uma
+     viagem; tocar a meio reaproveita os IDs reservados e a resposta
+     entra nas células da grade atual */
+  const entrada = state.cache.get(chave) || {};
+  if (!validadoServidor || entrada.promessa || entrada.retratoSemFotos ||
+      !prefetchPermitido()) return;
+  const vistos = new Set();
+  const fotos = fichas.flatMap(f => f.photos || [])
+    .filter(x => x.id && !x.thumb && !_miniaturasPedidas.has(x.id) &&
+      !vistos.has(x.id) && vistos.add(x.id)).slice(0, 24);
+  if (!fotos.length) return;
+  respirar().then(() => {
+    if (atual(seq) && state.view.name === "hoje" && prefetchPermitido())
+      carregarMiniaturas(fotos, null, { antecipada: true });
+  });
 }
 async function completarFotos(fichas, seq) {
   /* fichas com foto em paralelo (4 por vez), não uma viagem esperando a outra */
@@ -2141,6 +2394,7 @@ async function lerSubHash() {
 }
 function apagarCacheLocal() {
   try { localStorage.removeItem(CACHE_LOCAL_CHAVE); } catch (_) {}
+  apagarCacheMiniaturas();   /* recusa/outra pessoa: miniaturas também somem */
   idHashCache = "";
 }
 async function guardarCacheLocal(obras) {
@@ -2274,7 +2528,10 @@ function aplicarAbertura(d, dia) {
   return obras;
 }
 async function buscarBootstrap(dia) {
-  try { return await api("bootstrap", { date: dia }); }
+  /* includeThumbs sem depender de capabilities: backend antigo ignora o
+     campo; o novo pode trazer as miniaturas de hoje (com tetos dele) na
+     mesma viagem, e o que faltar cai no getThumbs de sempre */
+  try { return await api("bootstrap", { date: dia, includeThumbs: true }); }
   catch (e) { if (e && e.code === "UNKNOWN_ACTION") return null; throw e; }
 }
 function erroFinal(mensagem, codigo) {
@@ -2589,8 +2846,8 @@ function listaEsperando(erro) {
     : "<p class=\"mut\" role=\"status\">" + esc(H("carregando")) + "</p>";
 }
 async function telaHoje(seq) {
-  const dia = isoLocal();
-  if (!jaEmCache("fichas:" + JSON.stringify({ date: dia }))) {
+  const dia = isoLocal(), chave = "fichas:" + JSON.stringify({ date: dia });
+  if (!jaEmCache(chave)) {
     /* Manhã sem bloqueio total: retrato de outro dia não vale para Hoje,
        mas obras/líderes já estão cá — casca com abas vivas e Hoje a
        carregar enquanto o bootstrap vai em segundo plano (sem chamada
@@ -2616,6 +2873,7 @@ async function telaHoje(seq) {
     " · " + esc(dataCurta(dia)) + "</h2>" +
     (fichas.length ? fichas.map(f => cartaoFicha(f)).join("")
       : "<p class=\"mut\">" + esc(H("nenhumaHoje")) + "</p>"));
+  anteciparMiniaturasHoje(fichas, seq, chave);   /* depois de pintar, sem bloquear */
 }
 async function telaObras(v, seq) {
   const arq = v.name === "arquivadas";
@@ -2803,6 +3061,91 @@ function telaFichaSemAcesso() {
     "<button class=\"green\" data-action=\"aba\" data-id=\"hoje\">" +
     esc(H("voltarHoje")) + "</button>");
 }
+
+/* Tradutor do texto livre da ficha SALVA (Max, 2026-12-14). Só com
+   capabilities.canTranslateFicha === true (backend antigo nem mostra
+   botão quebrado), só ao toque e uma chamada para todos os campos: o
+   cliente manda SÓ {fichaId, target}, o servidor lê a ficha, confere a
+   permissão e omite vazio/número/igual. Original fica exatamente como
+   hoje; a tradução entra abaixo, marcada, e nunca toca dados, e-mail,
+   PDF/exportação. Cache só da sessão, por ficha+idioma — trocar de
+   idioma nunca mostra a tradução anterior como se fosse a atual. */
+const CAMPOS_LIVRES = ["Outro caminhão", "Total de cômodos", "Concluído hoje",
+  "Em andamento", "O que foi feito e o que falta", "Material", "Destino",
+  "Lados já feitos", "Metal retirado (ferro, alumínio, outros)", "Uso / aluguel",
+  "Devolvido / local guardado", "Trabalho e meta", "Ferramentas", "Uso"];
+const _traducoes = new Map(), _traducoesEmVoo = new Set(), _traducoesFalhas = new Set();
+function chaveTraducao(fichaId, lang) { return fichaId + "\u0000" + (lang || idioma); }
+function botaoTraducao(f, d) {
+  if (!state.capabilities || state.capabilities.canTranslateFicha !== true ||
+      !CAMPOS_LIVRES.some(c => limpo(d[c]))) return "";
+  const chave = chaveTraducao(f.id), cache = _traducoes.get(chave);
+  const voando = _traducoesEmVoo.has(chave);
+  const estado = _traducoesFalhas.has(chave) ? H("falhaTraducao")
+    : cache && cache.mostrar && !Object.keys(cache.traducoes).length ? H("traducaoVazia") : "";
+  return "<div id=\"traducao-ficha\"><button class=\"pill\" data-action=\"traduzir-ficha\"" +
+    " data-id=\"" + esc(f.id) + "\"" + (voando ? " disabled" : "") + ">" +
+    esc(voando ? H("traduzindo") : cache ? H(cache.mostrar ? "esconderTraducao" : "mostrarTraducao")
+      : H("traduzir")) + "</button>" +
+    "<p class=\"mut\" id=\"traducao-estado\" role=\"status\"" + (estado ? "" : " hidden") +
+    ">" + esc(estado) + "</p></div>";
+}
+function traducaoCampoHtml(fichaId, campo) {
+  const cache = _traducoes.get(chaveTraducao(fichaId));
+  const texto = cache && cache.mostrar ? cache.traducoes[campo] : "";
+  return texto ? "<p class=\"traducao-automatica\"><small>" + esc(H("traducaoAutomatica")) +
+    "</small><span>" + esc(texto) + "</span></p>" : "";
+}
+/* Entra/sai sem redesenhar a ficha: grade, seleção, miniaturas em voo e
+   rolagem ficam como estão. textContent, nunca HTML da tradução. */
+function pintarTraducoes(fichaId) {
+  if (state.view.name !== "ficha" || state.view.id !== fichaId) return;
+  const chave = chaveTraducao(fichaId), cache = _traducoes.get(chave);
+  document.querySelectorAll("[data-campo-ficha]").forEach(el => {
+    const velha = el.querySelector(".traducao-automatica");
+    if (velha) velha.remove();
+    const texto = cache && cache.mostrar ? cache.traducoes[el.dataset.campoFicha] : "";
+    if (!texto) return;
+    const p = document.createElement("p"); p.className = "traducao-automatica";
+    const marca = document.createElement("small"); marca.textContent = H("traducaoAutomatica");
+    const corpo = document.createElement("span"); corpo.textContent = texto;
+    p.append(marca, corpo); el.appendChild(p);
+  });
+  const botao = document.querySelector('[data-action="traduzir-ficha"]');
+  if (!botao) return;
+  const voando = _traducoesEmVoo.has(chave);
+  botao.disabled = voando;
+  botao.textContent = voando ? H("traduzindo")
+    : cache ? H(cache.mostrar ? "esconderTraducao" : "mostrarTraducao") : H("traduzir");
+  const estado = $("traducao-estado");
+  if (estado) {
+    estado.textContent = _traducoesFalhas.has(chave) ? H("falhaTraducao")
+      : cache && cache.mostrar && !Object.keys(cache.traducoes).length ? H("traducaoVazia") : "";
+    estado.hidden = !estado.textContent;
+  }
+}
+async function traduzirFicha(fichaId) {
+  const lang = idioma, chave = chaveTraducao(fichaId, lang);
+  if (_traducoesEmVoo.has(chave)) return;
+  const cache = _traducoes.get(chave);
+  if (cache) { cache.mostrar = !cache.mostrar; return pintarTraducoes(fichaId); }
+  _traducoesFalhas.delete(chave); _traducoesEmVoo.add(chave); pintarTraducoes(fichaId);
+  try {
+    const d = await api("translateFicha", { fichaId: fichaId, target: lang },
+      { timeoutMs: 60000 });
+    if (d && d.target && d.target !== lang) throw new Error("idioma trocado");
+    const vindas = (d && d.translations) || {}, traducoes = {};
+    CAMPOS_LIVRES.forEach(c => {
+      if (typeof vindas[c] === "string" && vindas[c].trim()) traducoes[c] = vindas[c];
+    });
+    _traducoes.set(chave, { traducoes: traducoes, mostrar: true });
+  } catch (_) {
+    _traducoesFalhas.add(chave);   /* cota/rede/servidor: frase simples, original intacto */
+  } finally {
+    _traducoesEmVoo.delete(chave);
+    pintarTraducoes(fichaId);   /* idioma mudou a meio: pinta o ATUAL, nunca o velho */
+  }
+}
 async function telaFicha(v, seq) {
   if (v.semAcesso) return telaFichaSemAcesso();
   /* A lista já trouxe os campos todos: a ficha abre na hora e as fotos
@@ -2836,11 +3179,12 @@ async function telaFicha(v, seq) {
   if (!d["Nome da obra e endereço"]) d["Nome da obra e endereço"] = nomeObra(f);
   const i = indiceDia(d["Data"]);
   d["Dia da semana"] = d["Dia da semana"] || (i < 0 ? "" : I18N.pt.days[i]);
-  const linha = c => "<div><small>" + rotuloHistorico(c) + "</small><b>" +
-    esc(valorHistorico(d, c) || "—") + "</b></div>";
+  const linha = c => "<div data-campo-ficha=\"" + esc(c) + "\"><small>" + rotuloHistorico(c) +
+    "</small><b>" + esc(valorHistorico(d, c) || "—") + "</b>" + traducaoCampoHtml(f.id, c) + "</div>";
   casca(dataCurta(f.date) + " · " + nomeObra(f), (f.leaderName || H("ficha")) + " · " + H("fichaCompleta"),
     "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("voltar")) + "</button>" +
     "<div class=\"money\"><small>" + esc(H("dinheiroAmanha")) + "</small><b>" + esc(yen(f.money)) + "</b></div>" +
+    botaoTraducao(f, d) +
     "<div class=\"kv\">" + ["Líder", "Nome da obra e endereço", "Data"].map(linha).join("") +
     "<div><small>" + rotuloHistorico("Dia da semana") + "</small><b>" +
     esc(valorHistorico(d, "Dia da semana") || "—") + "</b></div></div>" +
@@ -2908,6 +3252,7 @@ function bombearTrabalhos() {
   while (_trabalhosEmCurso.size < 4 && _filaTrabalhos.length) {
     const emCurso = [..._trabalhosEmCurso];
     const baixaPode = state.view.name !== "nova" && _navegacaoEmVoo === 0 &&
+      _miniaturasPendentes === 0 &&   /* miniatura primeiro: fundo 2/3 novo espera */
       !emCurso.some(t => t.prioridade < 2) &&
       emCurso.filter(t => t.prioridade >= 2).length < 2;
     const t = _filaTrabalhos.filter(x => x.prioridade < 2 || baixaPode)
@@ -3168,6 +3513,7 @@ async function apagarFotos(fotos, botao) {
     const fora = new Set(apagadas.concat(sumidas));
     fora.forEach(id => {
       _fotoSemPrefetch.add(id);   /* fila cai, em voo não volta ao cache, fundo não alerta */
+      esquecerMiniatura(id);   /* aparelho também, e viagem em voo não a ressuscita */
       cancelarTrabalhos(t => t.chave === "full:" + id || t.chave === "token:" + id);
       state.photos.delete(id); state.fotoFiles.delete(id); state.fotoBuscas.delete(id);
       state.fotoTokens.delete(id); state.fotoTokenBuscas.delete(id);
@@ -3594,10 +3940,11 @@ async function salvarNoHistorico() {
 /* Uma foto, o mesmo pedido nos dois caminhos. Nome claro do arquivo é
    gerado no servidor, na exportação; clientUuid estável = repetir não duplica. */
 async function subirUmaFoto(fichaId, p) {
+  p._miniaturaBase64 = await blobParaBase64(p.thumbnailBlob);
   return api("uploadPhoto", {
     fichaId: fichaId, clientUuid: p.clientUuid,
     jpegBase64: await blobParaBase64(p.blob),
-    thumbBase64: await blobParaBase64(p.thumbnailBlob),
+    thumbBase64: p._miniaturaBase64,
     width: p.width, height: p.height
   }, { timeoutMs: 120000 });
 }
@@ -3614,6 +3961,8 @@ function registrarFotoAdicionada(fichaId, item, d) {
   const foto = normFoto((d && d.foto) || {}, ficha);   /* createdBy vem do servidor: Apagar decide por ele */
   if (!foto.id) throw new ErroApi(H("erroServidor"), "FOTO_SEM_ID");
   foto.thumb = URL.createObjectURL(item.thumbnailBlob);
+  /* a miniatura que acabou de subir fica no aparelho: reabrir não a busca */
+  if (item._miniaturaBase64) guardarMiniatura(foto.id, item._miniaturaBase64);
   state.photos.set(foto.id, foto);
   state.fotoFiles.set(foto.id, new File([item.blob], nomeFoto(foto), { type: "image/jpeg" }));
   fichasConhecidas().filter(f => f.id === fichaId).forEach(f => {
@@ -3919,6 +4268,7 @@ document.addEventListener("click", async e => {
     }
     else if (acao === "tentar-adicao") await correrAdicao();
     else if (acao === "fechar-adicao") { state.adicao = null; atualizarGrade(); }
+    else if (acao === "traduzir-ficha") await traduzirFicha(id);
     else if (acao === "aba") ir({ name: id }, { limpar: true, substituir: true });
     else if (acao === "voltar") voltar();
     else if (acao === "tentar") render();
