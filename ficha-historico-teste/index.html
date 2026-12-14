@@ -98,6 +98,12 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .foto-nav:disabled{opacity:.22}
 .foto-contador{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.68);color:#fff;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:900;pointer-events:none;z-index:2}
 .foto-esperando{min-height:320px;display:flex;align-items:center;justify-content:center;background:#d5dee7;border-radius:14px;color:#435363;font-weight:800;padding:20px;text-align:center}
+/* Zoom em tela cheia (Max, 2026-12-14): tocar na foto grande abre; pinca,
+   arrastar e toque duplo sao nossos (touch-action:none), sem o navegador
+   rolar a pagina atras nem fazer o zoom dele por cima. */
+#foto-zoom{position:fixed;inset:0;background:#000;z-index:40;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#foto-zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:center center;-webkit-touch-callout:none;-webkit-user-drag:none}
+#foto-zoom .foto-zoom-fechar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:52px;height:52px;border:0;border-radius:50%;background:#fff;color:#142634;font-size:30px;line-height:1;font-weight:800;z-index:2;padding:0}
 .exportar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .exportar .pill{min-height:52px;color:#087a38}
 #fotos-novas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
@@ -3573,12 +3579,157 @@ function ligarGestoFoto() {
     if (!inicio || e.changedTouches.length !== 1) { inicio = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - inicio.x, dy = t.clientY - inicio.y;
     const demorou = Date.now() - inicio.quando > 1500;
+    /* deslize ou toque longo nao vira clique de zoom quando o dedo sai */
+    if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || Date.now() - inicio.quando > 600)
+      _ignorarCliqueFotoAte = Date.now() + 500;
     inicio = null;
     /* limiar + claramente horizontal: toque curto, rolagem vertical e
        toque longo não trocam de foto */
     if (demorou || Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
     trocarFoto(dx < 0 ? 1 : -1);   /* esquerda = seguinte; direita = anterior */
   }, { passive: true });
+  const img = palco.querySelector(".foto-grande");
+  if (img) {
+    img.addEventListener("click", () => {
+      if (Date.now() < _ignorarCliqueFotoAte) return;
+      abrirZoomFoto();
+    });
+    img.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirZoomFoto(); }
+    });
+  }
+}
+let _ignorarCliqueFotoAte = 0;
+/* Zoom da foto grande (Max, 2026-12-14). Tela cheia preta com a MESMA foto:
+   pinca amplia (1 a 5x), um dedo arrasta so quando ampliada, toque duplo
+   alterna ampliar/voltar e o X grande fecha na mesma foto/posicao. No zoom
+   nunca troca de foto — trocar continua no deslize/setas da tela normal,
+   sem gesto a disputar. A cheia 2048px e a do cache da sessao; se ainda so
+   houver miniatura, ela aparece ja e a MESMA busca em curso (buscarFotoCheia
+   deduplica por id) troca pela cheia quando chegar. Nada publico, backend e
+   permissoes intactos. */
+let _zoomFoto = null;
+function fecharZoomFoto() {
+  if (!_zoomFoto) return;
+  const z = _zoomFoto; _zoomFoto = null;
+  window.removeEventListener("resize", z.aoRedimensionar);
+  document.removeEventListener("keydown", z.aoTeclar);
+  z.caixa.remove();
+  document.body.style.overflow = z.rolagemCorpo;
+  document.documentElement.style.overflow = z.rolagemRaiz;
+}
+function abrirZoomFoto() {
+  const p = state.currentPhoto, origem = document.querySelector(".foto-grande");
+  if (!p || !origem || !origem.getAttribute("src") || _zoomFoto) return;
+  const caixa = document.createElement("div");
+  caixa.id = "foto-zoom"; caixa.setAttribute("role", "dialog");
+  caixa.setAttribute("aria-label", H("fotoObra"));
+  caixa.innerHTML = "<img alt=\"" + esc(H("fotoObra")) + "\">" +
+    "<button type=\"button\" class=\"foto-zoom-fechar\" aria-label=\"" +
+    esc(H("fecharFoto")) + "\">\u00d7</button>";
+  const img = caixa.querySelector("img");
+  img.src = origem.getAttribute("src");
+  document.body.appendChild(caixa);
+  const z = { caixa: caixa, img: img, id: p.id, s: 1, x: 0, y: 0,
+    rolagemCorpo: document.body.style.overflow,
+    rolagemRaiz: document.documentElement.style.overflow };
+  _zoomFoto = z;
+  document.body.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
+  const tela = () => ({ w: window.innerWidth || caixa.clientWidth || 1,
+    h: window.innerHeight || caixa.clientHeight || 1 });
+  const base = () => {
+    const t = tela(), nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    if (!nw || !nh) return t;
+    const k = Math.min(t.w / nw, t.h / nh);
+    return { w: nw * k, h: nh * k };
+  };
+  const limitar = () => {
+    z.s = Math.min(5, Math.max(1, z.s));
+    const t = tela(), b = base();
+    const mx = Math.max(0, (b.w * z.s - t.w) / 2), my = Math.max(0, (b.h * z.s - t.h) / 2);
+    z.x = Math.min(mx, Math.max(-mx, z.x)); z.y = Math.min(my, Math.max(-my, z.y));
+    if (z.s === 1) { z.x = 0; z.y = 0; }
+  };
+  const pintar = () => { limitar();
+    img.style.transform = "translate(" + z.x + "px," + z.y + "px) scale(" + z.s + ")"; };
+  z.pintar = pintar;
+  z.aoRedimensionar = pintar;   /* rodar o aparelho: limites outra vez */
+  window.addEventListener("resize", z.aoRedimensionar);
+  z.aoTeclar = e => { if (e.key === "Escape") fecharZoomFoto(); };
+  document.addEventListener("keydown", z.aoTeclar);
+  img.addEventListener("load", pintar);
+  caixa.querySelector(".foto-zoom-fechar").addEventListener("click", fecharZoomFoto);
+  /* Safari/LINE: a pinca e nossa, nao o zoom da pagina por cima */
+  ["gesturestart", "gesturechange"].forEach(n =>
+    caixa.addEventListener(n, e => e.preventDefault()));
+  let gesto = null, ultimoToque = null;
+  const ponto = t => ({ x: t.clientX, y: t.clientY });
+  const meio = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  const comecar = touches => {
+    if (touches.length === 2) {
+      const a = ponto(touches[0]), b = ponto(touches[1]);
+      gesto = { tipo: "pinca", d0: dist(a, b), m0: meio(a, b), s0: z.s, x0: z.x, y0: z.y };
+    } else if (touches.length === 1) {
+      const a = ponto(touches[0]);
+      gesto = { tipo: "dedo", a0: a, x0: z.x, y0: z.y, quando: Date.now(), moveu: false };
+    } else gesto = null;
+  };
+  caixa.addEventListener("touchstart", e => {
+    if (e.target.closest && e.target.closest(".foto-zoom-fechar")) return;
+    e.preventDefault(); comecar(e.touches);
+  }, { passive: false });
+  caixa.addEventListener("touchmove", e => {
+    e.preventDefault();   /* pagina atras nao rola, ampliada ou nao */
+    if (!gesto) return;
+    if (gesto.tipo === "pinca" && e.touches.length === 2) {
+      const a = ponto(e.touches[0]), b = ponto(e.touches[1]), m = meio(a, b), t = tela();
+      z.s = Math.min(5, Math.max(1, gesto.s0 * dist(a, b) / gesto.d0));
+      /* o ponto da foto debaixo do meio dos dedos fica debaixo deles */
+      z.x = (m.x - t.w / 2) - ((gesto.m0.x - t.w / 2) - gesto.x0) * z.s / gesto.s0;
+      z.y = (m.y - t.h / 2) - ((gesto.m0.y - t.h / 2) - gesto.y0) * z.s / gesto.s0;
+      pintar();
+    } else if (gesto.tipo === "dedo" && e.touches.length === 1) {
+      const a = ponto(e.touches[0]);
+      if (Math.abs(a.x - gesto.a0.x) > 10 || Math.abs(a.y - gesto.a0.y) > 10) gesto.moveu = true;
+      if (z.s > 1) {   /* ampliada arrasta; sem zoom um dedo nao faz nada */
+        z.x = gesto.x0 + a.x - gesto.a0.x; z.y = gesto.y0 + a.y - gesto.a0.y; pintar();
+      }
+    }
+  }, { passive: false });
+  const toqueDuplo = a => {
+    if (z.s > 1) { z.s = 1; z.x = 0; z.y = 0; }
+    else {
+      const t = tela(); z.s = 2.5;
+      z.x = (a.x - t.w / 2) * (1 - z.s); z.y = (a.y - t.h / 2) * (1 - z.s);
+    }
+    pintar();
+  };
+  const acabar = e => {
+    if (e.target.closest && e.target.closest(".foto-zoom-fechar")) return;
+    e.preventDefault();
+    const era = gesto;
+    if (e.touches && e.touches.length) { comecar(e.touches); return; }  /* 2->1 sem salto */
+    gesto = null;
+    if (!era || era.tipo !== "dedo" || era.moveu || Date.now() - era.quando > 400) return;
+    const a = era.a0, agora = Date.now();
+    if (ultimoToque && agora - ultimoToque.quando < 350 &&
+        Math.hypot(a.x - ultimoToque.x, a.y - ultimoToque.y) < 60) {
+      ultimoToque = null; toqueDuplo(a);
+    } else ultimoToque = { x: a.x, y: a.y, quando: agora };
+  };
+  caixa.addEventListener("touchend", acabar, { passive: false });
+  caixa.addEventListener("touchcancel", () => { gesto = null; ultimoToque = null; });
+  caixa.addEventListener("dblclick", e => {
+    if (!(e.target.closest && e.target.closest(".foto-zoom-fechar")))
+      toqueDuplo({ x: e.clientX, y: e.clientY });
+  });
+  pintar();
+  if (!state.fotoFiles.has(p.id))
+    buscarFotoCheia(p, 0).then(file => {
+      if (_zoomFoto === z) { img.src = URL.createObjectURL(file); pintar(); }
+    }).catch(() => {});   /* erro ja dito na tela normal; miniatura fica */
 }
 async function telaFoto(v, seq) {
   const colecao = colecaoFoto(v);
@@ -3599,7 +3750,7 @@ async function telaFoto(v, seq) {
       "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("voltar")) + "</button>" +
       "<div class=\"foto-palco\" id=\"foto-palco\">" +
       (src
-        ? "<img class=\"foto-grande\" src=\"" + esc(urlSegura(src)) + "\" alt=\"" + esc(H("fotoObra")) + "\">"
+        ? "<img class=\"foto-grande\" id=\"foto-grande\" tabindex=\"0\" role=\"button\" aria-label=\"" + esc(H("abrirEstaFoto")) + "\" src=\"" + esc(urlSegura(src)) + "\" alt=\"" + esc(H("fotoObra")) + "\">"
         : "<div class=\"foto-esperando\" role=\"status\">" + esc(H("carregando")) + "</div>") +
       navegacao + "</div>" +
       (aCarregar
