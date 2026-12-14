@@ -53,8 +53,11 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 #obra-aviso.erro{background:#fff0f0;border:2px solid #c81e1e;color:#9d1c1c;font-size:18px}
 .sec{margin:18px 0 8px;color:#087a38}
 .kv .ja{font-weight:900}.kv .pt{color:#617384;font-size:13px;font-weight:700}
-#traducao-ficha{margin:12px 0 4px}#traducao-ficha .pill{min-height:48px;color:#087a38}
-#traducao-ficha .pill:disabled{opacity:.55}#traducao-estado{margin:8px 2px 0}
+.traducao-ficha{margin:12px 0 4px}.traducao-ficha .pill{min-height:48px;color:#087a38}
+.traducao-ficha .pill:disabled{opacity:.55}.traducao-estado{margin:8px 2px 0}
+.sec-cabecalho{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px 0 8px}
+.sec-cabecalho .sec{margin:0 auto 0 0}.sec-cabecalho .traducao-ficha{margin:0;display:contents}
+.sec-cabecalho .traducao-estado{flex-basis:100%;margin:0}
 .kv .traducao-automatica{margin:8px 0 0;padding:9px 11px;background:#eef7f1;border-left:3px solid #06c755;border-radius:8px}
 .kv .traducao-automatica small{color:#087a38}.kv .traducao-automatica span{font-size:16px;font-weight:750}
 
@@ -1907,6 +1910,126 @@ function esquecerMiniatura(id) {
     gravarCacheMiniaturas();   /* apagada sai já, não no próximo lote */
   }
 }
+/* Fotos CHEIAS guardadas no aparelho (Max, 2026-12-14 23:28: a 6/7 ainda
+   borrada). IndexedDB, nunca localStorage (uma cheia típica tem 0,4-0,9 MB
+   e o localStorage todo é ~5 MB partilhado). Mesmas amarras das
+   miniaturas: chave derivada por hash de subHash+photoId (nunca token, sub
+   puro, photoId puro nem ID de Drive), só se consulta foto cujo ID o
+   servidor acabou de mandar a esta pessoa, outra pessoa/recusa apagam
+   tudo, foto apagada sai na hora e viagem em voo não a ressuscita, TTL de
+   7 dias da gravação. Tetos: 48 MiB no total com LRU (uma ficha de 7 fotos
+   típica são ~3-6 MB; cabem ~8-15 fichas recentes, sem inchar o iPhone) e
+   entrada acima de 4 MiB não entra. Metadados e bytes em lojas separadas
+   para podar sem carregar as fotos todas para a memória. IndexedDB
+   ausente, bloqueado ou cheio: silêncio e cache só da sessão, como antes —
+   isto é aceleração, nunca a fonte da verdade. */
+const CHEIAS_DB = "ficha-historico-cheias", CHEIAS_TTL = 7 * 86400000;
+const CHEIAS_TETO = 48 * 1024 * 1024, CHEIA_MAX = 4 * 1024 * 1024;
+let _dbCheias = null, _cheiasProntas = null;
+function abrirDbCheias() {
+  if (!window.indexedDB || !subHash) return Promise.resolve(null);
+  if (_dbCheias) return _dbCheias;
+  _dbCheias = new Promise(ok => {
+    let pedido;
+    try { pedido = indexedDB.open(CHEIAS_DB, 1); } catch (_) { return ok(null); }
+    pedido.onupgradeneeded = () => {
+      const db = pedido.result;
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+      if (!db.objectStoreNames.contains("bytes")) db.createObjectStore("bytes");
+    };
+    pedido.onsuccess = () => ok(pedido.result);
+    pedido.onerror = pedido.onblocked = () => ok(null);
+  });
+  return _dbCheias;
+}
+async function transacaoCheias(modo, trabalhar) {
+  const db = await abrirDbCheias();
+  if (!db) return null;
+  return new Promise(ok => {
+    let tx, resultado = null;
+    try { tx = db.transaction(["meta", "bytes"], modo); } catch (_) { return ok(null); }
+    tx.oncomplete = () => ok(resultado);
+    tx.onerror = tx.onabort = () => ok(null);
+    try { trabalhar(tx.objectStore("meta"), tx.objectStore("bytes"), v => { resultado = v; }); }
+    catch (_) { ok(null); }
+  });
+}
+function pedidoCheias(pedido, depois) {
+  pedido.onsuccess = () => depois(pedido.result);
+  pedido.onerror = () => depois(null);
+}
+function podarCheias() {
+  /* outra pessoa e expiradas saem sempre; acima do teto, LRU primeiro */
+  return transacaoCheias("readwrite", (meta, bytes) => {
+    pedidoCheias(meta.getAll(), todas => {
+      const agora = Date.now();
+      const vivas = [];
+      (todas || []).forEach(e => {
+        if (!e || e.s !== subHash || !numero(e.c) || agora - e.c > CHEIAS_TTL ||
+            !(numero(e.n) > 0)) { if (e && e.k) { meta.delete(e.k); bytes.delete(e.k); } }
+        else vivas.push(e);
+      });
+      let total = vivas.reduce((a, e) => a + numero(e.n), 0);
+      vivas.sort((a, b) => numero(a.u) - numero(b.u));
+      while (vivas.length && total > CHEIAS_TETO) {
+        const e = vivas.shift(); total -= numero(e.n);
+        meta.delete(e.k); bytes.delete(e.k);
+      }
+    });
+  });
+}
+function cheiasProntas() {
+  if (!_cheiasProntas) _cheiasProntas = podarCheias().catch(() => null);
+  return _cheiasProntas;
+}
+async function fotoCheiaGuardada(p) {
+  if (!subHash || !p.id || _miniaturasApagadas.has(p.id)) return null;
+  await cheiasProntas();
+  const chave = chaveMiniatura(p.id);
+  const guardada = await transacaoCheias("readwrite", (meta, bytes, definir) => {
+    pedidoCheias(meta.get(chave), e => {
+      if (!e || e.s !== subHash || Date.now() - numero(e.c) > CHEIAS_TTL) return;
+      pedidoCheias(bytes.get(chave), b => {
+        if (!b || b.byteLength !== numero(e.n)) {   /* estranha: fora, busca normal */
+          meta.delete(chave); bytes.delete(chave); return;
+        }
+        e.u = Date.now(); meta.put(e, chave);   /* LRU; o TTL continua o da gravação */
+        definir(b);
+      });
+    });
+  });
+  return guardada ? new File([guardada], nomeFoto(p), { type: "image/jpeg" }) : null;
+}
+async function guardarFotoCheia(p, file) {
+  if (!subHash || !p.id || !file || file.size > CHEIA_MAX || _miniaturasApagadas.has(p.id)) return;
+  try {
+    await cheiasProntas();
+    const bytes = file.arrayBuffer ? await file.arrayBuffer()
+      : await new Promise((ok, erro) => {
+          const r = new FileReader();
+          r.onload = () => ok(r.result); r.onerror = () => erro(r.error);
+          r.readAsArrayBuffer(file);
+        });
+    if (_miniaturasApagadas.has(p.id) || !bytes || bytes.byteLength !== file.size) return;
+    const chave = chaveMiniatura(p.id), agora = Date.now();
+    await transacaoCheias("readwrite", (meta, loja) => {
+      meta.put({ k: chave, s: subHash, c: agora, u: agora, n: bytes.byteLength }, chave);
+      loja.put(bytes, chave);
+    });
+    await podarCheias();
+  } catch (_) { /* quota/bloqueio: a sessão continua com a foto em memória */ }
+}
+function esquecerFotoCheia(id) {
+  if (!subHash || !id) return;
+  const chave = chaveMiniatura(id);
+  transacaoCheias("readwrite", (meta, bytes) => { meta.delete(chave); bytes.delete(chave); })
+    .catch(() => {});
+}
+function apagarCacheCheias() {
+  _cheiasProntas = transacaoCheias("readwrite", (meta, bytes) => {
+    meta.clear(); bytes.clear();
+  }).catch(() => null);
+}
 function normFoto(p, ficha) {
   p = p || {};
   const id = String(p.photoId || "");
@@ -1914,11 +2037,12 @@ function normFoto(p, ficha) {
      grade é o mesmo objeto, por isso a miniatura que chega de uma viagem
      antecipada entra na grade atual sem duplicar pedido nem cópia velha */
   const o = (id && state.photos.get(id)) || { id: id, fichaId: "", date: "",
-    filename: "", mimeType: "image/jpeg", createdBy: "", thumb: "" };
+    filename: "", mimeType: "image/jpeg", createdBy: "", thumb: "", sizeBytes: 0 };
   if (p.fichaId || (ficha && ficha.id)) o.fichaId = String(p.fichaId || ficha.id);
   if (ficha && ficha.date) o.date = String(ficha.date).slice(0, 10);
   if (p.mime) o.mimeType = String(p.mime);
   if (p.createdBy) o.createdBy = String(p.createdBy);
+  if (numero(p.sizeBytes)) o.sizeBytes = numero(p.sizeBytes);   /* repartir o lote de cheias */
   if (id && !_miniaturasApagadas.has(id)) {
     /* inline do servidor (thumbBase64 sem data:) ganha; sem ele, o cache
        do aparelho — nos dois casos só porque o servidor mandou este ID
@@ -2401,13 +2525,14 @@ async function lerSubHash() {
 function apagarCacheLocal() {
   try { localStorage.removeItem(CACHE_LOCAL_CHAVE); } catch (_) {}
   apagarCacheMiniaturas();   /* recusa/outra pessoa: miniaturas também somem */
+  apagarCacheCheias();   /* e as cheias do aparelho, idem */
   idHashCache = "";
 }
 async function guardarCacheLocal(obras) {
   if (!subHash || !state.me || state.me.status !== "aprovado") return;
   const idHash = state.me.userId ? await sha256(state.me.userId) : idHashCache;
   const caps = {};
-  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos"]
+  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
   const guardado = {
     versao: CACHE_LOCAL_VERSAO, subHash: subHash,
@@ -3068,7 +3193,10 @@ function telaFichaSemAcesso() {
     esc(H("voltarHoje")) + "</button>");
 }
 
-/* Tradutor do texto livre da ficha SALVA (Max, 2026-12-14). Só com
+/* Tradutor do texto livre da ficha SALVA (Max, 2026-12-14; botão também
+   junto do título de cada seção com texto livre, porque rolado até ao
+   Dia seguinte o do topo não se via — todos são o mesmo botão/estado,
+   sem ID nenhum para não duplicar). Só com
    capabilities.canTranslateFicha === true (backend antigo nem mostra
    botão quebrado), só ao toque e uma chamada para todos os campos: o
    cliente manda SÓ {fichaId, target}, o servidor lê a ficha, confere a
@@ -3082,18 +3210,19 @@ const CAMPOS_LIVRES = ["Outro caminhão", "Total de cômodos", "Concluído hoje"
   "Devolvido / local guardado", "Trabalho e meta", "Ferramentas", "Uso"];
 const _traducoes = new Map(), _traducoesEmVoo = new Set(), _traducoesFalhas = new Set();
 function chaveTraducao(fichaId, lang) { return fichaId + "\u0000" + (lang || idioma); }
-function botaoTraducao(f, d) {
+function botaoTraducao(f, d, campos, local) {
   if (!state.capabilities || state.capabilities.canTranslateFicha !== true ||
-      !CAMPOS_LIVRES.some(c => limpo(d[c]))) return "";
+      !(campos || CAMPOS_LIVRES).some(c => CAMPOS_LIVRES.includes(c) && limpo(d[c]))) return "";
   const chave = chaveTraducao(f.id), cache = _traducoes.get(chave);
   const voando = _traducoesEmVoo.has(chave);
   const estado = _traducoesFalhas.has(chave) ? H("falhaTraducao")
     : cache && cache.mostrar && !Object.keys(cache.traducoes).length ? H("traducaoVazia") : "";
-  return "<div id=\"traducao-ficha\"><button class=\"pill\" data-action=\"traduzir-ficha\"" +
+  return "<div class=\"traducao-ficha\" data-local-traducao=\"" + esc(local || "topo") +
+    "\"><button class=\"pill\" data-action=\"traduzir-ficha\"" +
     " data-id=\"" + esc(f.id) + "\"" + (voando ? " disabled" : "") + ">" +
     esc(voando ? H("traduzindo") : cache ? H(cache.mostrar ? "esconderTraducao" : "mostrarTraducao")
       : H("traduzir")) + "</button>" +
-    "<p class=\"mut\" id=\"traducao-estado\" role=\"status\"" + (estado ? "" : " hidden") +
+    "<p class=\"mut traducao-estado\" role=\"status\"" + (estado ? "" : " hidden") +
     ">" + esc(estado) + "</p></div>";
 }
 function traducaoCampoHtml(fichaId, campo) {
@@ -3117,18 +3246,19 @@ function pintarTraducoes(fichaId) {
     const corpo = document.createElement("span"); corpo.textContent = texto;
     p.append(marca, corpo); el.appendChild(p);
   });
-  const botao = document.querySelector('[data-action="traduzir-ficha"]');
-  if (!botao) return;
+  /* Topo e seções: TODOS os botões e avisos no mesmo estado, para a
+     falha/vazio se ver onde a pessoa está, não só lá em cima. */
   const voando = _traducoesEmVoo.has(chave);
-  botao.disabled = voando;
-  botao.textContent = voando ? H("traduzindo")
-    : cache ? H(cache.mostrar ? "esconderTraducao" : "mostrarTraducao") : H("traduzir");
-  const estado = $("traducao-estado");
-  if (estado) {
+  document.querySelectorAll('[data-action="traduzir-ficha"]').forEach(botao => {
+    botao.disabled = voando;
+    botao.textContent = voando ? H("traduzindo")
+      : cache ? H(cache.mostrar ? "esconderTraducao" : "mostrarTraducao") : H("traduzir");
+  });
+  document.querySelectorAll(".traducao-estado").forEach(estado => {
     estado.textContent = _traducoesFalhas.has(chave) ? H("falhaTraducao")
       : cache && cache.mostrar && !Object.keys(cache.traducoes).length ? H("traducaoVazia") : "";
     estado.hidden = !estado.textContent;
-  }
+  });
 }
 async function traduzirFicha(fichaId) {
   const lang = idioma, chave = chaveTraducao(fichaId, lang);
@@ -3194,17 +3324,26 @@ async function telaFicha(v, seq) {
     "<div class=\"kv\">" + ["Líder", "Nome da obra e endereço", "Data"].map(linha).join("") +
     "<div><small>" + rotuloHistorico("Dia da semana") + "</small><b>" +
     esc(valorHistorico(d, "Dia da semana") || "—") + "</b></div></div>" +
-    SECOES.map(s => "<h2 class=\"sec\">" + rotuloHistorico(s[0]) + "</h2><div class=\"kv\">" +
+    SECOES.map(s => "<div class=\"sec-cabecalho\"><h2 class=\"sec\">" + rotuloHistorico(s[0]) +
+      "</h2>" + botaoTraducao(f, d, s[1], s[0]) + "</div><div class=\"kv\">" +
       s[1].map(linha).join("") + "</div>").join("") +
     "<h2>" + esc(H("fotosDia")) + "</h2>" + gradeFotos(f.photos, f.photoCount > f.photos.length, f.id) +
     botoesExportar(H("exportarDia"), "exportar-ficha"), false);
   carregarMiniaturas(f.photos, seq);
-  /* Ficha do retrato do aparelho não traz o autor; se a conferência já está
-     a caminho, redesenhar quando ela chegar faz o Adicionar fotos (e o
-     dado fresco) entrar sem a pessoa ter de voltar e abrir outra vez.
-     Sem conferência em curso não se começa uma aqui: abrir ficha não é
-     desculpa para uma viagem nova ao Google. */
-  if (validacaoEmCurso) validarComServidor().then(() => { if (atual(seq)) render(); }).catch(() => {});
+  /* Ficha do retrato do aparelho não traz o autor, e um retrato velho pode
+     não trazer canTranslateFicha; redesenhar quando a conferência chegar
+     faz o Adicionar fotos, o Traduzir e o dado fresco entrarem sem a
+     pessoa ter de voltar e abrir outra vez. Sem validação feita começa-se/
+     repete-se aqui a que a abertura do aparelho já devia (a ficha pode ter
+     sido pintada antes de ela arrancar, ou depois de ela cair na rede —
+     era o furo que deixava o tradutor invisível para sempre nesta tela);
+     abertura fria já vem validada e não paga viagem nenhuma a mais. */
+  if (!validadoServidor) validarComServidor().then(() => { if (atual(seq)) render(); })
+    .catch(e => {   /* recusa final troca a tela, como na abertura; rede fica */
+      if (e && e.final && !["SEM_ACESSO", "OUTRO_USUARIO"].includes(e.code) && atual(seq))
+        telaSimples(H("semAcesso"), e.message || H("acessoNaoLiberado"),
+          "<button class=\"green\" data-action=\"reiniciar\">" + esc(H("tentarDeNovo")) + "</button>");
+    });
 }
 
 /* ---------- baixar / compartilhar / exportações ---------- */
@@ -3304,25 +3443,45 @@ function nomeFoto(p) {
   return nomeArquivoSeguro("foto_" + (p.date || "obra") + "_" +
     String(p.id || "").replace(/[^A-Za-z0-9]/g, "").slice(-8) + ".jpg", "foto.jpg");
 }
+const _fotosEmLote = new Map(), _loteFichaEmCurso = new Set(), _prioridadeBusca = new Map();
+let _ordemLote = 0;
+function porFotoCheia(p, file) {
+  if (_miniaturasApagadas.has(p.id)) return file;   /* apagada a meio não volta */
+  state.fotoFiles.set(p.id, file);
+  guardarFotoCheia(p, file);   /* aparelho em fundo; falha não quebra a tela */
+  return file;
+}
 function buscarFotoCheia(p, prioridade) {
   prioridade = [0, 1, 2, 3].includes(prioridade) ? prioridade : 1;
   if (state.fotoFiles.has(p.id)) return Promise.resolve(state.fotoFiles.get(p.id));
   if (prioridade < 2) _fotoSemPrefetch.delete(p.id);   /* toque/seleção tentam de novo */
+  /* Fundo reaproveita o lote; toque/seleção NÃO esperam pelas outras fotos
+     do lote — saem sozinhos e primeiro, mesmo duplicando os bytes desta. */
+  if (prioridade >= 2 && _fotosEmLote.has(p.id)) return _fotosEmLote.get(p.id);
   if (state.fotoBuscas.has(p.id)) {
+    const pedido = _prioridadeBusca.get(p.id);
+    if (pedido) pedido.prioridade = Math.min(pedido.prioridade, prioridade);
     promoverTrabalho("full:" + p.id, prioridade);
     return state.fotoBuscas.get(p.id);   /* em voo ou na fila: o mesmo pedido */
   }
+  const pedido = { prioridade: prioridade };
+  _prioridadeBusca.set(p.id, pedido);
   let promessa;
-  promessa = comLimite(async () => {
-      const d = await api("getPhoto", { photoId: p.id, variant: "full" }, { timeoutMs: 90000 });
-      const blob = base64ParaBlob(d.base64, d.mime || "image/jpeg");
-      const file = new File([blob], nomeFoto(p), { type: "image/jpeg" });
-      if (!_fotoSemPrefetch.has(p.id)) state.fotoFiles.set(p.id, file);   /* apagada a meio não volta */
-      return file;
-    }, prioridade, "full:" + p.id,
-    () => { if (state.fotoBuscas.get(p.id) === promessa) state.fotoBuscas.delete(p.id); })
+  promessa = (async () => {
+      const guardada = window.indexedDB ? await fotoCheiaGuardada(p).catch(() => null) : null;
+      if (guardada && !_miniaturasApagadas.has(p.id)) {
+        state.fotoFiles.set(p.id, guardada); return guardada;   /* aparelho: 0 viagem */
+      }
+      return comLimite(async () => {
+        const d = await api("getPhoto", { photoId: p.id, variant: "full" }, { timeoutMs: 90000 });
+        const blob = base64ParaBlob(d.base64, d.mime || "image/jpeg");
+        return porFotoCheia(p, new File([blob], nomeFoto(p), { type: "image/jpeg" }));
+      }, pedido.prioridade, "full:" + p.id,
+      () => { if (state.fotoBuscas.get(p.id) === promessa) state.fotoBuscas.delete(p.id); });
+    })()
     .catch(e => { if (!(e && e.prefetchCancelado)) _fotoSemPrefetch.add(p.id); throw e; })
     .finally(() => {
+      if (_prioridadeBusca.get(p.id) === pedido) _prioridadeBusca.delete(p.id);
       if (state.fotoBuscas.get(p.id) !== promessa) return;
       state.fotoBuscas.delete(p.id);
       /* grade só muda com foto selecionada (contador/botões): pré-busca de
@@ -3331,6 +3490,91 @@ function buscarFotoCheia(p, prioridade) {
     });
   state.fotoBuscas.set(p.id, promessa);
   return promessa;
+}
+/* Cheias de uma ficha em LOTE (2026-12-14): uma viagem pelo resto da ficha
+   em vez de uma por foto. Só ficha normal (até 12, todas da mesma ficha) —
+   álbum do mês/histórico e ficha grande ficam na pré-busca individual do
+   que está perto, sem baixar tudo em dados móveis. Só com
+   canBatchPhotos (backend antigo nem tenta), só em fundo (a fila já trava
+   2/3 atrás de miniaturas, navegação e toque/seleção) e nunca em
+   3G/saveData (prefetchPermitido). Tetos iguais aos do servidor: 10 por
+   pedido e 8 MiB originais, repartidos pelo sizeBytes que o servidor
+   mandou. Antes da rede, o aparelho responde o que já tem. Foto omitida
+   (sem acesso, sumida, não coube) não derruba as outras e o toque tenta
+   sozinha. A primeira foto fria tocada na hora continua pagando a viagem
+   dela; o ganho é as seguintes e a segunda abertura. */
+function lotesCheias(fotos) {
+  const lotes = [];
+  let atual = [], bytes = 0;
+  fotos.forEach(p => {
+    const n = numero(p.sizeBytes) || 1024 * 1024;
+    if (atual.length && (atual.length >= 10 || bytes + n > 8 * 1024 * 1024)) {
+      lotes.push(atual); atual = []; bytes = 0;
+    }
+    atual.push(p); bytes += n;
+  });
+  if (atual.length) lotes.push(atual);
+  return lotes;
+}
+function correrLoteCheias(fotos, prioridade) {
+  const esperas = new Map();
+  fotos.forEach(p => {
+    let ok, erro;
+    const promessa = new Promise((o, e) => { ok = o; erro = e; });
+    promessa.catch(() => {});   /* fundo sem dono não vira erro solto */
+    esperas.set(p.id, { ok: ok, erro: erro, promessa: promessa });
+    _fotosEmLote.set(p.id, promessa);
+  });
+  const limpar = () => fotos.forEach(p => {
+    if (_fotosEmLote.get(p.id) === esperas.get(p.id).promessa) _fotosEmLote.delete(p.id);
+  });
+  comLimite(async () => {
+      const d = await api("getPhotos", { photoIds: fotos.map(p => p.id) },
+        { timeoutMs: 120000 });
+      fotos.forEach(p => {
+        const b64 = (d.photos || {})[p.id];
+        if (typeof b64 === "string" && b64) {
+          const blob = base64ParaBlob(b64, "image/jpeg");
+          esperas.get(p.id).ok(porFotoCheia(p,
+            new File([blob], nomeFoto(p), { type: "image/jpeg" })));
+        } else {
+          _fotoSemPrefetch.add(p.id);   /* omitida: fundo não martela, toque tenta */
+          esperas.get(p.id).erro(new Error("foto fora do lote"));
+        }
+      });
+    }, prioridade, "lote:" + (++_ordemLote), limpar)
+    .catch(e => fotos.forEach(p => {
+      if (!(e && e.prefetchCancelado)) _fotoSemPrefetch.add(p.id);
+      esperas.get(p.id).erro(e);
+    }))
+    .finally(limpar);
+}
+function adiantarLoteFicha(fotos, prioridade) {
+  fotos = (fotos || []).filter(p => p && p.id);
+  const fichaId = fotos.length && fotos[0].fichaId;
+  if (!state.capabilities || state.capabilities.canBatchPhotos !== true ||
+      !prefetchPermitido() || !fichaId || fotos.length > 12 ||
+      fotos.some(p => p.fichaId !== fichaId)) return false;
+  if (_loteFichaEmCurso.has(fichaId)) return true;
+  _loteFichaEmCurso.add(fichaId);
+  (async () => {
+    try {
+      const faltam = [];
+      for (const p of fotos) {
+        if (state.fotoFiles.has(p.id) || state.fotoBuscas.has(p.id) ||
+            _fotosEmLote.has(p.id) || _fotoSemPrefetch.has(p.id) ||
+            _miniaturasApagadas.has(p.id)) continue;
+        const guardada = await fotoCheiaGuardada(p).catch(() => null);
+        if (guardada) state.fotoFiles.set(p.id, guardada);
+        else faltam.push(p);
+      }
+      if (!prefetchPermitido()) return;   /* entrou na ficha nova a meio */
+      lotesCheias(faltam.filter(p => !state.fotoFiles.has(p.id) &&
+        !state.fotoBuscas.has(p.id) && !_fotosEmLote.has(p.id)))
+        .forEach(lote => correrLoteCheias(lote, prioridade));
+    } finally { _loteFichaEmCurso.delete(fichaId); }
+  })().catch(() => {});
+  return true;
 }
 /* Fallback fora do LINE: o resgate privado de uso único também é adiantado
    em segundo plano (vale 10 min no servidor; aqui só se reusa por 8), para o
@@ -3375,7 +3619,8 @@ function adiantarFotos() {
    máximo 2 cheias) — e não se espera pelas miniaturas todas, só pela dela. Saiu da margem ou a grade sumiu: o que ainda estava na fila
    é cancelado, rolar o álbum inteiro não o baixa inteiro. Erro de fundo é
    silencioso e não repete (apagada/sem acesso/rede); o toque tenta de novo.
-   Nada fica guardado no aparelho: cache é só desta sessão, como antes.
+   Cheia que chega fica no aparelho (IndexedDB amarrado à pessoa, acima);
+   ficha normal vai em lote, álbum grande continua foto a foto do perto.
    Economia de dados só onde o aparelho a expõe (saveData/2G/3G): cheia
    de 2048px em rede fraca só disputa com o toque. Sem essa informação, ou
    em 4G, a pré-busca fica ligada — effectiveType é uma estimativa e não
@@ -3401,7 +3646,12 @@ function observarGrade() {
       const id = en.target.dataset.id || "";
       const p = ((state.selecao && state.selecao.fotos) || []).find(x => x.id === id) ||
         state.photos.get(id);
-      if (en.isIntersecting) prefetchFoto(p, 3);
+      if (en.isIntersecting) {
+        /* grade da ficha à vista: o resto dela numa viagem só (miniatura
+           desta já cá; a fila trava o fundo atrás das miniaturas) */
+        if (!(state.selecao && state.selecao.fichaId && p && p.thumb &&
+            adiantarLoteFicha(state.selecao.fotos, 3))) prefetchFoto(p, 3);
+      }
       else cancelarTrabalhos(t => t.prioridade === 3 && t.chave === "full:" + id);
     });
   }, { rootMargin: "240px 0px" });
@@ -3415,6 +3665,7 @@ function pararPrefetch() {
 }
 function adiantarVizinhas(p, colecao) {
   const fotos = colecao || (state.selecao && state.selecao.fotos) || [];
+  if (adiantarLoteFicha(fotos, 2)) return;   /* resto da ficha, uma viagem */
   const i = fotos.findIndex(x => x.id === p.id);
   if (i < 0) return;
   [fotos[i - 1], fotos[i + 1]].forEach(x => { if (x) prefetchFoto(x, 2); });
@@ -3520,6 +3771,7 @@ async function apagarFotos(fotos, botao) {
     fora.forEach(id => {
       _fotoSemPrefetch.add(id);   /* fila cai, em voo não volta ao cache, fundo não alerta */
       esquecerMiniatura(id);   /* aparelho também, e viagem em voo não a ressuscita */
+      esquecerFotoCheia(id);
       cancelarTrabalhos(t => t.chave === "full:" + id || t.chave === "token:" + id);
       state.photos.delete(id); state.fotoFiles.delete(id); state.fotoBuscas.delete(id);
       state.fotoTokens.delete(id); state.fotoTokenBuscas.delete(id);
@@ -4115,7 +4367,7 @@ function registrarFotoAdicionada(fichaId, item, d) {
   /* a miniatura que acabou de subir fica no aparelho: reabrir não a busca */
   if (item._miniaturaBase64) guardarMiniatura(foto.id, item._miniaturaBase64);
   state.photos.set(foto.id, foto);
-  state.fotoFiles.set(foto.id, new File([item.blob], nomeFoto(foto), { type: "image/jpeg" }));
+  porFotoCheia(foto, new File([item.blob], nomeFoto(foto), { type: "image/jpeg" }));
   fichasConhecidas().filter(f => f.id === fichaId).forEach(f => {
     if (!(f.photos || []).some(x => x.id === foto.id)) {
       f.photos = (f.photos || []).concat(foto);
