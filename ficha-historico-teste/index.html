@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer}.tab,.pill{border:1.5px solid #cbd6e0;backgro
 .money small{color:#9d1c1c;font-weight:900;letter-spacing:.4px}.money b{display:block;color:#c81e1e;font-size:31px;margin-top:2px}
 h2{font-size:20px;margin:18px 0 10px}.card{width:100%;text-align:left;background:#fff;border:1.5px solid #d5dee7;border-radius:15px;padding:15px 16px;margin:0 0 10px;display:block;color:#142634}
 .card:active{background:#edf7f0}.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.t{font-size:18px;font-weight:850}.obra-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.obra-topo .t{min-width:0;overflow-wrap:anywhere}.lider-obra{background:#e7f6ec;color:#087a38;border:1px solid #bfe6cc;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}.obra-fotos{margin-left:auto;white-space:nowrap}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
+.t{font-size:18px;font-weight:850}.obra-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.obra-topo .t{min-width:0;overflow-wrap:anywhere}.lider-obra{background:#e7f6ec;color:#087a38;border:1px solid #bfe6cc;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}.dias-obra{background:#e6edf4;color:#0d2d45;border:1px solid #cbd6e0;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;white-space:nowrap}.obra-fotos{margin-left:auto;white-space:nowrap}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
 .big{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(528px,calc(100% - 32px));border:0;background:#06c755;color:#fff;border-radius:15px;padding:18px;font-size:19px;font-weight:900;box-shadow:0 8px 24px #0003;z-index:6}
 .back{background:none;border:0;color:#087a38;font-weight:900;padding:0 0 12px;font-size:17px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat{background:#fff;border:1.5px solid #d5dee7;border-radius:14px;text-align:center;padding:13px 4px}.stat b{font-size:26px;display:block}.stat span{color:#617384}
@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.5</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.6</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -528,7 +528,7 @@ idioma:"Idioma",appTitle:"Fichas dos líderes",historico:"histórico",carregando
 novaFicha:"Nova ficha",hoje:"Hoje",obras:"Obras",lideres:"Líderes",voltar:"Voltar",
 dentroLine:"dentro do LINE",dinheiroAmanha:"DINHEIRO DE AMANHÃ",fichasHoje:"{n} fichas hoje",
 fichasHoje1:"{n} ficha hoje",nenhumaHoje:"Nenhuma ficha hoje ainda.",pessoasN:"{n} pessoas",
-fotosN:"{n} fotos",fotosN1:"{n} foto",fichasN:"{n} fichas",obrasN:"{n} obra(s)",
+fotosN:"{n} fotos",fotosN1:"{n} foto",diasN:"{n} dias",diasN1:"{n} dia",fichasN:"{n} fichas",obrasN:"{n} obra(s)",
 ultimaFicha:"última ficha {d}",ultima:"última {d}",arquivadas:"Arquivadas",nadaApagado:"nada foi apagado",
 soAtivas:"só obras ativas",buscarObra:"Buscar obra",nenhumaObra:"Nenhuma obra aqui.",
 obrasTerminadas:"Obras terminadas, fora da tela principal",obraNova:"Obra nova",nomeObra:"Nome da obra",
@@ -657,7 +657,7 @@ ja:{meses:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月
 idioma:"言語",appTitle:"班長の日報",historico:"履歴",carregando:"読み込み中…",
 novaFicha:"新しい日報",hoje:"今日",obras:"現場",lideres:"班長",voltar:"戻る",
 dentroLine:"LINEの中",dinheiroAmanha:"明日の現金",fichasHoje:"今日の日報 {n}件",
-nenhumaHoje:"今日の日報はまだありません。",pessoasN:"{n}人",fotosN:"写真 {n}枚",
+nenhumaHoje:"今日の日報はまだありません。",pessoasN:"{n}人",fotosN:"写真 {n}枚",diasN:"{n}日",
 fichasN:"日報 {n}件",obrasN:"現場 {n}件",ultimaFicha:"最後の日報 {d}",ultima:"最後 {d}",
 arquivadas:"終了した現場",nadaApagado:"何も削除されていません",soAtivas:"作業中の現場だけ",
 buscarObra:"現場を検索",nenhumaObra:"ここに現場はありません。",
@@ -787,7 +787,7 @@ id:{meses:["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","S
 idioma:"Bahasa",appTitle:"Laporan ketua tim",historico:"riwayat",carregando:"Memuat…",
 novaFicha:"Laporan baru",hoje:"Hari ini",obras:"Lokasi kerja",lideres:"Ketua tim",voltar:"Kembali",
 dentroLine:"di dalam LINE",dinheiroAmanha:"UANG UNTUK BESOK",fichasHoje:"{n} laporan hari ini",
-nenhumaHoje:"Belum ada laporan hari ini.",pessoasN:"{n} orang",fotosN:"{n} foto",
+nenhumaHoje:"Belum ada laporan hari ini.",pessoasN:"{n} orang",fotosN:"{n} foto",diasN:"{n} hari",
 fichasN:"{n} laporan",obrasN:"{n} lokasi",ultimaFicha:"laporan terakhir {d}",ultima:"terakhir {d}",
 arquivadas:"Sudah selesai",nadaApagado:"tidak ada yang dihapus",soAtivas:"hanya lokasi yang aktif",
 buscarObra:"Cari lokasi",nenhumaObra:"Tidak ada lokasi di sini.",
@@ -918,7 +918,7 @@ si:{meses:["ජනවාරි","පෙබරවාරි","මාර්තු",
 idioma:"භාෂාව",appTitle:"කණ්ඩායම් නායකයන්ගේ වාර්තා",historico:"ඉතිහාසය",carregando:"පූරණය වෙමින්…",
 novaFicha:"අලුත් වාර්තාව",hoje:"අද",obras:"වැඩබිම්",lideres:"කණ්ඩායම් නායකයෝ",voltar:"ආපසු",
 dentroLine:"LINE ඇතුළත",dinheiroAmanha:"හෙට සඳහා මුදල්",fichasHoje:"අද වාර්තා {n}යි",
-nenhumaHoje:"අද තවම වාර්තාවක් නැත.",pessoasN:"පුද්ගලයන් {n}යි",fotosN:"ඡායාරූප {n}යි",
+nenhumaHoje:"අද තවම වාර්තාවක් නැත.",pessoasN:"පුද්ගලයන් {n}යි",fotosN:"ඡායාරූප {n}යි",diasN:"දින {n}යි",
 fichasN:"වාර්තා {n}යි",obrasN:"වැඩබිම් {n}යි",ultimaFicha:"අවසන් වාර්තාව {d}",ultima:"අවසන් {d}",
 arquivadas:"අවසන් කළ වැඩබිම්",nadaApagado:"කිසිවක් මකා නැත",soAtivas:"සක්‍රීය වැඩබිම් පමණි",
 buscarObra:"වැඩබිම සොයන්න",nenhumaObra:"මෙහි වැඩබිමක් නැත.",
@@ -1049,7 +1049,7 @@ ta:{meses:["ஜனவரி","பிப்ரவரி","மார்ச்","�
 idioma:"மொழி",appTitle:"குழுத் தலைவர்களின் அறிக்கைகள்",historico:"வரலாறு",carregando:"ஏற்றுகிறது…",
 novaFicha:"புதிய அறிக்கை",hoje:"இன்று",obras:"வேலை இடங்கள்",lideres:"குழுத் தலைவர்கள்",voltar:"திரும்பு",
 dentroLine:"LINE-க்குள்",dinheiroAmanha:"நாளைக்கான பணம்",fichasHoje:"இன்று {n} அறிக்கைகள்",
-nenhumaHoje:"இன்று இன்னும் அறிக்கை இல்லை.",pessoasN:"{n} நபர்கள்",fotosN:"{n} புகைப்படங்கள்",
+nenhumaHoje:"இன்று இன்னும் அறிக்கை இல்லை.",pessoasN:"{n} நபர்கள்",fotosN:"{n} புகைப்படங்கள்",diasN:"{n} நாட்கள்",diasN1:"{n} நாள்",
 fichasN:"{n} அறிக்கைகள்",obrasN:"{n} வேலை இடங்கள்",ultimaFicha:"கடைசி அறிக்கை {d}",ultima:"கடைசி {d}",
 arquivadas:"முடிந்த வேலை இடங்கள்",nadaApagado:"எதுவும் அழிக்கப்படவில்லை",soAtivas:"செயலில் உள்ள இடங்கள் மட்டும்",
 buscarObra:"வேலை இடத்தைத் தேடு",nenhumaObra:"இங்கு வேலை இடம் இல்லை.",
@@ -1179,7 +1179,7 @@ idioma:"Language",appTitle:"Team leader reports",historico:"history",carregando:
 novaFicha:"New report",hoje:"Today",obras:"Jobs",lideres:"Leaders",voltar:"Back",
 dentroLine:"inside LINE",dinheiroAmanha:"MONEY FOR TOMORROW",fichasHoje:"{n} reports today",
 fichasHoje1:"{n} report today",nenhumaHoje:"No report today yet.",pessoasN:"{n} people",
-fotosN:"{n} photos",fotosN1:"{n} photo",fichasN:"{n} reports",obrasN:"{n} job(s)",
+fotosN:"{n} photos",fotosN1:"{n} photo",diasN:"{n} days",diasN1:"{n} day",fichasN:"{n} reports",obrasN:"{n} job(s)",
 ultimaFicha:"last report {d}",ultima:"last {d}",arquivadas:"Archived",nadaApagado:"nothing was deleted",
 soAtivas:"active jobs only",buscarObra:"Search job",nenhumaObra:"No job here.",
 obrasTerminadas:"Finished jobs, off the main screen",obraNova:"New job",nomeObra:"Job name",
@@ -1777,6 +1777,11 @@ function normObra(w) {
      sessão. Criar/arquivar/restaurar e backend/retrato velhos OMITEM o
      campo: omissão não é "" e não apaga o que a sessão já provou. */
   const presente = Object.prototype.hasOwnProperty.call(w, "lastLeaderName");
+  /* Dias lançados idem: só bootstrap/listWorks os trazem. Retrato/backend
+     velhos e criar/arquivar/restaurar omitem — omissão é "não sei" (null,
+     sem pílula inventada), nunca 0, e não apaga o que a sessão já provou. */
+  const diasPresente = Object.prototype.hasOwnProperty.call(w, "dayCount") &&
+    w.dayCount !== null && w.dayCount !== "";
   const lider = presente ? String(w.lastLeaderName || "") : String(antes.liderServidor || "");
   const o = { id: id, name: String(w.nome || H("obraSemNome")),
     address: String(w.endereco || ""),
@@ -1785,6 +1790,8 @@ function normObra(w) {
     liderServidor: lider,
     liderServidorPresente: presente || !!antes.liderServidorPresente,
     photoCount: numero(w.photoCount), fichaCount: numero(w.fichaCount),
+    dayCount: diasPresente ? numero(w.dayCount)
+      : (antes.dayCount === undefined ? null : antes.dayCount),
     lastDate: String(w.lastDate || "").slice(0, 10) };
   if (presente && !lider && id) state.lideresObras.delete(id);
   if (o.id) state.works.set(o.id, Object.assign({}, antes, o));
@@ -2154,6 +2161,8 @@ function chamadaNavegacao(promessa) {
   return promessa.finally(() => { _navegacaoEmVoo--; bombearTrabalhos(); });
 }
 let listasRetrato = [];   /* listas de obra/líder do aparelho (ver abaixo) */
+let fichasRetrato = [];   /* fichas recentes do aparelho p/ o botão azul (ver abaixo) */
+let _fichaAparelhoId = "";   /* ficha pintada do aparelho, ainda sem resposta fresca */
 /* Invalidação SUAVE: escrever já não apaga o cache todo. O que se conhece
    da mutação entra já (foto apagada sai, foto nova entra, obra arquiva,
    ficha nova entra nas listas dela) e o resto fica marcado velho (em=0):
@@ -2164,7 +2173,7 @@ let listasRetrato = [];   /* listas de obra/líder do aparelho (ver abaixo) */
 let _geracaoDados = 0;   /* escrita a meio: fundo velho (bootstrap do link direto) não semeia */
 function invalidarDados() {
   _geracaoDados++;
-  listasRetrato = [];
+  listasRetrato = []; fichasRetrato = [];   /* escrita: texto velho não volta pelo botão azul */
   [...state.cache].forEach(([chave, e]) => {
     if (e.dados !== undefined) { e.em = 0; e.promessa = null; }
     else state.cache.delete(chave);
@@ -2418,6 +2427,7 @@ function carregarFichasDireto(payload, seq) {
       offset += pagina.length;
     }
     registrarListaRetrato(payload, todas);
+    if (registrarFichasRetrato(todas)) agendarGuardarCacheLocal();
     return todas.map(normFicha).filter(f => f.id)
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
   }, seq).then(fichas => { agendarListaRetratoFresca(payload, fichas); return fichas; });
@@ -2451,8 +2461,11 @@ function adiantarMesAtual() {
   return _mesAdiantado;
 }
 function carregarFicha(id, seq) {
-  return comCache("ficha:" + id, async () =>
-    normFicha((await api("getFicha", { fichaId: id })).ficha), seq); /* texto primeiro; miniaturas depois */
+  return comCache("ficha:" + id, async () => {
+    const bruta = (await api("getFicha", { fichaId: id })).ficha;
+    if (registrarFichasRetrato([bruta])) agendarGuardarCacheLocal();
+    return normFicha(bruta);
+  }, seq); /* texto primeiro; miniaturas depois */
 }
 let thumbsEmLote = true;   /* vira false se o servidor ainda for o antigo */
 /* Fila ÚNICA de miniaturas: uma viagem getThumbs de cada vez, IDs
@@ -2708,9 +2721,10 @@ function preencherGradeFotos(fichas, seq, chave) {
    de HOJE (sem fotos, sem miniaturas, sem clientUuid, sem token/sub), com
    hora, no máximo 7 dias e ~500 KB. Tela marcada como dado do aparelho;
    escrever (ficha, obra, arquivar) espera sempre o servidor; recusa,
-   pendente/bloqueado ou outra pessoa apagam o cache na hora. */
+   pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
+   recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-15.5";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-15.6";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -2741,6 +2755,8 @@ async function lerSubHash() {
   return subHash;
 }
 function apagarCacheLocal() {
+  _cacheLocalGeracao++;   /* gravação agendada antes da recusa não ressuscita o registo */
+  fichasRetrato = [];
   try { localStorage.removeItem(CACHE_LOCAL_CHAVE); } catch (_) {}
   apagarCacheMiniaturas();   /* recusa/outra pessoa: miniaturas também somem */
   apagarCacheCheias();   /* e as cheias do aparelho, idem */
@@ -2759,7 +2775,8 @@ async function guardarCacheLocal(obras) {
     capabilities: caps,
     obras: (obras || []).filter(w => w.status === "active")
       .map(w => Object.assign({ obraId: w.id, nome: w.name, endereco: w.address, status: "ativa" },
-        w.liderServidorPresente ? { lastLeaderName: String(w.liderServidor || "") } : {})),
+        w.liderServidorPresente ? { lastLeaderName: String(w.liderServidor || "") } : {},
+        w.dayCount == null ? {} : { dayCount: w.dayCount })),
     data: isoLocal()
   };
   if (aberturaBruta) {
@@ -2769,6 +2786,9 @@ async function guardarCacheLocal(obras) {
     guardado.historico = aberturaBruta;
   }
   if (listasRetrato.length) guardado.listas = listasRetrato.slice(-10);
+  const recentes = fichasRetrato.filter(x => dentroDoPrazoFicha(x.quando))
+    .slice(-FICHA_APARELHO_MAX);
+  if (recentes.length) guardado.fichasRecentes = recentes;
   /* mesmo teto de sempre (~500 KB no total): cai primeiro a lista mais
      velha, depois o dia de hoje, depois o histórico todo */
   /* Uma serialização por decisão, reusada até ao setItem: o registo pode
@@ -2783,6 +2803,11 @@ async function guardarCacheLocal(obras) {
     guardado.historico = Object.assign({}, aberturaBruta, { hoje: undefined });
     texto = JSON.stringify(guardado);
     if (texto.length > 500000) { delete guardado.historico; texto = JSON.stringify(guardado); }
+  }
+  while (guardado.fichasRecentes && guardado.fichasRecentes.length && texto.length > 500000) {
+    guardado.fichasRecentes.shift();
+    if (!guardado.fichasRecentes.length) delete guardado.fichasRecentes;
+    texto = JSON.stringify(guardado);
   }
   try { localStorage.setItem(CACHE_LOCAL_CHAVE, texto); }
   catch (_) {
@@ -2807,6 +2832,11 @@ function lerCacheLocal() {
     apagarCacheLocal();   /* outra pessoa/versão: não usa e não deixa no aparelho */
     return null;
   }
+  fichasRetrato = (Array.isArray(c.fichasRecentes) ? c.fichasRecentes : [])
+    .filter(x => x && dentroDoPrazoFicha(x.quando) && x.ficha && x.ficha.fichaId &&
+      x.ficha.dados && typeof x.ficha.dados === "object" && Object.keys(x.ficha.dados).length)
+    .map(x => ({ quando: x.quando, ficha: soCampos(x.ficha, CAMPOS_FICHA_RETRATO) }))
+    .slice(-FICHA_APARELHO_MAX);
   return c;
 }
 function semearCache(chave, dados) { state.cache.set(chave, { dados: dados, em: Date.now() }); }
@@ -2819,6 +2849,92 @@ function historicoDoAparelho(c) {
   if (!h || !h.quando || Date.now() - h.quando > 7 * 86400000 || h.quando > Date.now() + 60000)
     return null;   /* velho demais (ou relógio torto): caminho normal, servidor primeiro */
   return h;
+}
+/* Botão azul do aparelho (Max, 2026-12-15 19:34: a .5 melhorou bem pouco).
+   O que sobrava era a viagem fria inteira do Apps Script (redirect, token
+   LINE, 4 abas) antes de um texto que este aparelho muitas vezes já tinha.
+   Como o histórico desde 2026-12-12, a ficha pinta do retrato SÓ depois de
+   o liff.init() confirmar a pessoa e o hash do sub bater (lerCacheLocal;
+   outra conta apaga o registo e nunca pinta), e só o que o servidor já
+   entregou A ESTA pessoa: hoje/listas do retrato e as últimas fichas
+   autorizadas que bootstrap/listas/getFicha/openFicha trouxeram. Prazo
+   curto próprio, 48 h a contar da entrega do servidor (não os 7 dias do
+   histórico), no máx. 20, mesmos campos de texto de sempre — sem fotos,
+   miniaturas, clientUuid, token nem sub puro (fichaId interno já vivia no
+   retrato de hoje/listas). A tela sai marcada "dados deste aparelho ·
+   atualizando…", Editar/Excluir/Adicionar fotos ficam escondidos até à
+   resposta fresca, e o openFicha — que já saiu no instante do token, antes
+   do hash/retrato — é a autoridade: pendente/bloqueado apaga tudo,
+   NOT_FOUND esquece a ficha de todas as fontes do aparelho, mudada entra
+   fresca com as fotos. Sem ficha no aparelho, continua 1 chamada a
+   bloquear; ficha que acabou de nascer no grupo e este aparelho nunca viu
+   não se inventa. */
+const FICHA_APARELHO_TTL = 48 * 3600000, FICHA_APARELHO_MAX = 20;
+const CAMPOS_FICHA_RETRATO = ["fichaId","obraId","obraNome","autorUserId","autorNome",
+  "liderTexto","data","dinheiroIenes","dados","photoCount","lineSent","emailSent",
+  "createdAt","updatedAt"];
+function dentroDoPrazoFicha(quando) {
+  return !!quando && Date.now() - quando <= FICHA_APARELHO_TTL &&
+    quando <= Date.now() + 60000;   /* relógio torto não vale */
+}
+function registrarFichasRetrato(brutas) {
+  if (!Array.isArray(brutas)) return false;
+  const agora = Date.now(); let mudou = false;
+  /* Listas vêm da mais nova para a mais velha: sem ordenar, o teto de 20
+     ficava com as mais VELHAS de um mês cheio e deitava fora as de hoje. */
+  brutas.slice().sort((a, b) =>
+    String((a && a.data) || "").localeCompare(String((b && b.data) || "")) ||
+    String((a && a.createdAt) || "").localeCompare(String((b && b.createdAt) || ""))
+  ).forEach(f => {
+    if (!f || !f.fichaId || !f.dados || typeof f.dados !== "object" ||
+        !Object.keys(f.dados).length) return;   /* só ficha completa do servidor */
+    fichasRetrato = fichasRetrato.filter(x => String(x.ficha.fichaId) !== String(f.fichaId));
+    fichasRetrato.push({ quando: agora, ficha: soCampos(f, CAMPOS_FICHA_RETRATO) });
+    mudou = true;
+  });
+  fichasRetrato = fichasRetrato.filter(x => dentroDoPrazoFicha(x.quando))
+    .slice(-FICHA_APARELHO_MAX);
+  return mudou;
+}
+let _gravarCacheAgendado = false, _cacheLocalGeracao = 0;
+function agendarGuardarCacheLocal() {
+  /* Gravar ~500 KB não prende a pintura nem a chamada seguinte: idle, uma
+     vez só, e só com o servidor já confirmado nesta sessão. */
+  if (_gravarCacheAgendado) return;
+  _gravarCacheAgendado = true;
+  const geracao = _cacheLocalGeracao;
+  const correr = () => { _gravarCacheAgendado = false;
+    if (validadoServidor && geracao === _cacheLocalGeracao)
+      guardarCacheLocal((state.cache.get("obras") || {}).dados ||
+        [...state.works.values()]).catch(() => {}); };
+  if (window.requestIdleCallback) requestIdleCallback(correr, { timeout: 1000 });
+  else setTimeout(correr, 0);
+}
+function fichaDoAparelho(c, id) {
+  const candidatos = fichasRetrato.slice();
+  const h = c && c.historico;
+  if (h && dentroDoPrazoFicha(h.quando) && Array.isArray(h.hoje))
+    h.hoje.forEach(f => candidatos.push({ quando: h.quando, ficha: f }));
+  (Array.isArray(c && c.listas) ? c.listas : []).forEach(x => {
+    if (x && dentroDoPrazoFicha(x.quando) && Array.isArray(x.fichas))
+      x.fichas.forEach(f => candidatos.push({ quando: x.quando, ficha: f }));
+  });
+  return candidatos.filter(x => x.ficha && String(x.ficha.fichaId || "") === id &&
+      x.ficha.dados && typeof x.ficha.dados === "object" &&
+      Object.keys(x.ficha.dados).length)
+    .sort((a, b) => b.quando - a.quando)[0] || null;   /* a entrega mais nova */
+}
+function esquecerFichaRetrato(id) {
+  /* Acesso caiu/excluída: fora de TODAS as fontes, senão o próximo toque
+     pintava a mesma ficha de hoje/listas outra vez. */
+  fichasRetrato = fichasRetrato.filter(x => String(x.ficha.fichaId) !== id);
+  if (aberturaBruta && Array.isArray(aberturaBruta.hoje))
+    aberturaBruta.hoje = aberturaBruta.hoje.filter(f => String(f.fichaId) !== id);
+  listasRetrato.forEach(x => {
+    x.fichas = (x.fichas || []).filter(f => String(f.fichaId) !== id); });
+  state.cache.delete("ficha:" + id); state.fichas.delete(id);
+  state.cache.forEach((e, chave) => { if (chave.startsWith("fichas:") && Array.isArray(e.dados))
+    e.dados = e.dados.filter(x => !x || x.id !== id); });
 }
 /* Retrato de obra/líder entre sessões (2026-12-12): as últimas ~10 listas
    do MÊS CORRENTE, só texto (sem fotos, miniaturas, clientUuid, token ou
@@ -2833,8 +2949,7 @@ function registrarListaRetrato(payload, brutas) {
   const chave = "fichas:" + JSON.stringify(payload);
   listasRetrato = listasRetrato.filter(x => x.chave !== chave);
   listasRetrato.push({ chave: chave, quando: Date.now(), fichas: brutas.map(f =>
-    soCampos(f, ["fichaId","obraId","obraNome","autorUserId","autorNome","liderTexto","data",
-      "dinheiroIenes","dados","photoCount","lineSent","emailSent","createdAt"])) });
+    soCampos(f, CAMPOS_FICHA_RETRATO)) });
   listasRetrato = listasRetrato.slice(-10);
   guardarCacheLocal((state.cache.get("obras") || {}).dados ||
     [...state.works.values()]).catch(() => {});
@@ -2888,6 +3003,7 @@ function aplicarAbertura(d, dia) {
   if (Array.isArray(d.leaders))
     semearCache("lideres", d.leaders.map(normLider).filter(l => l.id)
       .sort((a, b) => a.name.localeCompare(b.name)));
+  if (d.hoje && Array.isArray(d.hoje.fichas)) registrarFichasRetrato(d.hoje.fichas);
   if (d.hoje && Array.isArray(d.hoje.fichas))
     semearCache("fichas:" + JSON.stringify({ date: dia }),
       d.hoje.fichas.map(normFicha).filter(f => f.id)
@@ -2898,12 +3014,11 @@ function aplicarAbertura(d, dia) {
   if (Array.isArray(d.obras) || Array.isArray(d.leaders) || (d.hoje && Array.isArray(d.hoje.fichas))) {
     aberturaBruta = { quando: Date.now(), dia: dia };
     if (Array.isArray(d.obras)) aberturaBruta.obras = d.obras.map(w =>
-      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate","lastLeaderName"]));
+      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate","lastLeaderName","dayCount"]));
     if (Array.isArray(d.leaders)) aberturaBruta.lideres = d.leaders.map(l =>
       soCampos(l, ["userId","displayName","fichaCount","workCount","photoCount","lastDate"]));
     if (d.hoje && Array.isArray(d.hoje.fichas)) aberturaBruta.hoje = d.hoje.fichas.map(f =>
-      soCampos(f, ["fichaId","obraId","obraNome","autorUserId","autorNome","liderTexto","data",
-        "dinheiroIenes","dados","photoCount","lineSent","emailSent","createdAt"]));
+      soCampos(f, CAMPOS_FICHA_RETRATO));
   }
   return obras;
 }
@@ -3078,8 +3193,10 @@ function ehAdminAtual() {
 }
 function podeEditarFicha(f) {
   /* Autor (lider) nas proprias ou admin em qualquer uma. Escritorio so ve.
-     Sem porta de canEditFichas: retrato velho nao traz a flag. */
-  if (!f || !state.me) return false;
+     Sem porta de canEditFichas: retrato velho nao traz a flag. Ficha do
+     aparelho ainda sem resposta fresca: sem Editar/Excluir, papel velho
+     nao escreve. */
+  if (!f || !state.me || f.id === _fichaAparelhoId) return false;
   if (ehAdminAtual()) return true;
   return state.me.role === "lider" &&
     !!(state.me.userId && f.leaderId && f.leaderId === state.me.userId);
@@ -3111,7 +3228,7 @@ function cartaoFicha(f, mostrarLider) {
    uma, ninguém a de outro. Isto só decide o botão; quem vale é o servidor.
    Sem canDeletePhotos (backend antigo) o botão nem aparece. */
 function podeApagarFoto(p) {
-  if (!pode("deletePhotos")) return false;
+  if (!pode("deletePhotos") || p.fichaId === _fichaAparelhoId) return false;
   if (state.capabilities.isAdmin) return true;
   const eu = state.me && state.me.userId, ficha = state.fichas.get(p.fichaId);
   return !!(eu && (p.createdBy === eu || (ficha && ficha.leaderId === eu)));
@@ -3126,7 +3243,7 @@ function podeApagarFoto(p) {
    Ficha vinda do retrato do aparelho ainda não traz o autor: o botão entra
    quando a conferência com o servidor acabar (telaFicha redesenha). */
 function podeAdicionarFotos(ficha) {
-  if (!ficha || !state.me) return false;
+  if (!ficha || !state.me || ficha.id === _fichaAparelhoId) return false;
   if (state.capabilities.isAdmin) return true;
   return !!(state.me.userId && ficha.leaderId && ficha.leaderId === state.me.userId);
 }
@@ -3329,6 +3446,8 @@ async function telaObras(v, seq) {
       "\" data-action=\"obra\" data-id=\"" + esc(w.id) + "\">" +
       "<div class=\"obra-topo\"><span class=\"t\">" + esc(w.name) + "</span>" +
       "<span class=\"lider-obra\"" + (w.leaderName ? "" : " hidden") + ">" + esc(w.leaderName) + "</span>" +
+      (w.dayCount == null ? "" : "<span class=\"dias-obra\">" +
+        esc(H("diasN", { n: w.dayCount })) + "</span>") +
       "<span class=\"mut obra-fotos\">" + esc(H("fotosN", { n: w.photoCount })) + "</span></div><div class=\"d\">" +
       esc([w.address, w.lastDate ? H("ultimaFicha", { d: dataCurta(w.lastDate) }) : ""]
         .filter(Boolean).join(" · ")) + "</div></button>").join("") ||
@@ -3610,9 +3729,9 @@ async function telaFicha(v, seq) {
   if (v.semAcesso) return telaFichaSemAcesso();
   /* A lista já trouxe os campos todos: a ficha abre na hora e as fotos
      completam depois. Só espera o servidor se nunca viu esta ficha.
-     Link direto do grupo (?ficha=…) é a exceção: NUNCA abre de resumo,
-     lista ou aparelho — openFicha no servidor confere token, aprovação e
-     permissão desta ficha, semeia este cache, e só a resposta dele pinta. */
+     Link direto do grupo (?ficha=…) só abre deste cache: ou a resposta do
+     openFicha, ou o texto do aparelho que abrirFichaDireta semeou depois
+     do hash da pessoa (marcado, sem escritas, openFicha já em voo). */
   const emCache = (state.cache.get("ficha:" + v.id) || {}).dados;
   const resumo = state.fichas.get(v.id);
   let f = emCache || (!v.direto && resumo && Object.keys(resumo.fields || {}).length ? resumo : null);
@@ -3662,7 +3781,9 @@ async function telaFicha(v, seq) {
      sido pintada antes de ela arrancar, ou depois de ela cair na rede —
      era o furo que deixava o tradutor invisível para sempre nesta tela);
      abertura fria já vem validada e não paga viagem nenhuma a mais. */
-  if (!validadoServidor) validarComServidor().then(() => { if (atual(seq)) render(); })
+  /* Link direto tem a revalidação própria (openFicha já em voo): bootstrap
+     aqui competia com ela e com as miniaturas. */
+  if (!validadoServidor && !v.direto) validarComServidor().then(() => { if (atual(seq)) render(); })
     .catch(e => {   /* recusa final troca a tela, como na abertura; rede fica */
       if (e && e.final && !["SEM_ACESSO", "OUTRO_USUARIO"].includes(e.code) && atual(seq))
         telaSimples(H("semAcesso"), e.message || H("acessoNaoLiberado"),
@@ -4541,6 +4662,7 @@ async function fichaFrescaEdicao(id) {
   if (String(bruta.fichaId || "") !== id || !bruta.obraId ||
       !bruta.dados || !Object.keys(bruta.dados).length)
     throw new ErroApi(H("naoCarregar"), "FICHA_INCOMPLETA");
+  if (registrarFichasRetrato([bruta])) agendarGuardarCacheLocal();
   const f = normFicha(bruta);
   state.cache.set("ficha:" + id, { dados: f, em: Date.now() });
   return f;
@@ -5335,23 +5457,26 @@ function telaPedida() {
   if (pedida === "hoje" && pode("viewToday")) return { name: "hoje" };
   return null;
 }
-/* Link direto do botão azul (?ficha=…, Max, 2026-12-15: só ele demorava —
-   nova ficha e histórico pintam do retrato com 0 chamadas a bloquear, e
-   este esperava getFicha E o bootstrap inteiro antes do texto). Agora UMA
-   chamada a bloquear: openFicha traz a pessoa fresca e esta ficha (só
-   texto + metadados), o texto pinta, as miniaturas vêm atrás como hoje e o
-   bootstrap completo semeia Voltar/abas em fundo, depois das miniaturas.
-   Retrato continua a nem ser lido: ficha do aparelho, velha ou de outra
-   conta, nunca pinta — quem vale é esta resposta do servidor, e é dela o
-   papel que decide Editar/Excluir. A resposta entra no cache da ficha, por
-   isso telaFicha não refaz viagem nenhuma (o erro também não: sem acesso
-   fica marcado na vista). Servidor antigo (UNKNOWN_ACTION): me e getFicha
-   em paralelo, o mesmo desenho sem o bootstrap a bloquear. */
-async function abrirFichaDireta(id) {
+/* Link direto do botão azul (?ficha=…, Max, 2026-12-15). A .5 deixou UMA
+   chamada a bloquear (openFicha), mas a viagem fria do Apps Script continuava
+   inteira antes do texto e melhorou bem pouco no 4G. Agora: o openFicha sai
+   no instante do token (antes do hash do sub e de ler o retrato — nada de
+   IndexedDB/idiomas/bootstrap antes dele; idiomas são embutidos e o
+   IndexedDB é só das fotos cheias), e se esta pessoa já tinha esta ficha no
+   aparelho (48 h, ver fichaDoAparelho) o texto pinta com 0 chamadas a
+   bloquear, marcado e sem escritas, enquanto essa mesma chamada revalida.
+   Sem ficha no aparelho: 1 chamada a bloquear, como a .5. A resposta fresca
+   é a autoridade — papel de agora, fotos atrás, bootstrap em fundo depois
+   das miniaturas e sem redesenhar; pendente/bloqueado apaga o aparelho,
+   NOT_FOUND esquece a ficha, rede caída fica o texto dito como do aparelho.
+   Servidor antigo (UNKNOWN_ACTION): me e getFicha em paralelo, como antes. */
+async function abrirFichaDireta(id, vistaAparelho, chamada) {
   let d = null, ficha = null, semAcesso = false;
   const recusada = e => e && ["NOT_FOUND", "FORBIDDEN"].includes(String(e.code || ""));
   try {
-    d = await api("openFicha", { fichaId: id });
+    const r = chamada ? await chamada : null;
+    if (r && r.erro) throw r.erro;
+    d = r ? r.dados : await api("openFicha", { fichaId: id });
     ficha = d.ficha || null;
   } catch (e) {
     if (e && e.code === "UNKNOWN_ACTION") {
@@ -5376,18 +5501,50 @@ async function abrirFichaDireta(id) {
     validadoServidor = true;
   }
   if (state.me && state.me.status !== "aprovado") {
+    _fichaAparelhoId = ""; aparelhoQuando = 0;
     apagarCacheLocal(); return telaDoStatus();   /* pendente/bloqueado: sem getFicha extra */
   }
   if (semAcesso) {
+    esquecerFichaRetrato(id);   /* revogada/excluída não volta do aparelho */
+    _fichaAparelhoId = ""; aparelhoQuando = 0;
+    guardarCacheLocal([...state.works.values()]).catch(() => {});
+    if (vistaAparelho && state.view !== vistaAparelho)
+      return state.view.name === "nova" ? undefined : render();
     state.view = { name: "ficha", id: id, direto: true, semAcesso: true };
     state.stack = []; return render();   /* sem bootstrap: 1 chamada no total */
   }
   if (!ficha || String(ficha.fichaId || "") !== id)
     throw new ErroApi(H("naoCarregar"), "FICHA_INCOMPLETA");
+  registrarFichasRetrato([ficha]);   /* o próximo toque neste cartão é do aparelho */
   semearCache("ficha:" + id, normFicha(ficha));
-  state.view = { name: "ficha", id: id, direto: true }; state.stack = [];
+  _fichaAparelhoId = ""; aparelhoQuando = 0; aparelhoSemLigacao = false;
+  if (vistaAparelho && state.view !== vistaAparelho) {
+    /* Já saiu da ficha: dado fresco no cache, tela atual corrigida, sem
+       arrastar a pessoa de volta nem pisar formulário. */
+    agendarGuardarCacheLocal();
+    if (state.view.name !== "nova") await render();
+    return;
+  }
+  const rolagem = vistaAparelho ? window.scrollY : 0;
+  if (!vistaAparelho) { state.view = { name: "ficha", id: id, direto: true }; state.stack = []; }
   await render();   /* texto já; carregarMiniaturas corre atrás, como hoje */
+  if (rolagem) window.scrollTo(0, rolagem);   /* fresco não salta a rolagem */
+  agendarGuardarCacheLocal();
   semearAberturaFundo(state.view).catch(() => {});
+}
+function revalidarFichaAparelho(id, vista, chamada) {
+  return abrirFichaDireta(id, vista, chamada).catch(e => {
+    if (/UNAUTHORIZED|BLOCKED|PENDING/.test(String(e && e.code || ""))) {
+      _fichaAparelhoId = ""; aparelhoQuando = 0; apagarCacheLocal();
+      return telaSimples(H("semAcesso"), e.message || H("acessoNaoLiberado"),
+        "<button class=\"green\" data-action=\"reiniciar\">" + esc(H("tentarDeNovo")) + "</button>");
+    }
+    aparelhoSemLigacao = true;   /* rede: fica o texto do aparelho, dito na tela */
+    if (state.view === vista) {
+      const b = $("dados-aparelho");
+      if (b) b.textContent = H("semLigacaoAparelho", { d: horaAparelho(aparelhoQuando) });
+    } else if (state.view.name !== "nova") return render();
+  });
 }
 async function iniciar() {
   carregando(H("appTitle"));
@@ -5408,17 +5565,44 @@ async function iniciar() {
     return telaSimples(H("aindaNaoLiberado"), H("openidTexto"));
   }
   try {
-    await lerSubHash();
     const pedida = pedidaNome(), direto = fichaPedida();
+    /* Botão azul: a chamada sai JÁ, com o token em mãos — o hash do sub e a
+       leitura do retrato correm enquanto ela voa, nunca antes dela. Pintar
+       do aparelho é que espera o hash (abaixo). */
+    const chamadaDireta = direto ? api("openFicha", { fichaId: direto })
+      .then(dados => ({ dados: dados }), erro => ({ erro: erro })) : null;
+    await lerSubHash();
+    if (direto) {
+      const c = lerCacheLocal();   /* só depois do init, hash do sub a bater */
+      if (!c) return await abrirFichaDireta(direto, null, chamadaDireta);
+      const h = historicoDoAparelho(c);
+      aberturaBruta = h;   /* regravar não apaga o histórico que já cá estava */
+      ((h && Array.isArray(h.obras)) ? h.obras : c.obras).forEach(normObra);
+      const achada = fichaDoAparelho(c, direto);
+      if (!achada) {
+        const p = abrirFichaDireta(direto, null, chamadaDireta);
+        semearListasRetrato(c);   /* enquanto a chamada voa, não antes dela */
+        return await p;
+      }
+      state.me = { userId: c.me.userId || "", displayName: c.me.displayName,
+        role: c.me.role, status: "aprovado" };
+      state.capabilities = c.capabilities || {}; idHashCache = c.me.idHash || "";
+      aparelhoQuando = achada.quando; _fichaAparelhoId = direto;
+      semearCache("ficha:" + direto,
+        normFicha(soCampos(achada.ficha, CAMPOS_FICHA_RETRATO)));
+      state.view = { name: "ficha", id: direto, direto: true }; state.stack = [];
+      await render();   /* 0 chamadas a bloquear: a revalidação já voava */
+      const p = revalidarFichaAparelho(direto, state.view, chamadaDireta);
+      semearListasRetrato(c);
+      return await p;
+    }
     /* Depois da 1ª vez, nova ficha E histórico abrem NA HORA pelo aparelho,
        sem esperar o Google; o bootstrap confere em segundo plano e corrige
        a tela (ou troca-a, se o acesso mudou). */
     {
       /* SÓ aqui, depois do init e com o hash do sub a bater (lerCacheLocal):
          antes do init não sabemos quem é e nada do aparelho é pintado. */
-      /* Link direto nunca pinta do aparelho: permissão pode ter mudado e
-         quem vale é o servidor (openFicha), como na 1ª vez. */
-      const c = direto ? null : lerCacheLocal();
+      const c = lerCacheLocal();
       if (c) {
         const h = historicoDoAparelho(c), diaC = isoLocal();
         state.me = { userId: c.me.userId || "", displayName: c.me.displayName, role: c.me.role, status: "aprovado" };
@@ -5470,7 +5654,6 @@ async function iniciar() {
         state.me = null; state.capabilities = {};   /* sem a tela cá: servidor primeiro */
       }
     }
-    if (direto) return await abrirFichaDireta(direto);   /* 1 chamada a bloquear */
     /* Abertura padrão/histórico (e a 1ª vez): UMA chamada só. O bootstrap
        semeia obras, líderes e hoje — nada de prefetch refazendo viagens. */
     const dia = isoLocal(), abertura = await buscarBootstrap(dia);
