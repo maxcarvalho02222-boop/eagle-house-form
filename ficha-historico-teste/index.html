@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.4</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.5</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -2161,7 +2161,9 @@ let listasRetrato = [];   /* listas de obra/líder do aparelho (ver abaixo) */
    nunca fica como verdade final sem conferência. Pedido ainda sem dado
    cai (a resposta podia ser de antes da escrita) e o retrato de listas
    do aparelho também, para contagem velha não voltar na próxima abertura. */
+let _geracaoDados = 0;   /* escrita a meio: fundo velho (bootstrap do link direto) não semeia */
 function invalidarDados() {
+  _geracaoDados++;
   listasRetrato = [];
   [...state.cache].forEach(([chave, e]) => {
     if (e.dados !== undefined) { e.em = 0; e.promessa = null; }
@@ -2571,7 +2573,16 @@ function bombearMiniaturas() {
   correrMiniaturas(trabalho).catch(() => {}).finally(() => {
     _miniaturasCorrendo = false; _miniaturasPendentes--;
     bombearMiniaturas();
+    if (!_miniaturasPendentes) _esperaMiniaturas.splice(0).forEach(r => r());
   });
+}
+const _esperaMiniaturas = [];
+/* Fundo que pode esperar (bootstrap do link direto) só sai quando a fila de
+   miniaturas assentou — nunca a competir com as fotos que a pessoa vê.
+   Sem miniatura em falta, já assentou. */
+function miniaturasAssentarem() {
+  return _miniaturasPendentes ? new Promise(r => _esperaMiniaturas.push(r))
+    : Promise.resolve();
 }
 let _miniaturasAdiadas = null, _observadorMiniaturas = null, _timerMiniaturasVista = null;
 const _miniaturasPorVista = new Map();
@@ -2699,7 +2710,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    escrever (ficha, obra, arquivar) espera sempre o servidor; recusa,
    pendente/bloqueado ou outra pessoa apagam o cache na hora. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-15.4";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-15.5";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -2973,6 +2984,38 @@ async function garantirValidacao() {
   if (validadoServidor) return;
   try { await validarComServidor(); }
   catch (e) { if (e && e.final) throw e; await validarComServidor(); }
+}
+/* Bootstrap em fundo do link direto (2026-12-15): a ficha já pintou do
+   openFicha (pessoa fresca conferida), por isso isto NÃO é validação — é só
+   semear obras/líderes/hoje para Voltar/abas e o retrato da próxima
+   abertura, sem redesenhar a ficha nem tocar navegação/digitado. Sai só
+   depois de as miniaturas assentarem. Se a pessoa já saiu desta ficha ou
+   escreveu alguma coisa a meio, a resposta deita-se fora (a tela nova pede
+   o dela; dado de antes da escrita não volta como fresco). Falha de rede
+   não apaga a ficha pintada; recusa/status que mudou/outra pessoa não
+   semeiam dado novo nenhum e o retrato do aparelho some. */
+async function semearAberturaFundo(vista) {
+  const geracao = _geracaoDados, eu = state.me && state.me.userId;
+  await miniaturasAssentarem();
+  if (state.view !== vista || geracao !== _geracaoDados) return;
+  const dia = isoLocal(); let d;
+  try { d = await buscarBootstrap(dia); }
+  catch (e) {
+    if (/UNAUTHORIZED|BLOCKED|FORBIDDEN|PENDING/.test(String(e && e.code || "")))
+      apagarCacheLocal();
+    return;
+  }
+  if (state.view !== vista || geracao !== _geracaoDados) return;
+  if (!d) {   /* servidor sem bootstrap: vizinhas em fundo, como sempre */
+    carregarObras("all").then(obras => guardarCacheLocal(obras)).catch(() => {});
+    [() => carregarLideres(), () => carregarFichas({ date: dia })]
+      .forEach(f => f().catch(() => {}));
+    return;
+  }
+  if (!d.user || d.user.status !== "aprovado" || (eu && d.user.userId !== eu))
+    return apagarCacheLocal();
+  const obras = aplicarAbertura(d, dia);   /* sem render: a ficha fica como está */
+  await guardarCacheLocal(obras || []);
 }
 
 /* ---------- telas (Hoje / Obras / Líderes, como o protótipo aprovado) ---------- */
@@ -3453,9 +3496,13 @@ function valorHistorico(f, campo) {
 function telaFichaSemAcesso() {
   /* Outro líder aprovado (ou ficha que não existe): tela simples, sem
      nome, obra, dinheiro nem detalhe nenhum — o servidor nem os mandou. */
-  telaSimples(H("semAcesso"), H("erro_NOT_FOUND"),
-    "<button class=\"green\" data-action=\"aba\" data-id=\"hoje\">" +
-    esc(H("voltarHoje")) + "</button>");
+  /* Sem pessoa conhecida (FORBIDDEN sem me) não se oferece Hoje: as abas
+     dependem dela e o botão cairia em sem acesso outra vez. */
+  telaSimples(H("semAcesso"), H("erro_NOT_FOUND"), state.me
+    ? "<button class=\"green\" data-action=\"aba\" data-id=\"hoje\">" +
+      esc(H("voltarHoje")) + "</button>"
+    : "<button class=\"green\" data-action=\"reiniciar\">" +
+      esc(H("tentarDeNovo")) + "</button>");
 }
 
 /* Tradutor do texto livre da ficha SALVA (Max, 2026-12-14; botão também
@@ -3564,8 +3611,8 @@ async function telaFicha(v, seq) {
   /* A lista já trouxe os campos todos: a ficha abre na hora e as fotos
      completam depois. Só espera o servidor se nunca viu esta ficha.
      Link direto do grupo (?ficha=…) é a exceção: NUNCA abre de resumo,
-     lista ou aparelho — getFicha no servidor confere token, aprovação e
-     permissão desta ficha, e só a resposta dele pinta. */
+     lista ou aparelho — openFicha no servidor confere token, aprovação e
+     permissão desta ficha, semeia este cache, e só a resposta dele pinta. */
   const emCache = (state.cache.get("ficha:" + v.id) || {}).dados;
   const resumo = state.fichas.get(v.id);
   let f = emCache || (!v.direto && resumo && Object.keys(resumo.fields || {}).length ? resumo : null);
@@ -5288,6 +5335,60 @@ function telaPedida() {
   if (pedida === "hoje" && pode("viewToday")) return { name: "hoje" };
   return null;
 }
+/* Link direto do botão azul (?ficha=…, Max, 2026-12-15: só ele demorava —
+   nova ficha e histórico pintam do retrato com 0 chamadas a bloquear, e
+   este esperava getFicha E o bootstrap inteiro antes do texto). Agora UMA
+   chamada a bloquear: openFicha traz a pessoa fresca e esta ficha (só
+   texto + metadados), o texto pinta, as miniaturas vêm atrás como hoje e o
+   bootstrap completo semeia Voltar/abas em fundo, depois das miniaturas.
+   Retrato continua a nem ser lido: ficha do aparelho, velha ou de outra
+   conta, nunca pinta — quem vale é esta resposta do servidor, e é dela o
+   papel que decide Editar/Excluir. A resposta entra no cache da ficha, por
+   isso telaFicha não refaz viagem nenhuma (o erro também não: sem acesso
+   fica marcado na vista). Servidor antigo (UNKNOWN_ACTION): me e getFicha
+   em paralelo, o mesmo desenho sem o bootstrap a bloquear. */
+async function abrirFichaDireta(id) {
+  let d = null, ficha = null, semAcesso = false;
+  const recusada = e => e && ["NOT_FOUND", "FORBIDDEN"].includes(String(e.code || ""));
+  try {
+    d = await api("openFicha", { fichaId: id });
+    ficha = d.ficha || null;
+  } catch (e) {
+    if (e && e.code === "UNKNOWN_ACTION") {
+      /* as duas saem juntas; sem aprovação nem se espera o getFicha (o
+         servidor recusa-o e a tela certa sai do me, como antes) */
+      const pedida = api("getFicha", { fichaId: id })
+        .then(x => ({ ficha: x.ficha }), erro => ({ erro: erro }));
+      d = await api("me", {});
+      if ((d.user || {}).status === "aprovado") {
+        const r = await pedida;
+        if (r.erro && !recusada(r.erro)) throw r.erro;
+        semAcesso = !!r.erro; ficha = r.ficha || null;
+      }
+    } else if (recusada(e)) {
+      /* NOT_FOUND traz só o me de quem pede no error.data: uma viagem no
+         total, casca/botões com a pessoa certa, nada da ficha */
+      d = e.data && e.data.user ? e.data : null; semAcesso = true;
+    } else throw e;
+  }
+  if (d) {
+    state.me = d.user || {}; state.capabilities = d.capabilities || {};
+    validadoServidor = true;
+  }
+  if (state.me && state.me.status !== "aprovado") {
+    apagarCacheLocal(); return telaDoStatus();   /* pendente/bloqueado: sem getFicha extra */
+  }
+  if (semAcesso) {
+    state.view = { name: "ficha", id: id, direto: true, semAcesso: true };
+    state.stack = []; return render();   /* sem bootstrap: 1 chamada no total */
+  }
+  if (!ficha || String(ficha.fichaId || "") !== id)
+    throw new ErroApi(H("naoCarregar"), "FICHA_INCOMPLETA");
+  semearCache("ficha:" + id, normFicha(ficha));
+  state.view = { name: "ficha", id: id, direto: true }; state.stack = [];
+  await render();   /* texto já; carregarMiniaturas corre atrás, como hoje */
+  semearAberturaFundo(state.view).catch(() => {});
+}
 async function iniciar() {
   carregando(H("appTitle"));
   await prepararLiff();
@@ -5316,7 +5417,7 @@ async function iniciar() {
       /* SÓ aqui, depois do init e com o hash do sub a bater (lerCacheLocal):
          antes do init não sabemos quem é e nada do aparelho é pintado. */
       /* Link direto nunca pinta do aparelho: permissão pode ter mudado e
-         quem vale é o servidor (bootstrap + getFicha), como na 1ª vez. */
+         quem vale é o servidor (openFicha), como na 1ª vez. */
       const c = direto ? null : lerCacheLocal();
       if (c) {
         const h = historicoDoAparelho(c), diaC = isoLocal();
@@ -5369,19 +5470,14 @@ async function iniciar() {
         state.me = null; state.capabilities = {};   /* sem a tela cá: servidor primeiro */
       }
     }
+    if (direto) return await abrirFichaDireta(direto);   /* 1 chamada a bloquear */
     /* Abertura padrão/histórico (e a 1ª vez): UMA chamada só. O bootstrap
        semeia obras, líderes e hoje — nada de prefetch refazendo viagens. */
-    /* Link direto: getFicha (autoridade do servidor) viaja JUNTO com o
-       bootstrap, não depois dele — nada pinta antes das duas respostas e
-       da permissão, mas poupa-se uma viagem inteira do Apps Script em série. */
-    const fichaDireta = direto ? carregarFicha(direto).catch(e => e) : null;
-    if (fichaDireta) fichaDireta.then(() => {});
     const dia = isoLocal(), abertura = await buscarBootstrap(dia);
     if (abertura) {
       const obras = aplicarAbertura(abertura, dia); validadoServidor = true;
       if (state.me.status !== "aprovado") { apagarCacheLocal(); return telaDoStatus(); }
-      state.view = direto ? { name: "ficha", id: direto, direto: true }
-        : telaPedida() || primeiraTelaPermitida(); state.stack = [];
+      state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
       await render();
       await guardarCacheLocal(obras || []);   /* depois da pintura, sem se perder */
       respirar().then(() => adiantarMesAtual());
@@ -5391,8 +5487,7 @@ async function iniciar() {
        me e os dados da primeira tela viajam JUNTOS. Se a pessoa ainda não
        estiver aprovada, o servidor recusa os dados e a tela de aprovação
        sai do me, como antes. */
-    const adiantado = (direto ? Promise.resolve(null)
-      : ["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida)
+    const adiantado = (["lideres", "líderes", "leaders", "historico", "histórico"].includes(pedida)
       ? carregarLideres()
       : ["obras", "nova"].includes(pedida) ? carregarObras("all")
       : carregarFichas({ date: isoLocal() })).catch(() => null);
@@ -5400,8 +5495,7 @@ async function iniciar() {
     state.me = d.user || {}; state.capabilities = d.capabilities || {};
     validadoServidor = true;
     if (state.me.status !== "aprovado") { apagarCacheLocal(); return telaDoStatus(); }
-    state.view = direto ? { name: "ficha", id: direto, direto: true }
-      : telaPedida() || primeiraTelaPermitida(); state.stack = [];
+    state.view = telaPedida() || primeiraTelaPermitida(); state.stack = [];
     await adiantado;
     await render();
     /* abas vizinhas em segundo plano: tocar nelas abre na hora */
