@@ -174,7 +174,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.2</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.3</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -2542,7 +2542,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    escrever (ficha, obra, arquivar) espera sempre o servidor; recusa,
    pendente/bloqueado ou outra pessoa apagam o cache na hora. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-15.2";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-15.3";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -2850,19 +2850,28 @@ function carregando(titulo) {
   casca(titulo || H("appTitle"), H("historico"),
     "<p class=\"mut\" role=\"status\">" + esc(H("carregando")) + "</p>", false);
 }
-function podeEditarFicha(f) {
-  /* Autor ou admin. Sem porta de canEditFichas: retrato velho nao traz a
-     flag e o botao sumia em silencio (Max, 2026-12-15); quem vale e o
-     servidor ao toque. Escritorio e outro lider nao sao autor nem admin. */
-  if (!f || !state.me) return false;
-  if (state.capabilities && state.capabilities.isAdmin) return true;
-  return !!(state.me.userId && f.leaderId && f.leaderId === state.me.userId);
+function ehAdminAtual() {
+  /* Papel atual, nunca capability guardada: retrato velho nao pode dar
+     Excluir a quem hoje nao e admin. Servidor continua sendo a autoridade. */
+  return !!(state.me && state.me.role === "admin");
 }
+function podeEditarFicha(f) {
+  /* Autor (lider) nas proprias ou admin em qualquer uma. Escritorio so ve.
+     Sem porta de canEditFichas: retrato velho nao traz a flag. */
+  if (!f || !state.me) return false;
+  if (ehAdminAtual()) return true;
+  return state.me.role === "lider" &&
+    !!(state.me.userId && f.leaderId && f.leaderId === state.me.userId);
+}
+function podeExcluirFicha() { return ehAdminAtual(); } /* so Max/admin (2026-12-15) */
 function botoesEditarExcluir(f) {
   if (!podeEditarFicha(f)) return "";
   return "<div class=\"acoes-ficha\"><button class=\"editar\" data-action=\"editar-ficha\" data-id=\"" + esc(f.id) + "\">" +
-    esc(H("editarFicha")) + "</button><button class=\"excluir\" data-action=\"excluir-ficha\" data-id=\"" + esc(f.id) + "\">" +
-    esc(H("excluirFicha")) + "</button></div>";
+    esc(H("editarFicha")) + "</button>" +
+    (podeExcluirFicha()
+      ? "<button class=\"excluir\" data-action=\"excluir-ficha\" data-id=\"" + esc(f.id) + "\">" +
+        esc(H("excluirFicha")) + "</button>"
+      : "") + "</div>";
 }
 function cartaoFicha(f, mostrarLider) {
   const partes = [];
@@ -4825,8 +4834,11 @@ document.addEventListener("click", async e => {
     else if (acao === "nova") ir({ name: "nova" });
     else if (acao === "editar-ficha") ir({ name: "nova", editarId: id });
     else if (acao === "excluir-ficha") {
+      if (!podeExcluirFicha()) { botao.remove(); alert(H("erro_FORBIDDEN")); return; }
       if (!confirm(H("excluirConf"))) return;
       botao.disabled = true; await garantirValidacao();
+      /* papel pode ter mudado desde o retrato; servidor tambem recusa */
+      if (!podeExcluirFicha()) { botao.remove(); alert(H("erro_FORBIDDEN")); return; }
       await api("deleteFicha", { fichaId: id });
       state.fichas.delete(id); state.cache.delete("ficha:" + id);
       state.cache.forEach(e => { if (Array.isArray(e.dados)) e.dados = e.dados.filter(x => x.id !== id); });
