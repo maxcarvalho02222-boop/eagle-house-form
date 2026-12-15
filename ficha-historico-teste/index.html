@@ -173,7 +173,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>tradutor-direto-20261215</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>fotos-entrada-20261215</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -596,7 +596,7 @@ cartao:"cartão: {x}",novaSub:"histórico · fotos da obra",escolhaObraTitulo:"1
 escolhaObraTexto:"Obra que já existe: escolha na lista. Primeira vez: toque em “+ Obra nova”, escreva nome e endereço uma vez — ela fica registrada ao enviar.",
 nomeObraNova:"Nome da obra nova",enderecoObraNova:"Endereço da obra nova",fotosObra:"Fotos da obra",
 camera:"📷 Câmera",galeria:"🖼 Galeria",nenhumaFotoEscolhida:"Nenhuma foto escolhida.",
-concluirSemFotos:"Concluir sem as fotos que faltam",voltarHistorico:"Voltar ao histórico",
+concluirSemFotos:"Concluir sem as fotos que faltam",voltarHistorico:"Voltar ao histórico",editarFicha:"Editar ficha",excluirFicha:"Excluir ficha",salvarAlteracoes:"SALVAR ALTERAÇÕES",fichaAtualizada:"✅ Ficha atualizada. Grupo e e-mail não foram enviados de novo.",fichaExcluida:"Ficha excluída.",excluirConf:"Excluir esta ficha? Ela some das listas e do dinheiro.",abrirExistente:"Abrir a ficha existente",erro_DUPLICATE_FICHA:"Já existe ficha neste endereço neste dia. Abra a ficha existente e edite, se for sua.",
 escolhaObraOpcao:"— Escolha a obra —",maisObraNova:"+ Obra nova",
 criarNaoLiberado:"Criar obra nova não está liberado para você agora. ",
 obraArquivadaAviso:"A obra escolhida foi arquivada. ",obraForaLista:"A obra escolhida não está mais na lista. ",
@@ -726,7 +726,7 @@ cartao:"カード：{x}",novaSub:"履歴 · 現場の写真",escolhaObraTitulo:"
 escolhaObraTexto:"ある現場は一覧から選んでください。初めてのときは「+ 新しい現場」を押し、名前と住所を一度書いてください — 送ると登録されます。",
 nomeObraNova:"新しい現場名",enderecoObraNova:"新しい現場の住所",fotosObra:"現場の写真",
 camera:"📷 カメラ",galeria:"🖼 写真",nenhumaFotoEscolhida:"写真は選ばれていません。",
-concluirSemFotos:"足りない写真なしで終わる",voltarHistorico:"履歴に戻る",
+concluirSemFotos:"足りない写真なしで終わる",voltarHistorico:"履歴に戻る",editarFicha:"日報を編集",excluirFicha:"日報を削除",salvarAlteracoes:"変更を保存",fichaAtualizada:"✅ 日報を更新しました。グループとメールは再送していません。",fichaExcluida:"日報を削除しました。",excluirConf:"この日報を削除しますか？一覧と金額から消えます。",abrirExistente:"既存の日報を開く",erro_DUPLICATE_FICHA:"この住所・この日の日報は既にあります。既存の日報を開いてください。",
 escolhaObraOpcao:"— 現場を選んでください —",maisObraNova:"+ 新しい現場",
 criarNaoLiberado:"新しい現場の作成は今は許可されていません。",
 obraArquivadaAviso:"選んだ現場は終了しています。",obraForaLista:"選んだ現場はもう一覧にありません。",
@@ -857,7 +857,7 @@ cartao:"kartu: {x}",novaSub:"riwayat · foto lokasi",escolhaObraTitulo:"1. Pilih
 escolhaObraTexto:"Lokasi yang sudah ada: pilih dari daftar. Pertama kali: tekan “+ Lokasi baru”, tulis nama dan alamat satu kali — tersimpan saat dikirim.",
 nomeObraNova:"Nama lokasi baru",enderecoObraNova:"Alamat lokasi baru",fotosObra:"Foto lokasi",
 camera:"📷 Kamera",galeria:"🖼 Galeri",nenhumaFotoEscolhida:"Tidak ada foto yang dipilih.",
-concluirSemFotos:"Selesai tanpa foto yang kurang",voltarHistorico:"Kembali ke riwayat",
+concluirSemFotos:"Selesai tanpa foto yang kurang",voltarHistorico:"Kembali ke riwayat",editarFicha:"Ubah laporan",excluirFicha:"Hapus laporan",salvarAlteracoes:"SIMPAN PERUBAHAN",fichaAtualizada:"✅ Laporan diperbarui. Grup dan e-mail tidak dikirim lagi.",fichaExcluida:"Laporan dihapus.",excluirConf:"Hapus laporan ini? Laporan hilang dari daftar dan uang.",abrirExistente:"Buka laporan yang ada",erro_DUPLICATE_FICHA:"Sudah ada laporan di alamat ini pada hari ini.",
 escolhaObraOpcao:"— Pilih lokasi —",maisObraNova:"+ Lokasi baru",
 criarNaoLiberado:"Membuat lokasi baru belum dibuka untuk Anda sekarang. ",
 obraArquivadaAviso:"Lokasi yang dipilih sudah selesai. ",obraForaLista:"Lokasi yang dipilih tidak ada lagi di daftar. ",
@@ -988,7 +988,7 @@ cartao:"කාඩ්පත: {x}",novaSub:"ඉතිහාසය · වැඩබ�
 escolhaObraTexto:"දැනටමත් ඇති වැඩබිම: ලැයිස්තුවෙන් තෝරන්න. පළමු වරට: “+ අලුත් වැඩබිම” ඔබලා, නම සහ ලිපිනය එක් වරක් ලියන්න — යැවූ විට එය ලියාපදිංචි වේ.",
 nomeObraNova:"අලුත් වැඩබිමේ නම",enderecoObraNova:"අලුත් වැඩබිමේ ලිපිනය",fotosObra:"වැඩබිමේ ඡායාරූප",
 camera:"📷 කැමරාව",galeria:"🖼 ඡායාරූප",nenhumaFotoEscolhida:"ඡායාරූපයක් තෝරා නැත.",
-concluirSemFotos:"අඩු ඡායාරූප නැතිව අවසන් කරන්න",voltarHistorico:"ඉතිහාසයට ආපසු",
+concluirSemFotos:"අඩු ඡායාරූප නැතිව අවසන් කරන්න",voltarHistorico:"ඉතිහාසයට ආපසු",editarFicha:"වාර්තාව සංස්කරණය",excluirFicha:"වාර්තාව මකන්න",salvarAlteracoes:"වෙනස්කම් සුරකින්න",fichaAtualizada:"✅ වාර්තාව යාවත්කාලීනයි. කණ්ඩායම/ඊමේල් නැවත යැවුවේ නැත.",fichaExcluida:"වාර්තාව මැකුවා.",excluirConf:"මෙම වාර්තාව මකන්නද? එය ලැයිස්තු සහ මුදලින් ඉවත් වේ.",abrirExistente:"ඇති වාර්තාව අරින්න",erro_DUPLICATE_FICHA:"මෙම ලිපිනයේ මෙම දිනයේ වාර්තාවක් දැනටමත් ඇත.",
 escolhaObraOpcao:"— වැඩබිම තෝරන්න —",maisObraNova:"+ අලුත් වැඩබිම",
 criarNaoLiberado:"අලුත් වැඩබිමක් සෑදීම දැන් ඔබට විවෘත කර නැත. ",
 obraArquivadaAviso:"තෝරන ලද වැඩබිම අවසන් කර ඇත. ",obraForaLista:"තෝරන ලද වැඩබිම තවදුරටත් ලැයිස්තුවේ නැත. ",
@@ -1119,7 +1119,7 @@ cartao:"அட்டை: {x}",novaSub:"வரலாறு · வேலை இட
 escolhaObraTexto:"ஏற்கனவே உள்ள இடம்: பட்டியலில் இருந்து தேர்ந்தெடுக்கவும். முதல் முறை: “+ புதிய வேலை இடம்” என்பதைத் தொட்டு, பெயரையும் முகவரியையும் ஒரு முறை எழுதவும் — அனுப்பும் போது அது பதிவாகும்.",
 nomeObraNova:"புதிய இடத்தின் பெயர்",enderecoObraNova:"புதிய இடத்தின் முகவரி",fotosObra:"வேலை இடத்தின் புகைப்படங்கள்",
 camera:"📷 கேமரா",galeria:"🖼 புகைப்படங்கள்",nenhumaFotoEscolhida:"புகைப்படம் தேர்ந்தெடுக்கப்படவில்லை.",
-concluirSemFotos:"குறையும் புகைப்படங்கள் இல்லாமல் முடி",voltarHistorico:"வரலாற்றுக்குத் திரும்பு",
+concluirSemFotos:"குறையும் புகைப்படங்கள் இல்லாமல் முடி",voltarHistorico:"வரலாற்றுக்குத் திரும்பு",editarFicha:"அறிக்கையைத் திருத்து",excluirFicha:"அறிக்கையை நீக்கு",salvarAlteracoes:"மாற்றங்களைச் சேமி",fichaAtualizada:"✅ அறிக்கை புதுப்பிக்கப்பட்டது. குழு/மின்னஞ்சல் மீண்டும் அனுப்பப்படவில்லை.",fichaExcluida:"அறிக்கை நீக்கப்பட்டது.",excluirConf:"இந்த அறிக்கையை நீக்கவா? பட்டியல் மற்றும் பணத்திலிருந்து மறையும்.",abrirExistente:"உள்ள அறிக்கையைத் திற",erro_DUPLICATE_FICHA:"இந்த முகவரியில் இந்த நாளில் ஏற்கனவே அறிக்கை உள்ளது.",
 escolhaObraOpcao:"— வேலை இடத்தைத் தேர்ந்தெடு —",maisObraNova:"+ புதிய வேலை இடம்",
 criarNaoLiberado:"புதிய இடத்தை உருவாக்குவது இப்போது உங்களுக்குத் திறக்கப்படவில்லை. ",
 obraArquivadaAviso:"தேர்ந்தெடுத்த இடம் முடிந்தது. ",obraForaLista:"தேர்ந்தெடுத்த இடம் இனி பட்டியலில் இல்லை. ",
@@ -1247,7 +1247,7 @@ cartao:"card: {x}",novaSub:"history · job photos",escolhaObraTitulo:"1. Choose 
 escolhaObraTexto:"Job that already exists: choose it from the list. First time: tap “+ New job”, write the name and address once — it is saved when you send.",
 nomeObraNova:"New job name",enderecoObraNova:"New job address",fotosObra:"Job photos",
 camera:"📷 Camera",galeria:"🖼 Gallery",nenhumaFotoEscolhida:"No photo chosen.",
-concluirSemFotos:"Finish without the missing photos",voltarHistorico:"Back to history",
+concluirSemFotos:"Finish without the missing photos",voltarHistorico:"Back to history",editarFicha:"Edit report",excluirFicha:"Delete report",salvarAlteracoes:"SAVE CHANGES",fichaAtualizada:"✅ Report updated. Group and e-mail were not sent again.",fichaExcluida:"Report deleted.",excluirConf:"Delete this report? It disappears from lists and money.",abrirExistente:"Open the existing report",erro_DUPLICATE_FICHA:"A report already exists for this address on this day.",
 escolhaObraOpcao:"— Choose the job —",maisObraNova:"+ New job",
 criarNaoLiberado:"Creating a new job is not open for you now. ",
 obraArquivadaAviso:"The chosen job was archived. ",obraForaLista:"The chosen job is not on the list any more. ",
@@ -1743,7 +1743,7 @@ async function api(action, payload, opcoes) {
     const traduzida = idioma !== "pt" && HIST[idioma]["erro_" + codigo];
     throw new ErroApi(traduzida
       ? traduzida + (["TOO_LARGE", "EXPORT_TOO_LARGE"].includes(codigo) ? " (" + mensagem + ")" : "")
-      : mensagem, codigo, j.data !== undefined ? j.data : j);
+      : mensagem, codigo, (erro && typeof erro === "object" && erro.data) || j.data || j);
   }
   if (!r.ok) throw new ErroApi(H("servidorRespondeu", { n: r.status }), "HTTP_" + r.status, j);
   if (j && typeof j === "object" && !Array.isArray(j)) {
@@ -2283,7 +2283,7 @@ function carregarFichas(payload, seq) {
          texto nem inchar um álbum grande, lá vai getThumbs em lotes */
       const d = await api("listFichas",
         Object.assign({}, payload, { includeDados: true, includeFotos: true, limit: 500, offset: offset },
-          payload.date ? { includeThumbs: true } : {}));
+          {})); /* 2026-12-15: miniaturas depois de pintar (getThumbs), nunca segurando o texto */
       const pagina = d.fichas || [];
       total = numero(d.total);
       todas.push.apply(todas, pagina);
@@ -2297,7 +2297,7 @@ function carregarFichas(payload, seq) {
 }
 function carregarFicha(id, seq) {
   return comCache("ficha:" + id, async () =>
-    normFicha((await api("getFicha", { fichaId: id, includeThumbs: true })).ficha), seq);
+    normFicha((await api("getFicha", { fichaId: id })).ficha), seq); /* texto primeiro; miniaturas depois */
 }
 let thumbsEmLote = true;   /* vira false se o servidor ainda for o antigo */
 /* Fila ÚNICA de miniaturas: uma viagem getThumbs de cada vez, IDs
@@ -2532,7 +2532,7 @@ async function guardarCacheLocal(obras) {
   if (!subHash || !state.me || state.me.status !== "aprovado") return;
   const idHash = state.me.userId ? await sha256(state.me.userId) : idHashCache;
   const caps = {};
-  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos"]
+  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos", "canEditFichas"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
   const guardado = {
     versao: CACHE_LOCAL_VERSAO, subHash: subHash,
@@ -2662,7 +2662,7 @@ async function buscarBootstrap(dia) {
   /* includeThumbs sem depender de capabilities: backend antigo ignora o
      campo; o novo pode trazer as miniaturas de hoje (com tetos dele) na
      mesma viagem, e o que faltar cai no getThumbs de sempre */
-  try { return await api("bootstrap", { date: dia, includeThumbs: true }); }
+  try { return await api("bootstrap", { date: dia }); } /* sem bytes de foto: entrada só texto, miniaturas em fundo */
   catch (e) { if (e && e.code === "UNKNOWN_ACTION") return null; throw e; }
 }
 function erroFinal(mensagem, codigo) {
@@ -3340,6 +3340,9 @@ async function telaFicha(v, seq) {
       "</h2>" + botaoTraducao(f, d, s[1], s[0]) + "</div><div class=\"kv\">" +
       s[1].map(linha).join("") + "</div>").join("") +
     "<h2>" + esc(H("fotosDia")) + "</h2>" + gradeFotos(f.photos, f.photoCount > f.photos.length, f.id) +
+    (state.capabilities.canEditFichas && podeAdicionarFotos(f)
+      ? "<button class=\"green\" data-action=\"editar-ficha\" data-id=\"" + esc(f.id) + "\">" + esc(H("editarFicha")) + "</button>" +
+        "<button class=\"danger\" data-action=\"excluir-ficha\" data-id=\"" + esc(f.id) + "\">" + esc(H("excluirFicha")) + "</button>" : "") +
     botoesExportar(H("exportarDia"), "exportar-ficha"), false);
   carregarMiniaturas(f.photos, seq);
   /* Ficha do retrato do aparelho não traz o autor, e um retrato velho pode
@@ -4059,7 +4062,7 @@ function envioNovo() {
     semFotosFaltantes: false,
     /* barreira do preparo: promessa encadeada (câmera/galeria serializadas),
        lotes ainda a preparar e escolhidas que NÃO entraram (filtro/decode) */
-    preparo: Promise.resolve(), preparosPendentes: 0, fotosFora: 0, avisoFotosFora: false };
+    preparo: Promise.resolve(), preparosPendentes: 0, fotosFora: 0, avisoFotosFora: false, editandoId: "", liderOriginal: "" };
 }
 let envio = envioNovo();
 
@@ -4151,7 +4154,9 @@ function atualizarNovaValidada(obras) {
 async function telaNova(v, seq) {
   pararPrefetch();   /* quem lança ficha não disputa rede com fotos do histórico */
   $("app").hidden = false; if (!(state.cache.get("obras") || {}).dados) carregando(H("novaFicha"));
-  if (!state.novaPronta || envio.concluido) reiniciarNova();
+  if (v.editarId && envio.editandoId !== v.editarId) { reiniciarNova(); envio.editandoId = v.editarId; }
+  else if (!v.editarId && envio.editandoId) reiniciarNova();
+  else if (!state.novaPronta || envio.concluido) reiniciarNova();
   let obras = [];
   if (!envio.fichaId) obras = (await carregarObras("active", seq)).filter(w => w.status === "active");
   if (!atual(seq)) return;
@@ -4160,6 +4165,20 @@ async function telaNova(v, seq) {
     sincronizarObra();
   }
   aplicarIdentidade();
+  if (envio.editandoId && !envio._editandoPronto) {
+    const f = await carregarFicha(envio.editandoId, seq); if (!atual(seq)) return;
+    envio._editandoPronto = true; envio.liderOriginal = f.fields["Líder"] || f.leaderName;
+    preencherObrasNova(obras.concat(state.works.get(f.workId) && !obras.some(w=>w.id===f.workId) ? [state.works.get(f.workId)] : []), f.workId);
+    document.querySelectorAll("#ficha input[name],#ficha textarea[name]").forEach(el => {
+      if (el.type !== "radio" && el.type !== "checkbox" && f.fields[el.name] !== undefined) el.value = f.fields[el.name]; });
+    document.querySelectorAll("#ficha [data-campo]").forEach(g => {
+      const vals = String(f.fields[g.dataset.campo] || "").split(", ").filter(Boolean);
+      g.querySelectorAll("input").forEach(x => { x.checked = vals.includes(x.value); }); });
+    sincronizarObra(); campoFicha("Líder").value = envio.liderOriginal;
+    $("pessoa-nome").textContent = envio.liderOriginal;
+    $("fotos-obra").hidden = true; $("send").textContent = H("salvarAlteracoes");
+    atualizarDia();
+  }
   $("app").hidden = true; $("nova-wrap").hidden = false;
   window.scrollTo(0, 0);
   state.novaPronta = true;
@@ -4176,7 +4195,7 @@ function reiniciarNova() {
   $("enviar-sem-fotos").hidden = true; $("voltar-historico").hidden = true;
   $("nova-obra-nome").value = ""; $("nova-obra-endereco").value = "";
   limparFaltaObra(); $("obra-aviso").hidden = true; $("obra-aviso").textContent = "";
-  mostrarFotosNovas();
+  $("fotos-obra").hidden = false; mostrarFotosNovas();
 }
 function mostrarFotosNovas() {
   const caixa = $("fotos-novas");
@@ -4198,17 +4217,22 @@ function verFotoNova(id) {
 }
 /* Redesenhar no canvas reduz E apaga o EXIF (localização etc. não viaja). */
 async function decodificarImagem(file) {
+  /* Prazo POR ROTA (2026-12-15, foto do Shigeo não entrava): antes um
+     createImageBitmap pendurado comia os 30s todos e o <img> nunca era
+     tentado. Agora cada rota tem 10s e a seguinte corre de verdade. */
   if (window.createImageBitmap) {
-    try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
-    catch (_) { try { return await createImageBitmap(file); } catch (_) {} }
+    try { return await comPrazo(createImageBitmap(file, { imageOrientation: "from-image" }), 10000, H("naoLerFoto")); }
+    catch (_) {
+      try { return await comPrazo(createImageBitmap(file), 10000, H("naoLerFoto")); } catch (_) {}
+    }
   }
   const url = URL.createObjectURL(file);
   try {
-    return await new Promise((ok, erro) => {
+    return await comPrazo(new Promise((ok, erro) => {
       const img = new Image();
       img.onload = () => ok(img); img.onerror = () => erro(new Error("foto não abriu"));
       img.src = url;
-    });
+    }), 15000, H("naoLerFoto"));
   } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
 function canvasJpeg(fonte, maximo, qualidade) {
@@ -4236,7 +4260,11 @@ async function fotoGrande(fonte) {
 const respirar = () => new Promise(r =>
   window.requestAnimationFrame ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 0));
 function arquivosDeFoto(files) {
-  return [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+  /* O seletor já é accept=image/*; alguns aparelhos devolvem foto com tipo
+     vazio e nome sem extensão. Filtrar por metadado deitava a foto fora —
+     na ficha salva, em silêncio. Tenta-se decodificar tudo o que o seletor
+     devolveu; o que não abrir conta como falha visível, nunca some. */
+  return [...files].filter(Boolean);
 }
 /* Preparo único das fotos (ficha nova E ficha já salva): 2048px JPEG 0.88
    com recodificação se ficar grande, miniatura 360, canvas apaga o EXIF.
@@ -4244,7 +4272,7 @@ function arquivosDeFoto(files) {
    não da fonte em resolução cheia outra vez. Prazo generoso por foto:
    decode pendurado vira falha contada, nunca trava eterna do envio. */
 function prepararFoto(file) {
-  return comPrazo(prepararFotoUma(file), 30000, H("naoLerFoto"));
+  return comPrazo(prepararFotoUma(file), 45000, H("naoLerFoto"));
 }
 async function prepararFotoUma(file) {
   const fonte = await decodificarImagem(file);
@@ -4306,7 +4334,7 @@ function lerFicha() {
   });
   const i = indiceDia(f["Data"]);
   f["Dia da semana"] = i < 0 ? "" : I18N.pt.days[i];
-  f["Líder"] = String((state.me && state.me.displayName) || ""); /* automático, nunca digitado */
+  f["Líder"] = envio.liderOriginal || String((state.me && state.me.displayName) || "");
   return f;
 }
 function travarFicha() {
@@ -4356,12 +4384,18 @@ async function salvarNoHistorico() {
    gerado no servidor, na exportação; clientUuid estável = repetir não duplica. */
 async function subirUmaFoto(fichaId, p) {
   p._miniaturaBase64 = await blobParaBase64(p.thumbnailBlob);
-  return api("uploadPhoto", {
-    fichaId: fichaId, clientUuid: p.clientUuid,
-    jpegBase64: await blobParaBase64(p.blob),
-    thumbBase64: p._miniaturaBase64,
-    width: p.width, height: p.height
-  }, { timeoutMs: 120000 });
+  const corpo = { fichaId: fichaId, clientUuid: p.clientUuid,
+    jpegBase64: await blobParaBase64(p.blob), thumbBase64: p._miniaturaBase64,
+    width: p.width, height: p.height };
+  const enviar = () => api("uploadPhoto", corpo, { timeoutMs: 120000 });
+  try { return await enviar(); }
+  catch (e) {
+    /* Rede/4G caiu a meio: uma repetição automática com o MESMO clientUuid
+       (servidor idempotente, não duplica). Recusa do servidor não repete. */
+    if (!e || e.code !== "REDE") throw e;
+    await new Promise(r => setTimeout(r, 800));
+    return enviar();
+  }
 }
 /* Fotos novas numa ficha já salva. Nada de relatório outra vez: nem grupo,
    nem e-mail, nem markSent — só uploadPhoto, que o backend implantado já
@@ -4414,8 +4448,8 @@ async function correrAdicao() {
     a.terminadas = a.itens.length - pendentes.length;
     atualizarGrade();
     let proxima = 0, subiu = false;
-    /* 3 por vez, como no envio da ficha nova */
-    await Promise.all(Array.from({ length: Math.min(3, pendentes.length) }, async () => {
+    /* UMA por vez: 4G fraco + Apps Script não dividem banda nem trava */
+    await Promise.all(Array.from({ length: Math.min(1, pendentes.length) }, async () => {
       while (proxima < pendentes.length) {
         const x = pendentes[proxima++];
         try {
@@ -4465,8 +4499,8 @@ async function subirFotos() {
     mostrarFotosNovas();
   };
   progresso();
-  /* 3 por vez: nem uma viagem esperando a outra, nem tudo junto no celular */
-  await Promise.all(Array.from({ length: Math.min(3, pendentes.length) }, async () => {
+  /* UMA por vez (2026-12-15): cada foto fica com a banda toda e o prazo dela */
+  await Promise.all(Array.from({ length: Math.min(1, pendentes.length) }, async () => {
     while (proxima < pendentes.length) {
       const p = pendentes[proxima++];
       try {
@@ -4554,8 +4588,31 @@ async function enviarEmailCanal() {
     return "";
   } catch (e) { return descreverErroEmail(e); }
 }
+function mostrarErroFicha(e) {
+  const s = $("status");
+  s.textContent = "❌ " + (e && e.code === "DUPLICATE_FICHA" ? H("erro_DUPLICATE_FICHA") : (e && e.message ? e.message : H("naoEnviar")));
+  const id = e && e.data && e.data.fichaId;
+  if (id) { const b = document.createElement("button"); b.type = "button"; b.className = "green";
+    b.dataset.action = "ficha"; b.dataset.id = id; b.textContent = H("abrirExistente"); s.appendChild(b); }
+  s.scrollIntoView({ behavior: "smooth" });
+}
 async function enviarFichaCompleta(pularFotos) {
   if (envio.enviando) return;
+  if (envio.editandoId) {
+    sincronizarObra(); const faltaE = faltaObra(); if (faltaE) { mostrarFaltaObra(faltaE); return; }
+    if ($("obra-escolha").value === "__nova__") { $("status").textContent = H("escolhaObraPrimeiro"); return; }
+    envio.enviando = true; $("send").disabled = true;
+    try {
+      await garantirValidacao();
+      const d = await api("updateFicha", { fichaId: envio.editandoId, obraId: $("obra-escolha").value, dados: lerFicha() }, { timeoutMs: 60000 });
+      const f = normFicha(d.ficha); state.cache.set("ficha:" + f.id, { dados: f, em: Date.now() });
+      invalidarDados(); aberturaBruta = null; guardarCacheLocal([...state.works.values()]);
+      state.novaPronta = false; state.toast = H("fichaAtualizada");
+      ir({ name: "ficha", id: f.id }, { limpar: true, substituir: true });
+    } catch (e) { mostrarErroFicha(e); $("send").disabled = false; }
+    finally { envio.enviando = false; }
+    return;
+  }
   if (!envio.fichaId) {   /* sem obra não sai nada, nem a conferência ao Google */
     sincronizarObra();
     const falta = faltaObra();
@@ -4637,7 +4694,8 @@ async function enviarFichaCompleta(pularFotos) {
       s.textContent = ""; b.disabled = false; b.textContent = T("send");
       envio.enviando = false; return;
     }
-    s.textContent = "❌ " + (e && e.message ? e.message : H("naoEnviar")) +
+    if (e && e.code === "DUPLICATE_FICHA") mostrarErroFicha(e);
+    else s.textContent = "❌ " + (e && e.message ? e.message : H("naoEnviar")) +
       "\n" + H(envio.fichaId ? "fichaContinuaSalva" : "nadaEnviadoGrupo");
     b.disabled = false; b.textContent = T("sendAgain");
   } finally { envio.enviando = false; }
@@ -4651,7 +4709,8 @@ $("nova-obra-endereco").addEventListener("input", sincronizarObra);
 $("btn-camera").addEventListener("click", () => $("foto-camera").click());
 $("btn-galeria").addEventListener("click", () => $("foto-galeria").click());
 ["foto-camera", "foto-galeria"].forEach(id => $(id).addEventListener("change", async e => {
-  await adicionarFotos(e.target.files || []); e.target.value = "";
+  const files = [...(e.target.files || [])]; e.target.value = "";
+  await adicionarFotos(files);
 }));
 $("fotos-ficha-input").addEventListener("change", async e => {
   const files = [...(e.target.files || [])]; e.target.value = "";
@@ -4689,6 +4748,16 @@ document.addEventListener("click", async e => {
     else if (acao === "tentar") render();
     else if (acao === "reiniciar") iniciar();
     else if (acao === "nova") ir({ name: "nova" });
+    else if (acao === "editar-ficha") ir({ name: "nova", editarId: id });
+    else if (acao === "excluir-ficha") {
+      if (!confirm(H("excluirConf"))) return;
+      botao.disabled = true; await garantirValidacao();
+      await api("deleteFicha", { fichaId: id });
+      state.fichas.delete(id); state.cache.delete("ficha:" + id);
+      state.cache.forEach(e => { if (Array.isArray(e.dados)) e.dados = e.dados.filter(x => x.id !== id); });
+      invalidarDados(); aberturaBruta = null; guardarCacheLocal([...state.works.values()]);
+      state.toast = H("fichaExcluida"); ir({ name: "hoje" }, { limpar: true, substituir: true });
+    }
     else if (acao === "nova-obra") ir({ name: "nova", workId: id });
     else if (acao === "voltar-historico") { state.novaPronta = false; ir({ name: "hoje" }, { limpar: true, substituir: true }); }
     else if (acao === "arquivadas") ir({ name: "arquivadas" });
@@ -4910,6 +4979,11 @@ async function iniciar() {
     }
     /* Abertura padrão/histórico (e a 1ª vez): UMA chamada só. O bootstrap
        semeia obras, líderes e hoje — nada de prefetch refazendo viagens. */
+    /* Link direto: getFicha (autoridade do servidor) viaja JUNTO com o
+       bootstrap, não depois dele — nada pinta antes das duas respostas e
+       da permissão, mas poupa-se uma viagem inteira do Apps Script em série. */
+    const fichaDireta = direto ? carregarFicha(direto).catch(e => e) : null;
+    if (fichaDireta) fichaDireta.then(() => {});
     const dia = isoLocal(), abertura = await buscarBootstrap(dia);
     if (abertura) {
       const obras = aplicarAbertura(abertura, dia); validadoServidor = true;
