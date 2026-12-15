@@ -162,6 +162,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .idiomas-historico{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;background:#dfe8f0;border-bottom:1.5px solid #cbd6e0}
 .idiomas-historico button{min-height:38px;padding:6px 11px;background:#fff;color:#142634;border:2px solid #cbd6e0;border-radius:999px;font-size:14px;font-weight:800;white-space:nowrap}
 .idiomas-historico button[aria-pressed="true"]{background:#06c755;border-color:#06c755;color:#fff}
+.atualizar-linha{display:flex;align-items:center;gap:10px;margin:0 0 12px}.atualizar-linha .pill{min-height:40px;padding:7px 14px;color:#087a38}.atualizar-linha .pill:disabled{opacity:.55}.atualizar-estado{color:#617384;font-size:13px;font-weight:700}
 .sel-barra .pill.adicionar-fotos{background:#06c755;border-color:#06c755;color:#fff}
 .sel-barra .pill:disabled{opacity:.55}
 #adicao-fotos{margin:0 0 12px}
@@ -174,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.3</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.4</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -557,7 +558,7 @@ falhaTraducao:"Não deu para traduzir agora. O original continua aqui — tente 
 traducaoVazia:"Nada para traduzir nestes campos.",
 semAcesso:"Sem acesso",semAcessoTexto:"Seu acesso ao histórico não está liberado. Fale com o responsável.",
 acessoNaoInclui:"Seu acesso não inclui esta parte do histórico.",naoCarregar:"Não deu para carregar.",
-tentarDeNovo:"Tentar de novo",voltarHoje:"Voltar para Hoje",
+tentarDeNovo:"Tentar de novo",atualizar:"Atualizar",atualizando:"Atualizando…",atualizado:"Atualizado.",atualizarFalhou:"Não deu para atualizar. Ficou o que estava na tela.",voltarHoje:"Voltar para Hoje",
 dadosAparelho:"Dados deste aparelho, de {d} · atualizando…",
 semLigacaoAparelho:"Sem ligação agora — dados deste aparelho, de {d}.",
 obraSemNome:"Obra sem nome",semNome:"Sem nome",erroServidor:"Erro no servidor",
@@ -687,7 +688,7 @@ falhaTraducao:"今は翻訳できませんでした。原文はそのままで�
 traducaoVazia:"翻訳する内容がありません。",
 semAcesso:"アクセスできません",semAcessoTexto:"履歴の利用が許可されていません。担当者に聞いてください。",
 acessoNaoInclui:"この部分の利用は許可されていません。",naoCarregar:"読み込めませんでした。",
-tentarDeNovo:"もう一度",voltarHoje:"今日に戻る",
+tentarDeNovo:"もう一度",atualizar:"更新",atualizando:"更新中…",atualizado:"更新しました。",atualizarFalhou:"更新できませんでした。画面の内容はそのままです。",voltarHoje:"今日に戻る",
 dadosAparelho:"この端末のデータ（{d}）· 更新中…",
 semLigacaoAparelho:"今はつながりません — この端末のデータです（{d}）。",
 obraSemNome:"名前のない現場",semNome:"名前なし",erroServidor:"サーバーのエラー",
@@ -818,7 +819,7 @@ falhaTraducao:"Belum bisa menerjemahkan sekarang. Teks aslinya tetap di sini —
 traducaoVazia:"Tidak ada yang perlu diterjemahkan.",
 semAcesso:"Tidak ada akses",semAcessoTexto:"Akses Anda ke riwayat belum dibuka. Tanya penanggung jawab.",
 acessoNaoInclui:"Akses Anda tidak termasuk bagian riwayat ini.",naoCarregar:"Tidak bisa memuat.",
-tentarDeNovo:"Coba lagi",voltarHoje:"Kembali ke Hari ini",
+tentarDeNovo:"Coba lagi",atualizar:"Perbarui",atualizando:"Memperbarui…",atualizado:"Sudah diperbarui.",atualizarFalhou:"Tidak bisa memperbarui. Isi layar tetap.",voltarHoje:"Kembali ke Hari ini",
 dadosAparelho:"Data dari HP ini, {d} · memperbarui…",
 semLigacaoAparelho:"Tidak ada sambungan sekarang — data dari HP ini, {d}.",
 obraSemNome:"Lokasi tanpa nama",semNome:"Tanpa nama",erroServidor:"Kesalahan server",
@@ -949,7 +950,7 @@ falhaTraducao:"දැන් පරිවර්තනය කළ නොහැක�
 traducaoVazia:"පරිවර්තනය කිරීමට දෙයක් නැත.",
 semAcesso:"ප්‍රවේශය නැත",semAcessoTexto:"ඉතිහාසයට ඔබේ ප්‍රවේශය විවෘත කර නැත. වගකිවයුත්තාගෙන් අහන්න.",
 acessoNaoInclui:"ඔබේ ප්‍රවේශයට ඉතිහාසයේ මේ කොටස නැත.",naoCarregar:"පූරණය කළ නොහැකි විය.",
-tentarDeNovo:"නැවත උත්සාහ කරන්න",voltarHoje:"අදට ආපසු",
+tentarDeNovo:"නැවත උත්සාහ කරන්න",atualizar:"යාවත්කාලීන කරන්න",atualizando:"යාවත්කාලීන වෙමින්…",atualizado:"යාවත්කාලීනයි.",atualizarFalhou:"යාවත්කාලීන කළ නොහැකි විය. තිරයේ තිබුණු දේ එසේම ඇත.",voltarHoje:"අදට ආපසු",
 dadosAparelho:"මේ දුරකථනයේ තොරතුරු, {d} · යාවත්කාලීන වෙමින්…",
 semLigacaoAparelho:"දැන් සම්බන්ධතාවක් නැත — මේ දුරකථනයේ තොරතුරු, {d}.",
 obraSemNome:"නමක් නැති වැඩබිම",semNome:"නමක් නැත",erroServidor:"සේවාදායක දෝෂය",
@@ -1080,7 +1081,7 @@ falhaTraducao:"இப்போது மொழிபெயர்க்க மு
 traducaoVazia:"மொழிபெயர்க்க எதுவும் இல்லை.",
 semAcesso:"அணுகல் இல்லை",semAcessoTexto:"வரலாற்றுக்கான உங்கள் அணுகல் திறக்கப்படவில்லை. பொறுப்பாளரிடம் கேட்கவும்.",
 acessoNaoInclui:"உங்கள் அணுகலில் வரலாற்றின் இந்தப் பகுதி இல்லை.",naoCarregar:"ஏற்ற முடியவில்லை.",
-tentarDeNovo:"மீண்டும் முயற்சி செய்",voltarHoje:"இன்றுக்குத் திரும்பு",
+tentarDeNovo:"மீண்டும் முயற்சி செய்",atualizar:"புதுப்பி",atualizando:"புதுப்பிக்கிறது…",atualizado:"புதுப்பிக்கப்பட்டது.",atualizarFalhou:"புதுப்பிக்க முடியவில்லை. திரையில் இருந்தது அப்படியே உள்ளது.",voltarHoje:"இன்றுக்குத் திரும்பு",
 dadosAparelho:"இந்த தொலைபேசியின் தகவல், {d} · புதுப்பிக்கிறது…",
 semLigacaoAparelho:"இப்போது இணைப்பு இல்லை — இந்த தொலைபேசியின் தகவல், {d}.",
 obraSemNome:"பெயர் இல்லாத இடம்",semNome:"பெயர் இல்லை",erroServidor:"சர்வர் பிழை",
@@ -1208,7 +1209,7 @@ falhaTraducao:"Could not translate now. The original is still here — try again
 traducaoVazia:"Nothing to translate in these fields.",
 semAcesso:"No access",semAcessoTexto:"Your access to the history is not open. Talk to the person in charge.",
 acessoNaoInclui:"Your access does not include this part of the history.",naoCarregar:"Could not load.",
-tentarDeNovo:"Try again",voltarHoje:"Back to Today",
+tentarDeNovo:"Try again",atualizar:"Refresh",atualizando:"Refreshing…",atualizado:"Updated.",atualizarFalhou:"Could not refresh. What was on screen stayed.",voltarHoje:"Back to Today",
 dadosAparelho:"Data from this phone, from {d} · updating…",
 semLigacaoAparelho:"No connection now — data from this phone, from {d}.",
 obraSemNome:"Job with no name",semNome:"No name",erroServidor:"Server error",
@@ -1337,6 +1338,8 @@ function aplicarIdioma(novo) {
     b.setAttribute("aria-pressed", String(b.dataset.lang === novo)));
   const avisoObra = $("obra-aviso");
   if (avisoObra && avisoObra.dataset.erroChave) avisoObra.textContent = "❌ " + H(avisoObra.dataset.erroChave);
+  const tituloNova = document.querySelector("#nova-wrap header h1");
+  if (tituloNova && tituloNova.dataset.h === "editarFicha") $("send").textContent = H("salvarAlteracoes");
   atualizarDia();
 }
 document.querySelectorAll("[data-lang]").forEach(b =>
@@ -1768,14 +1771,23 @@ function pode(acao) {
 /* ---------- dados do contrato único (../backend/API.md) ---------- */
 function normObra(w) {
   w = w || {};
-  const o = { id: String(w.obraId || ""), name: String(w.nome || H("obraSemNome")),
+  const id = String(w.obraId || ""), antes = state.works.get(id) || {};
+  /* Contrato novo: bootstrap/listWorks trazem lastLeaderName SEMPRE ("" =
+     sem ficha visível) e ele é a autoridade — "" limpa nome velho da
+     sessão. Criar/arquivar/restaurar e backend/retrato velhos OMITEM o
+     campo: omissão não é "" e não apaga o que a sessão já provou. */
+  const presente = Object.prototype.hasOwnProperty.call(w, "lastLeaderName");
+  const lider = presente ? String(w.lastLeaderName || "") : String(antes.liderServidor || "");
+  const o = { id: id, name: String(w.nome || H("obraSemNome")),
     address: String(w.endereco || ""),
     status: w.status === "arquivada" ? "archived" : "active",
-    leaderName: String(w.lastLeaderName || ""),
-    liderServidor: String(w.lastLeaderName || ""),
+    leaderName: presente ? lider : String(antes.leaderName || ""),
+    liderServidor: lider,
+    liderServidorPresente: presente || !!antes.liderServidorPresente,
     photoCount: numero(w.photoCount), fichaCount: numero(w.fichaCount),
     lastDate: String(w.lastDate || "").slice(0, 10) };
-  if (o.id) state.works.set(o.id, Object.assign({}, state.works.get(o.id), o));
+  if (presente && !lider && id) state.lideresObras.delete(id);
+  if (o.id) state.works.set(o.id, Object.assign({}, antes, o));
   return o;
 }
 function normLider(l) {
@@ -1983,7 +1995,7 @@ function cheiasProntas() {
   if (!_cheiasProntas) _cheiasProntas = podarCheias().catch(() => null);
   return _cheiasProntas;
 }
-async function fotoCheiaGuardada(p) {
+async function fotoCheiaGuardadaSemPrazo(p) {
   if (!subHash || !p.id || _miniaturasApagadas.has(p.id)) return null;
   await cheiasProntas();
   const chave = chaveMiniatura(p.id);
@@ -2001,6 +2013,17 @@ async function fotoCheiaGuardada(p) {
   });
   return guardada ? new File([guardada], nomeFoto(p), { type: "image/jpeg" }) : null;
 }
+function fotoCheiaGuardada(p) {
+  /* IndexedDB preso/lento não segura a foto: 400ms e a rede segue. A
+     consulta tardia pode terminar sozinha, mas já não decide esta tela. */
+  return comPrazo(fotoCheiaGuardadaSemPrazo(p), 400, "cache").catch(() => null);
+}
+let _podaCheiasAgendada = false;
+function agendarPodaCheias() {
+  if (_podaCheiasAgendada) return;   /* lote inteiro = uma poda/LRU, não uma por foto */
+  _podaCheiasAgendada = true;
+  setTimeout(() => { _podaCheiasAgendada = false; podarCheias().catch(() => {}); }, 100);
+}
 async function guardarFotoCheia(p, file) {
   if (!subHash || !p.id || !file || file.size > CHEIA_MAX || _miniaturasApagadas.has(p.id)) return;
   try {
@@ -2017,7 +2040,7 @@ async function guardarFotoCheia(p, file) {
       meta.put({ k: chave, s: subHash, c: agora, u: agora, n: bytes.byteLength }, chave);
       loja.put(bytes, chave);
     });
-    await podarCheias();
+    agendarPodaCheias();
   } catch (_) { /* quota/bloqueio: a sessão continua com a foto em memória */ }
 }
 function esquecerFotoCheia(id) {
@@ -2101,11 +2124,13 @@ function nomeLiderObra(w) {
   const l = state.lideresObras.get(w.id);
   /* ficha conhecida mais velha que a última da obra não prova quem é o
      líder de agora: melhor vazio até a lista resumida confirmar */
-  const nome = (l && (!w.lastDate || l.data >= w.lastDate) ? l.nome : "") ||
-    w.liderServidor || "";
+  const nome = w.liderServidorPresente ? String(w.liderServidor || "")
+    : (l && (!w.lastDate || l.data >= w.lastDate) ? l.nome : "") || w.liderServidor || "";
   w.leaderName = nome;
   const guardada = state.works.get(w.id);
-  if (guardada && guardada !== w) guardada.leaderName = nome;
+  if (guardada && guardada !== w) { guardada.leaderName = nome;
+    guardada.liderServidor = w.liderServidor;
+    guardada.liderServidorPresente = !!w.liderServidorPresente; }
   return nome;
 }
 function nomeObra(f) {
@@ -2174,32 +2199,66 @@ function fichaLocal(f) {
     e.dados.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   });
 }
+function assinaturaDados(d) {
+  /* Barata e sem bytes: miniatura que chegou ao mesmo objeto de foto não
+     é dado novo da lista. Campos, contagens, IDs de foto e ordem contam. */
+  try { return JSON.stringify(d, (k, v) => k === "thumb" ? undefined : v) || ""; }
+  catch (_) { return String(Date.now()) + Math.random(); }
+}
+function telaOcupada() {
+  /* Revalidação de fundo nunca pisa busca, campo, seleção ou formulário.
+     O dado novo fica no cache e entra ao sair ou no Atualizar explícito. */
+  if (!$("nova-wrap").hidden) return true;
+  if ($("grade-fotos") && state.selecao && state.selecao.ativa) return true;
+  if (state.adicao && state.adicao.emCurso) return true;
+  const foco = document.activeElement;
+  if (foco && $("app").contains(foco) && /INPUT|TEXTAREA|SELECT/.test(foco.tagName)) return true;
+  return [...document.querySelectorAll("#app input, #app textarea")]
+    .some(i => String(i.value || "") !== "");
+}
+let _atualizacaoManual = 0;
+const _cachePorAplicar = new Set();
+function iniciarRevalidacao(chave, e, seq) {
+  if (e.promessa) return e.promessa;
+  const antes = assinaturaDados(e.dados);
+  let p;
+  p = e.buscar().then(d => {
+    /* só vale se a entrada ainda for esta: escrita a meio deita a promessa
+       fora e a resposta velha não pisa o dado local */
+    if (state.cache.get(chave) !== e || e.promessa !== p) return { ok: false };
+    const mudou = assinaturaDados(d) !== antes;
+    if (mudou) state.cache.set(chave, { dados: d, em: Date.now(), buscar: e.buscar });
+    else { e.em = Date.now(); e.promessa = null; delete e.retratoSemFotos; }
+    return { ok: true, mudou: mudou };
+  }).catch(erro => {
+    if (e.promessa === p) e.promessa = null;
+    return { ok: false, erro: erro };
+  });
+  e.promessa = p;
+  if (seq) chamadaNavegacao(p);   /* revalidação da tela também é navegação */
+  return p;
+}
 function comCache(chave, buscar, seq) {
   const e = state.cache.get(chave);
+  if (e) e.buscar = buscar;
   if (e && e.dados !== undefined) {
     if (Date.now() - e.em > CACHE_FRESCO_MS) {
-      if (!e.promessa) {
-        let p;
-        p = buscar().then(d => {
-          /* só vale se a entrada ainda for esta: escrita a meio deita a
-             promessa fora e a resposta velha não pisa o dado local */
-          if (state.cache.get(chave) !== e || e.promessa !== p) return false;
-          state.cache.set(chave, { dados: d, em: Date.now() }); return true;
-        }).catch(() => { if (e.promessa === p) e.promessa = null; return false; });
-        e.promessa = p;
-        if (seq) chamadaNavegacao(p);   /* revalidação da tela também é navegação */
-      }
-      /* mesmo com a revalidação já em voo de outra tela, ESTA redesenha
-         quando ela chegar (trocar para Fotos a meio não fica preso) */
-      if (seq) e.promessa.then(ok => { if (ok && atual(seq)) render(); });
+      const p = iniciarRevalidacao(chave, e, seq);
+      /* Igual: zero redesenho. Mudou mas a pessoa está a meio de busca/
+         campo/seleção/formulário: também zero agora (cache já novo). */
+      if (seq) p.then(r => {
+        if (r.ok && r.mudou && atual(seq) && !_atualizacaoManual) {
+          if (telaOcupada()) _cachePorAplicar.add(chave); else render();
+        }
+      });
     }
     return Promise.resolve(e.dados);
   }
   if (e && e.promessa) return seq ? chamadaNavegacao(e.promessa) : e.promessa;
-  const entrada = {};
+  const entrada = { buscar: buscar };
   entrada.promessa = buscar().then(d => {
     if (state.cache.get(chave) === entrada)
-      state.cache.set(chave, { dados: d, em: Date.now() });
+      state.cache.set(chave, { dados: d, em: Date.now(), buscar: buscar });
     return d;
   }, erro => {
     if (state.cache.get(chave) === entrada) state.cache.delete(chave);
@@ -2207,6 +2266,47 @@ function comCache(chave, buscar, seq) {
   });
   state.cache.set(chave, entrada);
   return seq ? chamadaNavegacao(entrada.promessa) : entrada.promessa;
+}
+function botaoAtualizar() {
+  return "<div class=\"atualizar-linha\"><button class=\"pill\" data-action=\"atualizar-tela\">↻ " +
+    esc(H("atualizar")) + "</button><span class=\"atualizar-estado\" id=\"atualizar-estado\" role=\"status\"></span></div>";
+}
+function chavesTelaAtual() {
+  const v = state.view;
+  if (v.name === "hoje") return ["fichas:" + JSON.stringify({ date: isoLocal() })];
+  if (v.name === "obras" || v.name === "arquivadas") return ["obras"];
+  if (v.name === "lideres") return ["lideres"];
+  if (v.name === "obra") return v.tab === "dados" ? ["obras"]
+    : ["fichas:" + JSON.stringify({ obraId: v.id, month: v.month || mesAtual() })];
+  if (v.name === "lider") return ["fichas:" + JSON.stringify(v.mode === "all"
+    ? { leaderUserId: v.id } : { leaderUserId: v.id, month: v.month || mesAtual() })];
+  return [];
+}
+async function atualizarTela(botao) {
+  const entradas = chavesTelaAtual().map(chave => [chave, state.cache.get(chave)])
+    .filter(x => x[1] && x[1].dados !== undefined && x[1].buscar);
+  if (!entradas.length) return render();
+  const estado = $("atualizar-estado"), busca = $("busca") ? $("busca").value : "";
+  botao.disabled = true; botao.textContent = "↻ " + H("atualizando");
+  if (estado) estado.textContent = "";
+  _atualizacaoManual++;   /* tela atual fica visível; fundo não redesenha a meio */
+  let resultados;
+  try { resultados = await Promise.all(entradas.map(x => iniciarRevalidacao(x[0], x[1]))); }
+  finally { _atualizacaoManual--; }
+  if (!botao.isConnected) return;   /* saiu da tela a meio: cache fica, nada pisa a nova */
+  const pendente = entradas.some(x => _cachePorAplicar.has(x[0]));
+  if (resultados.some(r => !r.ok) || (!resultados.some(r => r.mudou) && !pendente)) {
+    botao.disabled = false; botao.textContent = "↻ " + H("atualizar");
+    if (estado) estado.textContent = H(resultados.some(r => !r.ok)
+      ? "atualizarFalhou" : "atualizado");
+    return;   /* falha mantém o dado velho; igual não redesenha */
+  }
+  entradas.forEach(x => _cachePorAplicar.delete(x[0]));
+  await render();   /* explícito aplica, mesmo com busca/seleção */
+  if (busca && $("busca")) {
+    $("busca").value = busca;
+    $("busca").dispatchEvent(new Event("input", { bubbles: true }));
+  }
 }
 function carregarObras(status, seq) {
   /* uma lista só (ativas + arquivadas): cada tela filtra aqui, sem nova viagem */
@@ -2242,29 +2342,44 @@ function buscarLideresObras(faltam) {
 }
 function completarLideresObras(obras, seq) {
   /* retrato do aparelho com bootstrap a caminho: nenhuma viagem paralela;
-     quando o servidor confirma, a tela redesenha e só aí se completa */
+     quando o servidor confirma, a tela redesenha e só aí se completa.
+     Campo presente do servidor é autoridade: essas obras nunca correm o
+     resumo de 500, nem com "" (sem ficha visível = sem pílula). */
   if (aparelhoQuando && !validadoServidor) return;
-  /* Adiado ~600ms: a lista resumida (até 500) é fundo e não pode competir
-     com o toque imediato de quem já sabe a obra. Se a tela mudou nesse
-     meio-tempo, não sai viagem nenhuma — a tela nova pede o que precisar. */
-  setTimeout(async () => {
-    if (_mesAdiantado) await _mesAdiantado;   /* mes primeiro; resumo so se ainda faltar */
-    if (!atual(seq)) return;
-    const faltam = obras.filter(w => w.fichaCount > 0 && !nomeLiderObra(w));
-    if (!faltam.length) return;
-    buscarLideresObras(faltam).then(() => {
+  const velhas = obras.filter(w => !w.liderServidorPresente);
+  if (!velhas.some(w => w.fichaCount > 0 && !nomeLiderObra(w))) return;
+  const pintar = () => document.querySelectorAll('[data-action="obra"]').forEach(cartao => {
+    const w = obras.find(x => x.id === cartao.dataset.id);
+    const pilula = cartao.querySelector(".lider-obra");
+    if (!w || !pilula) return;
+    const nome = nomeLiderObra(w);
+    pilula.textContent = nome;
+    pilula.hidden = !nome;
+    cartao.dataset.s = (w.name + " " + w.address + " " + nome).toLowerCase();
+  });
+  const correr = async jaEsperou => {
+    if (_mesAdiantado) {
+      await _mesAdiantado;   /* mês primeiro, SEM os 600ms neste caminho */
       if (!atual(seq)) return;
-      document.querySelectorAll('[data-action="obra"]').forEach(cartao => {
-        const w = obras.find(x => x.id === cartao.dataset.id);
-        const pilula = cartao.querySelector(".lider-obra");
-        if (!w || !pilula) return;
-        const nome = nomeLiderObra(w);
-        pilula.textContent = nome;
-        pilula.hidden = !nome;
-        cartao.dataset.s = (w.name + " " + w.address + " " + nome).toLowerCase();
-      });
-    });
-  }, 600);
+      pintar();   /* bug Ebina: mês resolvia tudo e o return deixava sem nome */
+    }
+    if (!atual(seq)) return;
+    let faltam = velhas.filter(w => w.fichaCount > 0 && !nomeLiderObra(w));
+    if (!faltam.length) return;
+    if (!jaEsperou) {
+      /* mes sem espera; resumo 500 continua fundo adiado e morre se sair */
+      await new Promise(r => setTimeout(r, 600));
+      if (!atual(seq)) return;
+      faltam = velhas.filter(w => w.fichaCount > 0 && !nomeLiderObra(w));
+      if (!faltam.length) return;
+    }
+    await buscarLideresObras(faltam);
+    if (atual(seq)) pintar();
+  };
+  /* Com mês em voo/resolvido corre já. Sem mês, o resumo continua fundo
+     adiado 600ms para não competir com o toque imediato. */
+  if (_mesAdiantado) correr().catch(() => {});
+  else setTimeout(() => { if (atual(seq)) correr(true).catch(() => {}); }, 600);
 }
 function carregarLideres(seq) {
   return comCache("lideres", async () =>
@@ -2303,7 +2418,7 @@ function carregarFichasDireto(payload, seq) {
     registrarListaRetrato(payload, todas);
     return todas.map(normFicha).filter(f => f.id)
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  }, seq);
+  }, seq).then(fichas => { agendarListaRetratoFresca(payload, fichas); return fichas; });
 }
 let _mesAdiantado = null, _mesAdiantadoChave = "";
 /* Obra/lider do mes corrente (Max, 2026-12-15: Ebina presa em Carregando):
@@ -2439,7 +2554,10 @@ async function correrMiniaturas(trabalho) {
         thumbsEmLote = false;
         return miniaturasUmaAUma(faltam.slice(i - tamanho), trabalho);
       }
-      soltarMiniaturas(lote);   /* rede: sem martelar foto a foto */
+      if (trabalho.albumGrande) {   /* 1o erro de rede para a rodada do album */
+        soltarMiniaturas(faltam.slice(i - tamanho)); return;
+      }
+      soltarMiniaturas(lote);   /* ficha normal: como antes, sem foto a foto */
     }
   }
 }
@@ -2455,6 +2573,32 @@ function bombearMiniaturas() {
     bombearMiniaturas();
   });
 }
+let _miniaturasAdiadas = null, _observadorMiniaturas = null, _timerMiniaturasVista = null;
+const _miniaturasPorVista = new Map();
+function observarMiniaturasAdiadas() {
+  if (_observadorMiniaturas) _observadorMiniaturas.disconnect();
+  const g = $("grade-fotos");
+  if (!g || !_miniaturasAdiadas || typeof IntersectionObserver === "undefined") return;
+  if (!_observadorMiniaturas) _observadorMiniaturas = new IntersectionObserver(entradas => {
+    if (!_miniaturasAdiadas) return;
+    const seq = _miniaturasAdiadas.seq;
+    entradas.filter(en => en.isIntersecting).forEach(en => {
+      const foto = _miniaturasAdiadas.fotos.get(en.target.dataset.id || "");
+      if (foto) { _miniaturasAdiadas.fotos.delete(foto.id); _miniaturasPorVista.set(foto.id, foto); }
+    });
+    if (!_miniaturasPorVista.size || _timerMiniaturasVista) return;
+    /* Agrupar a rolagem curta numa rodada so, nao uma viagem por celula. */
+    _timerMiniaturasVista = setTimeout(() => {
+      _timerMiniaturasVista = null;
+      const fotos = [..._miniaturasPorVista.values()]; _miniaturasPorVista.clear();
+      if (fotos.length && (!seq || atual(seq)))
+        carregarMiniaturas(fotos, seq, { porVista: true, albumGrande: true });
+    }, 60);
+  }, { rootMargin: "1200px 0px" });
+  g.querySelectorAll(".ph[data-id]").forEach(el => {
+    if (_miniaturasAdiadas.fotos.has(el.dataset.id)) _observadorMiniaturas.observe(el);
+  });
+}
 function carregarMiniaturas(fotos, seq, opcoes) {
   /* Sem bloquear a tela: texto e botões já estão de pé e as miniaturas
      entram quando chegam. Cache do aparelho/inline já entraram em
@@ -2464,6 +2608,19 @@ function carregarMiniaturas(fotos, seq, opcoes) {
   opcoes = opcoes || {};
   if (!opcoes.antecipada && fotos.some(x => !x.thumb))
     cancelarTrabalhos(t => t.prioridade >= 2);
+  if (!opcoes.antecipada && !opcoes.porVista) {
+    /* Album grande (sem fichaId): primeiras 24 celulas ja, resto so por
+       vista com margem larga. Ficha normal, mesmo grande, igual a antes.
+       Sem IntersectionObserver nao se esconde nada: caminho de sempre. */
+    if (fotos.length > 24 && !(state.selecao && state.selecao.fichaId) &&
+        typeof IntersectionObserver !== "undefined") {
+      opcoes.albumGrande = true;
+      _miniaturasAdiadas = { seq: seq, fotos: new Map(fotos.slice(24)
+        .filter(x => x.id && !x.thumb && !_miniaturasPedidas.has(x.id)).map(x => [x.id, x])) };
+      fotos = fotos.slice(0, 24);
+      observarMiniaturasAdiadas();
+    } else { _miniaturasAdiadas = null; observarMiniaturasAdiadas(); }
+  }
   const vistos = new Set();
   const faltam = fotos.filter(x => x.id && !x.thumb && !_miniaturasApagadas.has(x.id) &&
     !_miniaturasPedidas.has(x.id) && !vistos.has(x.id) && vistos.add(x.id));
@@ -2471,7 +2628,7 @@ function carregarMiniaturas(fotos, seq, opcoes) {
   faltam.forEach(x => _miniaturasPedidas.add(x.id));
   _miniaturasPendentes++;
   _filaMiniaturas.push({ fotos: faltam, seq: seq, antecipada: !!opcoes.antecipada,
-    ordem: ++_ordemMiniatura });
+    albumGrande: !!opcoes.albumGrande, ordem: ++_ordemMiniatura });
   bombearMiniaturas();
   return fotos;
 }
@@ -2542,7 +2699,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    escrever (ficha, obra, arquivar) espera sempre o servidor; recusa,
    pendente/bloqueado ou outra pessoa apagam o cache na hora. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-15.3";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-15.4";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -2590,7 +2747,8 @@ async function guardarCacheLocal(obras) {
       role: String(state.me.role || ""), status: "aprovado", idHash: idHash },
     capabilities: caps,
     obras: (obras || []).filter(w => w.status === "active")
-      .map(w => ({ obraId: w.id, nome: w.name, endereco: w.address, status: "ativa" })),
+      .map(w => Object.assign({ obraId: w.id, nome: w.name, endereco: w.address, status: "ativa" },
+        w.liderServidorPresente ? { lastLeaderName: String(w.liderServidor || "") } : {})),
     data: isoLocal()
   };
   if (aberturaBruta) {
@@ -2670,6 +2828,26 @@ function registrarListaRetrato(payload, brutas) {
   guardarCacheLocal((state.cache.get("obras") || {}).dados ||
     [...state.works.values()]).catch(() => {});
 }
+const _listasRetratoAgendadas = new Set();
+function agendarListaRetratoFresca(payload, fichas) {
+  /* Mes adiantado semeou obra/lider mas nunca virava retrato: so ao ABRIR
+     uma lista fresca do servidor ela entra (sem fotos, mesmos tetos em
+     guardarCacheLocal), em idle, sem segurar a tela. Retrato velho ou
+     invalidado nao se regrava como fresco. */
+  const chave = "fichas:" + JSON.stringify(payload), e = state.cache.get(chave);
+  if (!e || e.retratoSemFotos || !e.em || Date.now() - e.em > CACHE_FRESCO_MS ||
+      payload.month !== mesAtual() || !(payload.obraId || payload.leaderUserId)) return;
+  const marca = chave + "@" + e.em;
+  if (_listasRetratoAgendadas.has(marca)) return;
+  _listasRetratoAgendadas.add(marca);
+  const correr = () => registrarListaRetrato(payload, (fichas || []).map(f => ({
+    fichaId: f.id, obraId: f.workId, obraNome: f.workName, autorUserId: f.leaderId,
+    autorNome: f.leaderName, liderTexto: f.leaderName, data: f.date,
+    dinheiroIenes: f.money, dados: f.fields, photoCount: f.photoCount,
+    lineSent: f.lineSent, emailSent: f.emailSent, createdAt: f.createdAt })));
+  if (window.requestIdleCallback) requestIdleCallback(correr, { timeout: 1000 });
+  else setTimeout(correr, 0);
+}
 function semearListasRetrato(c) {
   const ja = listasRetrato;   /* semeado depois da 1ª pintura: não pisa navegação já começada */
   listasRetrato = (Array.isArray(c.listas) ? c.listas : []).filter(x => {
@@ -2709,7 +2887,7 @@ function aplicarAbertura(d, dia) {
   if (Array.isArray(d.obras) || Array.isArray(d.leaders) || (d.hoje && Array.isArray(d.hoje.fichas))) {
     aberturaBruta = { quando: Date.now(), dia: dia };
     if (Array.isArray(d.obras)) aberturaBruta.obras = d.obras.map(w =>
-      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate"]));
+      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate","lastLeaderName"]));
     if (Array.isArray(d.leaders)) aberturaBruta.lideres = d.leaders.map(l =>
       soCampos(l, ["userId","displayName","fichaCount","workCount","photoCount","lastDate"]));
     if (d.hoje && Array.isArray(d.hoje.fichas)) aberturaBruta.hoje = d.hoje.fichas.map(f =>
@@ -2991,7 +3169,7 @@ function conteudoGrade() {
 function atualizarGrade() {
   const g = $("grade-fotos"); if (!g) return;
   g.innerHTML = conteudoGrade();
-  observarGrade();   /* disconnect + células novas: nunca acumula observers */
+  observarGrade(); observarMiniaturasAdiadas();   /* disconnect + células novas: nunca acumula observers */
 }
 function seletorMes(m) {
   return "<div class=\"month\"><h2>" + esc(mesRotulo(m)) + "</h2><div>" +
@@ -3082,7 +3260,7 @@ async function telaHoje(seq) {
   const total = fichas.reduce((a, f) => a + numero(f.money), 0);
   const i = indiceDia(dia);
   casca(H("appTitle"), H("dentroLine"),
-    abas("hoje") +
+    abas("hoje") + botaoAtualizar() +
     "<div class=\"money\"><small>" + esc(H("dinheiroAmanha")) + "</small><b>" + esc(yen(total)) + "</b>" +
     "<span class=\"mut\">" + esc(H("fichasHoje", { n: fichas.length })) +
     "</span></div><h2>" + esc(H("hoje")) + " — " +
@@ -3101,7 +3279,7 @@ async function telaObras(v, seq) {
   if (!atual(seq)) return;
   obras.forEach(nomeLiderObra);
   casca(H(arq ? "arquivadas" : "obras"), H(arq ? "nadaApagado" : "soAtivas"),
-    (arq ? "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("obras")) + "</button>" : abas("obras")) +
+    (arq ? "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("obras")) + "</button>" : abas("obras")) + botaoAtualizar() +
     "<input class=\"search\" id=\"busca\" type=\"search\" placeholder=\"" + esc(H("buscarObra")) + "\" aria-label=\"" + esc(H("buscarObra")) + "\">" +
     "<div>" + (obras.map(w =>
       "<button class=\"card item\" data-s=\"" + esc((w.name + " " + w.address + " " + w.leaderName).toLowerCase()) +
@@ -3120,8 +3298,8 @@ async function telaObras(v, seq) {
           "<label for=\"obra-endereco\">" + esc(H("endereco")) + "</label><input id=\"obra-endereco\">" +
           "<button class=\"green\" data-action=\"criar-obra\">" + esc(H("criarObra")) + "</button>" : "")));
   ligarBusca();
+  adiantarMesAtual();   /* mês já, para as pílulas velhas não esperarem 600ms */
   completarLideresObras(obras, seq);
-  adiantarMesAtual();
 }
 async function telaObra(v, seq) {
   let w = state.works.get(v.id);
@@ -3138,7 +3316,7 @@ async function telaObra(v, seq) {
     if (v.tab === "dados")
       /* Dados não espera fichas nenhumas: é tudo o que já está em mãos */
       corpo = "<h2>" + esc(H("dados")) + "</h2><div class=\"kv\">" +
-        [[H("obra"), w.name], [H("endereco"), w.address || "—"], [H("lider"), w.leaderName || "—"],
+        [[H("obra"), w.name], [H("endereco"), w.address || "—"], [H("lider"), nomeLiderObra(w) || "—"],
          [H("situacao"), H(w.status === "active" ? "ativa" : "arquivada")]]
           .map(x => "<div><small>" + esc(x[0]) + "</small><b>" + esc(x[1]) + "</b></div>").join("") + "</div>";
     else if (!fichas) corpo = contagensConhecidas(w.fichaCount, w.photoCount) + listaEsperando(erro);
@@ -3155,7 +3333,7 @@ async function telaObra(v, seq) {
       "<div class=\"tabs\">" + [["fichas", H("fichas")], ["fotos", H("fotos")], ["dados", H("dados")]]
         .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
           "\" data-action=\"obra-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
-      "</div>" + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
+      "</div>" + (fichas || v.tab === "dados" ? botaoAtualizar() : "") + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
       (w.status === "active" && pode("saveFicha")
         ? "<button class=\"green\" data-action=\"nova-obra\" data-id=\"" + esc(w.id) + "\">" + esc(H("fichaFotosHoje")) + "</button>" : "") +
       (podeArquivar
@@ -3179,7 +3357,7 @@ async function telaLideres(seq) {
   if (!jaEmCache("lideres")) carregando(H("lideres"));
   const lideres = await carregarLideres(seq);
   if (!atual(seq)) return;
-  casca(H("historicoLideres"), H("toqueNome"), abas("lideres") +
+  casca(H("historicoLideres"), H("toqueNome"), abas("lideres") + botaoAtualizar() +
     "<input class=\"search busca-grande\" id=\"busca\" type=\"search\" placeholder=\"🔎 " + esc(H("buscarPessoa")) + "\" aria-label=\"" + esc(H("buscarPessoa")) + "\"><div>" +
     (lideres.map(l =>
       "<button class=\"card item lider-card\" data-s=\"" + esc(l.name.toLowerCase()) +
@@ -3214,7 +3392,7 @@ async function telaLider(v, seq) {
     "<div class=\"tabs\">" + [["fichas", H("fichas")], ["fotos", H("fotos")]]
       .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
         "\" data-action=\"lider-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
-    "</div>" +
+    "</div>" + (fichas ? botaoAtualizar() : "") +
     (!fichas ? listaEsperando(erro)
       : v.tab === "fotos" ? gradeFotos(fichas.flatMap(f => f.photos), fichas.some(f => f.photoCount > f.photos.length))
       : fichas.length ? fichas.map(f => cartaoFicha(f, false)).join("")
@@ -3701,6 +3879,65 @@ function buscarTokenFoto(p) {
   state.fotoTokenBuscas.set(p.id, promessa);
   return promessa;
 }
+async function fotoCheiaRede(p) {
+  const d = await api("getPhoto", { photoId: p.id, variant: "full" }, { timeoutMs: 90000 });
+  const blob = base64ParaBlob(d.base64, d.mime || "image/jpeg");
+  return porFotoCheia(p, new File([blob], nomeFoto(p), { type: "image/jpeg" }));
+}
+function buscarFotosSelecionadas(fotos) {
+  /* Varias frias de uma vez (Selecionar tudo): IndexedDB primeiro, depois
+     getPhotos nos tetos existentes (<=10/8MiB), omitida tenta individual.
+     Uma so fria nova continua individual, como o toque unico. As promessas
+     entram JA em fotoBuscas: contador Enviar/Salvar e botoes travados nao
+     mudam de semantica. */
+  fotos.filter(x => state.fotoBuscas.has(x.id))
+    .forEach(x => buscarFotoCheia(x, 1).catch(() => {}));   /* promove fila de fundo */
+  const frias = fotos.filter(x => !state.fotoFiles.has(x.id) && !state.fotoBuscas.has(x.id));
+  if (frias.length < 2 || !state.capabilities || state.capabilities.canBatchPhotos !== true) {
+    frias.forEach(x => buscarFotoCheia(x, 1).catch(() => {})); return;
+  }
+  const esperas = new Map();
+  frias.forEach(x => {
+    _fotoSemPrefetch.delete(x.id);
+    let ok, erro; const base = new Promise((o, e) => { ok = o; erro = e; });
+    let promessa;
+    promessa = base.catch(e => { _fotoSemPrefetch.add(x.id); throw e; }).finally(() => {
+      if (state.fotoBuscas.get(x.id) !== promessa) return;
+      state.fotoBuscas.delete(x.id);
+      if (state.selecao && state.selecao.ativa && state.selecao.ids.has(x.id)) atualizarGrade();
+    });
+    promessa.catch(() => {});
+    esperas.set(x.id, { ok: ok, erro: erro });
+    state.fotoBuscas.set(x.id, promessa);
+  });
+  (async () => {
+    const rede = [];
+    await Promise.all(frias.map(async x => {
+      const guardada = window.indexedDB ? await fotoCheiaGuardada(x) : null;
+      if (guardada && !_miniaturasApagadas.has(x.id)) {
+        state.fotoFiles.set(x.id, guardada); esperas.get(x.id).ok(guardada);
+      } else rede.push(x);
+    }));
+    const individuais = rede.filter(x => (numero(x.sizeBytes) || 0) > 8 * 1024 * 1024);
+    const emLote = rede.filter(x => !individuais.includes(x));
+    const sozinha = x => comLimite(() => fotoCheiaRede(x), 1, "full:" + x.id)
+      .then(f => esperas.get(x.id).ok(f), e => esperas.get(x.id).erro(e));
+    await Promise.all(individuais.map(sozinha).concat(lotesCheias(emLote).map(async lote => {
+      let d = null;
+      try { d = await comLimite(() => api("getPhotos", { photoIds: lote.map(x => x.id) },
+        { timeoutMs: 120000 }), 1, "lote-sel:" + (++_ordemLote)); } catch (_) {}
+      const omitidas = [];
+      lote.forEach(x => {
+        const b64 = d && (d.photos || {})[x.id];
+        if (typeof b64 === "string" && b64)
+          esperas.get(x.id).ok(porFotoCheia(x,
+            new File([base64ParaBlob(b64, "image/jpeg")], nomeFoto(x), { type: "image/jpeg" })));
+        else omitidas.push(x);
+      });
+      await Promise.all(omitidas.map(sozinha));
+    })));
+  })().catch(() => {});
+}
 function adiantarFoto(p) {
   /* Direto: a foto cheia. Sem folha no LINE: o resgate da página de fora.
      Nos dois casos começa ao marcar/abrir, nunca só no toque final. */
@@ -3708,7 +3945,9 @@ function adiantarFoto(p) {
 }
 function adiantarFotos() {
   if (!state.selecao) return;
-  state.selecao.fotos.filter(p => state.selecao.ids.has(p.id)).forEach(adiantarFoto);
+  const fotos = state.selecao.fotos.filter(p => state.selecao.ids.has(p.id));
+  if (compartilhaArquivos()) buscarFotosSelecionadas(fotos);
+  else fotos.forEach(adiantarFoto);   /* tokens de fora: caminho de sempre */
 }
 /* Pré-busca das CHEIAS (a mesma 2048px do cliente, sem versão média nem
    miniatura maior) só do que está na tela ou a ~2 fileiras dela. Miniatura
@@ -4151,6 +4390,7 @@ function envioNovo() {
 let envio = envioNovo();
 
 function aplicarIdentidade() {
+  if (envio.editandoId && envio.liderOriginal) return aplicarAutorEdicao(envio.liderOriginal);
   const nome = String((state.me && state.me.displayName) || "");
   const caixa = $("pessoa-nome");
   if (caixa) { caixa.textContent = nome;
@@ -4223,7 +4463,7 @@ function preencherObrasNova(obras, escolhido) {
    (campos, fotos, obra nova escrita) é tocado. Só a obra escolhida que
    sumiu ou foi arquivada sai, com aviso na tela. */
 function atualizarNovaValidada(obras) {
-  if (envio.fichaId) return;
+  if (envio.fichaId || envio.editandoId) return;   /* edicao: autor/obra/campos nao se tocam */
   const escolha = $("obra-escolha").value, aviso = $("obra-aviso");
   const ficou = preencherObrasNova(obras.filter(w => w.status === "active"), escolha);
   if (escolha && ficou !== escolha) {
@@ -4235,33 +4475,94 @@ function atualizarNovaValidada(obras) {
   } else if (!aviso.dataset.erroChave) aviso.hidden = true;
   aplicarIdentidade(); sincronizarObra();
 }
+function tituloNova(editar) {
+  const t = document.querySelector("#nova-wrap header h1");
+  if (t) { t.dataset.h = editar ? "editarFicha" : "novaFicha"; t.textContent = H(t.dataset.h); }
+}
+function aplicarAutorEdicao(nome) {
+  const caixa = $("pessoa-nome");
+  if (caixa) { caixa.textContent = nome;
+    caixa.className = larguraNome(nome) > 32 ? "muito-longo" : larguraNome(nome) > 20 ? "longo" : ""; }
+  const campo = campoFicha("Líder"); if (campo) campo.value = nome;
+  return nome;
+}
+async function fichaFrescaEdicao(id) {
+  /* Editar NUNCA usa lista/retrato/cache: getFicha fresco do servidor, e
+     resposta incompleta e erro visivel, nao formulario em branco. */
+  const d = await chamadaNavegacao(api("getFicha", { fichaId: id }));
+  const bruta = (d && d.ficha) || {};
+  if (String(bruta.fichaId || "") !== id || !bruta.obraId ||
+      !bruta.dados || !Object.keys(bruta.dados).length)
+    throw new ErroApi(H("naoCarregar"), "FICHA_INCOMPLETA");
+  const f = normFicha(bruta);
+  state.cache.set("ficha:" + id, { dados: f, em: Date.now() });
+  return f;
+}
+function preencherEdicao(f, obras) {
+  envio._editandoPronto = true;
+  envio.liderOriginal = f.fields["Líder"] || f.leaderName;
+  let obra = state.works.get(f.workId);
+  if (!obra) {
+    obra = { id: f.workId, name: f.workName || f.fields["Nome da obra e endereço"] || H("obra"),
+      address: "", status: "active", leaderName: "", liderServidor: "",
+      photoCount: f.photoCount, fichaCount: 0, lastDate: f.date };
+    state.works.set(f.workId, obra);
+  }
+  preencherObrasNova(obras.some(w => w.id === f.workId) ? obras : obras.concat([obra]), f.workId);
+  const dados = Object.assign({}, f.fields);
+  if (!dados["Data"]) dados["Data"] = f.date;
+  document.querySelectorAll("#ficha input[name],#ficha textarea[name]").forEach(el => {
+    if (el.type !== "radio" && el.type !== "checkbox")
+      el.value = dados[el.name] === undefined ? "" : dados[el.name];
+  });
+  document.querySelectorAll("#ficha [data-campo]").forEach(g => {
+    const vals = String(dados[g.dataset.campo] || "").split(", ").filter(Boolean);
+    g.querySelectorAll("input").forEach(x => { x.checked = vals.includes(x.value); });
+  });
+  sincronizarObra();
+  if (dados["Nome da obra e endereço"])
+    campoFicha("Nome da obra e endereço").value = dados["Nome da obra e endereço"];
+  aplicarAutorEdicao(envio.liderOriginal);
+  tituloNova(true);
+  $("fotos-obra").hidden = true;   /* fotos existentes nao entram no envio: ficam */
+  $("send").textContent = H("salvarAlteracoes");
+  atualizarDia();
+}
 async function telaNova(v, seq) {
-  pararPrefetch();   /* quem lança ficha não disputa rede com fotos do histórico */
-  $("app").hidden = false; if (!(state.cache.get("obras") || {}).dados) carregando(H("novaFicha"));
+  pararPrefetch();   /* quem lanca ficha nao disputa rede com fotos do historico */
+  const precisaEditar = !!(v.editarId &&
+    (envio.editandoId !== v.editarId || !envio._editandoPronto));
+  if (precisaEditar) { $("nova-wrap").hidden = true; carregando(H("editarFicha")); }
+  else {
+    $("app").hidden = false;
+    if (!(state.cache.get("obras") || {}).dados && !envio._editandoPronto) carregando(H("novaFicha"));
+  }
   if (v.editarId && envio.editandoId !== v.editarId) { reiniciarNova(); envio.editandoId = v.editarId; }
   else if (!v.editarId && envio.editandoId) reiniciarNova();
-  else if (!state.novaPronta || envio.concluido) reiniciarNova();
-  let obras = [];
-  if (!envio.fichaId) obras = (await carregarObras("active", seq)).filter(w => w.status === "active");
-  if (!atual(seq)) return;
-  if (!envio.fichaId) {
-    preencherObrasNova(obras, v.workId || ""); /* genérica: nunca pré-escolhe */
-    sincronizarObra();
-  }
-  aplicarIdentidade();
-  if (envio.editandoId && !envio._editandoPronto) {
-    const f = await carregarFicha(envio.editandoId, seq); if (!atual(seq)) return;
-    envio._editandoPronto = true; envio.liderOriginal = f.fields["Líder"] || f.leaderName;
-    preencherObrasNova(obras.concat(state.works.get(f.workId) && !obras.some(w=>w.id===f.workId) ? [state.works.get(f.workId)] : []), f.workId);
-    document.querySelectorAll("#ficha input[name],#ficha textarea[name]").forEach(el => {
-      if (el.type !== "radio" && el.type !== "checkbox" && f.fields[el.name] !== undefined) el.value = f.fields[el.name]; });
-    document.querySelectorAll("#ficha [data-campo]").forEach(g => {
-      const vals = String(f.fields[g.dataset.campo] || "").split(", ").filter(Boolean);
-      g.querySelectorAll("input").forEach(x => { x.checked = vals.includes(x.value); }); });
-    sincronizarObra(); campoFicha("Líder").value = envio.liderOriginal;
-    $("pessoa-nome").textContent = envio.liderOriginal;
+  else if (!envio.editandoId && (!state.novaPronta || envio.concluido)) reiniciarNova();
+  if (envio.editandoId && envio._editandoPronto) {
+    /* ERRO 2026-12-15 (Shigeo/Ramis): um 2o render (revalidacao) corria o
+       generico preencherObrasNova("") + aplicarIdentidade() de quem edita
+       e saltava o preenchimento por ja estar pronto. Pronto = DOM intacto. */
+    tituloNova(true); aplicarAutorEdicao(envio.liderOriginal);
     $("fotos-obra").hidden = true; $("send").textContent = H("salvarAlteracoes");
-    atualizarDia();
+    $("app").hidden = true; $("nova-wrap").hidden = false; state.novaPronta = true;
+    return;
+  }
+  if (envio.editandoId) {
+    const [todas, f] = await Promise.all([
+      carregarObras("active", seq), fichaFrescaEdicao(envio.editandoId)]);
+    if (!atual(seq)) return;
+    preencherEdicao(f, todas.filter(w => w.status === "active"));
+  } else {
+    let obras = [];
+    if (!envio.fichaId) obras = (await carregarObras("active", seq)).filter(w => w.status === "active");
+    if (!atual(seq)) return;
+    if (!envio.fichaId) {
+      preencherObrasNova(obras, v.workId || ""); /* generica: nunca pre-escolhe */
+      sincronizarObra();
+    }
+    tituloNova(false); aplicarIdentidade();
   }
   $("app").hidden = true; $("nova-wrap").hidden = false;
   window.scrollTo(0, 0);
@@ -4273,7 +4574,7 @@ function reiniciarNova() {
   const form = $("ficha"); form.reset();
   document.querySelectorAll("#nova-wrap input,#nova-wrap textarea,#nova-wrap select,#nova-wrap button")
     .forEach(e => { e.disabled = false; });
-  $("data").value = isoLocal(); aplicarIdioma(idioma); aplicarIdentidade();
+  $("data").value = isoLocal(); tituloNova(false); aplicarIdioma(idioma); aplicarIdentidade();
   $("status").textContent = "";
   $("foto-status").textContent = ""; $("foto-progresso").hidden = true;
   $("enviar-sem-fotos").hidden = true; $("voltar-historico").hidden = true;
@@ -4829,10 +5130,14 @@ document.addEventListener("click", async e => {
     else if (acao === "traduzir-ficha") await traduzirFicha(id);
     else if (acao === "aba") ir({ name: id }, { limpar: true, substituir: true });
     else if (acao === "voltar") voltar();
+    else if (acao === "atualizar-tela") await atualizarTela(botao);
     else if (acao === "tentar") render();
     else if (acao === "reiniciar") iniciar();
     else if (acao === "nova") ir({ name: "nova" });
-    else if (acao === "editar-ficha") ir({ name: "nova", editarId: id });
+    else if (acao === "editar-ficha") {
+      if (envio.editandoId === id) envio._editandoPronto = false;   /* reabrir = fresco */
+      ir({ name: "nova", editarId: id });
+    }
     else if (acao === "excluir-ficha") {
       if (!podeExcluirFicha()) { botao.remove(); alert(H("erro_FORBIDDEN")); return; }
       if (!confirm(H("excluirConf"))) return;
