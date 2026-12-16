@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-15.6</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-16.1</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -183,6 +183,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 <header><h1 data-h="novaFicha">Nova ficha</h1><div class="sub" data-h="novaSub">histórico · fotos da obra</div></header>
 <div id="nova-top">
 <button class="back" data-action="voltar">‹ <span data-h="voltar">Voltar</span></button>
+<p class="note" id="autor-por-aviso" role="status" hidden></p>
 <div id="obra-caixa">
 <h2><span data-h="escolhaObraTitulo">1. Escolha a obra</span> <span class="obrig">* <span data-h="obrigatorio">obrigatório</span></span></h2>
 <p class="mut" data-h="escolhaObraTexto">Obra que já existe: escolha na lista. Primeira vez: toque em “+ Obra nova”, escreva nome e endereço uma vez — ela fica registrada ao enviar.</p>
@@ -651,7 +652,8 @@ erro_FORBIDDEN:"Você não tem permissão para isto.",erro_NOT_FOUND:"Não encon
 erro_WORK_ARCHIVED:"Obra arquivada; peça ao escritório para restaurar.",
 erro_NO_PHOTOS:"Nenhuma foto nesse escopo.",erro_DOWNLOAD_EXPIRED:"Este download já foi usado ou venceu. Exporte de novo pelo LINE.",
 erro_INTERNAL:"Erro no servidor.",erro_NOT_CONFIGURED:"O servidor ainda não está configurado.",
-erro_TOO_LARGE:"Pedido grande demais.",erro_EXPORT_TOO_LARGE:"Exportação grande demais."},
+erro_TOO_LARGE:"Pedido grande demais.",erro_EXPORT_TOO_LARGE:"Exportação grande demais.",
+lancarPor:"+ Lançar ficha por {x}",lancandoPor:"Lançamento por funcionário — autor: {x}. Sem mensagem no grupo e sem e-mail.",lancarPorFuncionario:"Lançar por funcionário",escolhaFuncionario:"— Escolha o funcionário —"},
 
 ja:{meses:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
 idioma:"言語",appTitle:"班長の日報",historico:"履歴",carregando:"読み込み中…",
@@ -781,7 +783,8 @@ erro_FORBIDDEN:"これをする許可がありません。",erro_NOT_FOUND:"見�
 erro_WORK_ARCHIVED:"終了した現場です。事務所に戻すよう頼んでください。",
 erro_NO_PHOTOS:"その範囲に写真はありません。",erro_DOWNLOAD_EXPIRED:"このダウンロードは使用済みか期限切れです。LINEからもう一度書き出してください。",
 erro_INTERNAL:"サーバーのエラー。",erro_NOT_CONFIGURED:"サーバーはまだ設定されていません。",
-erro_TOO_LARGE:"リクエストが大きすぎます。",erro_EXPORT_TOO_LARGE:"書き出しが大きすぎます。"},
+erro_TOO_LARGE:"リクエストが大きすぎます。",erro_EXPORT_TOO_LARGE:"書き出しが大きすぎます。",
+lancarPor:"+ {x}の日報を入力",lancandoPor:"代理入力 — 作成者: {x}。グループにもメールにも送信しません。",lancarPorFuncionario:"従業員の日報を代理入力",escolhaFuncionario:"— 従業員を選んでください —"},
 
 id:{meses:["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"],
 idioma:"Bahasa",appTitle:"Laporan ketua tim",historico:"riwayat",carregando:"Memuat…",
@@ -912,7 +915,8 @@ erro_FORBIDDEN:"Anda tidak punya izin untuk ini.",erro_NOT_FOUND:"Tidak ditemuka
 erro_WORK_ARCHIVED:"Lokasi sudah selesai; minta kantor mengembalikannya.",
 erro_NO_PHOTOS:"Tidak ada foto di lingkup itu.",erro_DOWNLOAD_EXPIRED:"Unduhan ini sudah dipakai atau habis. Ekspor lagi lewat LINE.",
 erro_INTERNAL:"Kesalahan server.",erro_NOT_CONFIGURED:"Server belum diatur.",
-erro_TOO_LARGE:"Permintaan terlalu besar.",erro_EXPORT_TOO_LARGE:"Ekspor terlalu besar."},
+erro_TOO_LARGE:"Permintaan terlalu besar.",erro_EXPORT_TOO_LARGE:"Ekspor terlalu besar.",
+lancarPor:"+ Isi laporan untuk {x}",lancandoPor:"Mengisi untuk karyawan — penulis: {x}. Tanpa pesan grup dan tanpa email.",lancarPorFuncionario:"Isi untuk karyawan",escolhaFuncionario:"— Pilih karyawan —"},
 
 si:{meses:["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"],
 idioma:"භාෂාව",appTitle:"කණ්ඩායම් නායකයන්ගේ වාර්තා",historico:"ඉතිහාසය",carregando:"පූරණය වෙමින්…",
@@ -1043,7 +1047,8 @@ erro_FORBIDDEN:"මෙයට ඔබට අවසර නැත.",erro_NOT_FOUND:"
 erro_WORK_ARCHIVED:"වැඩබිම අවසන් කර ඇත; ආපසු ගන්න කාර්යාලයෙන් අහන්න.",
 erro_NO_PHOTOS:"එම පරාසයේ ඡායාරූපයක් නැත.",erro_DOWNLOAD_EXPIRED:"මේ බාගත කිරීම දැනටමත් භාවිතා කර ඇත නැත්නම් කල් ඉකුත් වී ඇත. LINE හරහා නැවත අපනයනය කරන්න.",
 erro_INTERNAL:"සේවාදායක දෝෂය.",erro_NOT_CONFIGURED:"සේවාදායකය තවම සකසා නැත.",
-erro_TOO_LARGE:"ඉල්ලීම බොහෝ විශාලයි.",erro_EXPORT_TOO_LARGE:"අපනයනය බොහෝ විශාලයි."},
+erro_TOO_LARGE:"ඉල්ලීම බොහෝ විශාලයි.",erro_EXPORT_TOO_LARGE:"අපනයනය බොහෝ විශාලයි.",
+lancarPor:"+ {x} වෙනුවෙන් වාර්තාව දාන්න",lancandoPor:"සේවකයා වෙනුවෙන් — කතෘ: {x}. කණ්ඩායමට පණිවිඩයක් හෝ විද්‍යුත් තැපෑලක් නැත.",lancarPorFuncionario:"සේවකයා වෙනුවෙන් දාන්න",escolhaFuncionario:"— සේවකයා තෝරන්න —"},
 
 ta:{meses:["ஜனவரி","பிப்ரவரி","மார்ச்","ஏப்ரல்","மே","ஜூன்","ஜூலை","ஆகஸ்ட்","செப்டம்பர்","அக்டோபர்","நவம்பர்","டிசம்பர்"],
 idioma:"மொழி",appTitle:"குழுத் தலைவர்களின் அறிக்கைகள்",historico:"வரலாறு",carregando:"ஏற்றுகிறது…",
@@ -1174,7 +1179,8 @@ erro_FORBIDDEN:"இதற்கு உங்களுக்கு அனும�
 erro_WORK_ARCHIVED:"இடம் முடிந்தது; திருப்ப அலுவலகத்திடம் கேட்கவும்.",
 erro_NO_PHOTOS:"அந்த வரம்பில் புகைப்படம் இல்லை.",erro_DOWNLOAD_EXPIRED:"இந்தப் பதிவிறக்கம் ஏற்கனவே பயன்படுத்தப்பட்டது அல்லது காலாவதியானது. LINE வழியாக மீண்டும் ஏற்றுமதி செய்யவும்.",
 erro_INTERNAL:"சர்வர் பிழை.",erro_NOT_CONFIGURED:"சர்வர் இன்னும் அமைக்கப்படவில்லை.",
-erro_TOO_LARGE:"கோரிக்கை மிகப் பெரியது.",erro_EXPORT_TOO_LARGE:"ஏற்றுமதி மிகப் பெரியது."},en:{meses:["January","February","March","April","May","June","July","August","September","October","November","December"],
+erro_TOO_LARGE:"கோரிக்கை மிகப் பெரியது.",erro_EXPORT_TOO_LARGE:"ஏற்றுமதி மிகப் பெரியது.",
+lancarPor:"+ {x} சார்பாக அறிக்கை போடு",lancandoPor:"பணியாளர் சார்பாக — ஆசிரியர்: {x}. குழுவுக்கு செய்தியும் இல்லை, மின்னஞ்சலும் இல்லை.",lancarPorFuncionario:"பணியாளர் சார்பாக போடு",escolhaFuncionario:"— பணியாளரைத் தேர்ந்தெடு —"},en:{meses:["January","February","March","April","May","June","July","August","September","October","November","December"],
 idioma:"Language",appTitle:"Team leader reports",historico:"history",carregando:"Loading…",
 novaFicha:"New report",hoje:"Today",obras:"Jobs",lideres:"Leaders",voltar:"Back",
 dentroLine:"inside LINE",dinheiroAmanha:"MONEY FOR TOMORROW",fichasHoje:"{n} reports today",
@@ -1302,7 +1308,8 @@ erro_FORBIDDEN:"You do not have permission for this.",erro_NOT_FOUND:"Not found 
 erro_WORK_ARCHIVED:"Job archived; ask the office to bring it back.",
 erro_NO_PHOTOS:"No photo in this part.",erro_DOWNLOAD_EXPIRED:"This download was already used or expired. Export again in LINE.",
 erro_INTERNAL:"Server error.",erro_NOT_CONFIGURED:"The server is not set up yet.",
-erro_TOO_LARGE:"Request too big.",erro_EXPORT_TOO_LARGE:"Export too big."}
+erro_TOO_LARGE:"Request too big.",erro_EXPORT_TOO_LARGE:"Export too big.",
+lancarPor:"+ Enter a report for {x}",lancandoPor:"Entering for an employee — author: {x}. No group message and no email.",lancarPorFuncionario:"Enter for an employee",escolhaFuncionario:"— Choose the employee —"}
 
 };
 function H(chave, vars) {
@@ -1340,6 +1347,7 @@ function aplicarIdioma(novo) {
   if (avisoObra && avisoObra.dataset.erroChave) avisoObra.textContent = "❌ " + H(avisoObra.dataset.erroChave);
   const tituloNova = document.querySelector("#nova-wrap header h1");
   if (tituloNova && tituloNova.dataset.h === "editarFicha") $("send").textContent = H("salvarAlteracoes");
+  try { mostrarAutorPor(); } catch (_) {}   /* envio ainda nao nasceu no arranque */
   atualizarDia();
 }
 document.querySelectorAll("[data-lang]").forEach(b =>
@@ -2724,7 +2732,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-15.6";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-16.1";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -2766,7 +2774,7 @@ async function guardarCacheLocal(obras) {
   if (!subHash || !state.me || state.me.status !== "aprovado") return;
   const idHash = state.me.userId ? await sha256(state.me.userId) : idHashCache;
   const caps = {};
-  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos", "canEditFichas"]
+  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos", "canEditFichas", "canSaveFichaFor"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
   const guardado = {
     versao: CACHE_LOCAL_VERSAO, subHash: subHash,
@@ -3202,6 +3210,29 @@ function podeEditarFicha(f) {
     !!(state.me.userId && f.leaderId && f.leaderId === state.me.userId);
 }
 function podeExcluirFicha() { return ehAdminAtual(); } /* so Max/admin (2026-12-15) */
+function caixaLancarPorObra(w) {
+  /* Da obra existente (Max, 2026-12-16): escolher o funcionario aqui abre a
+     ficha com ESTA obra pre-selecionada — nunca cria obra nova nem mexe no
+     nome/endereco cadastrados. Lista = lideres que o servidor ja mandou a
+     este admin; quem vale e o servidor, na hora de gravar. */
+  if (!podeLancarPor() || w.status !== "active") return "";
+  const pessoas = [...state.leaders.values()]
+    .filter(l => l.id && l.id !== state.me.userId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (!pessoas.length) return "";
+  return "<h2>" + esc(H("lancarPorFuncionario")) + "</h2>" +
+    "<select id=\"autor-por-obra\" aria-label=\"" + esc(H("escolhaFuncionario")) + "\">" +
+    "<option value=\"\">" + esc(H("escolhaFuncionario")) + "</option>" +
+    pessoas.map(l => "<option value=\"" + esc(l.id) + "\">" + esc(l.name) + "</option>").join("") +
+    "</select><button class=\"green\" data-action=\"lancar-por-obra\" data-id=\"" + esc(w.id) +
+    "\">" + esc(H("lancarPorFuncionario")) + "</button>";
+}
+function podeLancarPor() {
+  /* So admin E so com a capability do backend novo: backend antigo nem
+     mostra o botao (e a acao separada seria UNKNOWN_ACTION, nunca gravar
+     o admin como autor). O servidor confere tudo outra vez. */
+  return ehAdminAtual() && !!(state.capabilities && state.capabilities.canSaveFichaFor);
+}
 function botoesEditarExcluir(f) {
   if (!podeEditarFicha(f)) return "";
   return "<div class=\"acoes-ficha\"><button class=\"editar\" data-action=\"editar-ficha\" data-id=\"" + esc(f.id) + "\">" +
@@ -3498,6 +3529,7 @@ async function telaObra(v, seq) {
       "</div>" + (fichas || v.tab === "dados" ? botaoAtualizar() : "") + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
       (w.status === "active" && pode("saveFicha")
         ? "<button class=\"green\" data-action=\"nova-obra\" data-id=\"" + esc(w.id) + "\">" + esc(H("fichaFotosHoje")) + "</button>" : "") +
+      caixaLancarPorObra(w) +
       (podeArquivar
         ? "<button class=\"danger\" data-action=\"arquivar\" data-id=\"" + esc(w.id) + "\">" + esc(H("finalizarArquivar")) + "</button>" +
           "<p class=\"mut\" style=\"text-align:center\">" + esc(H("someLista")) + "</p>" : "") +
@@ -3545,6 +3577,9 @@ async function telaLider(v, seq) {
       .map(x => "<button class=\"tab " + (v.mode === x[0] ? "on" : "") +
         "\" data-action=\"lider-modo\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
     "</div>" +
+    (podeLancarPor() && state.me.userId !== l.id
+      ? "<button class=\"green\" data-action=\"lancar-por\" data-id=\"" + esc(l.id) + "\">" +
+        esc(H("lancarPor", { x: l.name })) + "</button>" : "") +
     (fichas
       ? "<div class=\"stats\"><div class=\"stat\"><b>" + esc(fichas.length) + "</b><span>" + esc(H("fichasMin")) + "</span></div>" +
         "<div class=\"stat\"><b>" + esc(new Set(fichas.map(f => f.workId || nomeObra(f))).size) + "</b><span>" + esc(H("obrasMin")) + "</span></div>" +
@@ -4553,12 +4588,22 @@ function envioNovo() {
     semFotosFaltantes: false,
     /* barreira do preparo: promessa encadeada (câmera/galeria serializadas),
        lotes ainda a preparar e escolhidas que NÃO entraram (filtro/decode) */
-    preparo: Promise.resolve(), preparosPendentes: 0, fotosFora: 0, avisoFotosFora: false, editandoId: "", liderOriginal: "" };
+    preparo: Promise.resolve(), preparosPendentes: 0, fotosFora: 0, avisoFotosFora: false, editandoId: "", liderOriginal: "",
+    autorPorId: "", autorPorNome: "" };
 }
 let envio = envioNovo();
 
+function mostrarAutorPor() {
+  const a = $("autor-por-aviso"); if (!a) return;
+  a.hidden = !envio.autorPorId;
+  a.textContent = envio.autorPorId ? H("lancandoPor", { x: envio.autorPorNome }) : "";
+}
 function aplicarIdentidade() {
+  mostrarAutorPor();
   if (envio.editandoId && envio.liderOriginal) return aplicarAutorEdicao(envio.liderOriginal);
+  /* Lancando por outro: nome grande e campo sao do AUTOR escolhido, nunca
+     do admin que esta a digitar (o servidor sobrescreve do cadastro). */
+  if (envio.autorPorId && envio.autorPorNome) return aplicarAutorEdicao(envio.autorPorNome);
   const nome = String((state.me && state.me.displayName) || "");
   const caixa = $("pessoa-nome");
   if (caixa) { caixa.textContent = nome;
@@ -4709,6 +4754,19 @@ async function telaNova(v, seq) {
   if (v.editarId && envio.editandoId !== v.editarId) { reiniciarNova(); envio.editandoId = v.editarId; }
   else if (!v.editarId && envio.editandoId) reiniciarNova();
   else if (!envio.editandoId && (!state.novaPronta || envio.concluido)) reiniciarNova();
+  if (!v.editarId) {
+    /* Autor por funcionario nao atravessa telas: nova normal depois de um
+       lancamento por outro (ou outro funcionario) comeca limpa; o mesmo
+       autor num redesenho mantem o digitado. */
+    const autorPedido = podeLancarPor() ? String(v.autorId || "") : "";
+    if ((envio.autorPorId || "") !== autorPedido) {
+      reiniciarNova();
+      if (autorPedido) {
+        const l = state.leaders.get(autorPedido);
+        envio.autorPorId = autorPedido; envio.autorPorNome = l ? l.name : "";
+      }
+    }
+  }
   if (envio.editandoId && envio._editandoPronto) {
     /* ERRO 2026-12-15 (Shigeo/Ramis): um 2o render (revalidacao) corria o
        generico preencherObrasNova("") + aplicarIdentidade() de quem edita
@@ -4888,7 +4946,7 @@ function lerFicha() {
   });
   const i = indiceDia(f["Data"]);
   f["Dia da semana"] = i < 0 ? "" : I18N.pt.days[i];
-  f["Líder"] = envio.liderOriginal || String((state.me && state.me.displayName) || "");
+  f["Líder"] = envio.liderOriginal || envio.autorPorNome || String((state.me && state.me.displayName) || "");
   return f;
 }
 function travarFicha() {
@@ -4921,9 +4979,11 @@ async function salvarNoHistorico() {
   envio.fields = f; envio.reportText = montarRelatorio(f);   /* completo só p/ o e-mail interno */
   /* dados = as 36 chaves exatas da folha; o PDF JP+PT é gerado no servidor
      a partir delas (uma fonte só, sem reportText guardado à parte) */
-  const d = await api("saveFicha", {
-    clientUuid: envio.clientUuid, obraId: envio.workId, dados: f
-  }, { timeoutMs: 60000 });
+  if (envio.autorPorId && !podeLancarPor()) throw new ErroApi(H("erro_FORBIDDEN"), "FORBIDDEN");
+  const d = await api(envio.autorPorId ? "adminSaveFichaFor" : "saveFicha",
+    Object.assign({ clientUuid: envio.clientUuid, obraId: envio.workId, dados: f },
+      envio.autorPorId ? { authorUserId: envio.autorPorId } : {}),
+    { timeoutMs: 60000 });
   const salvo = d.ficha || {};
   envio.fichaId = String(salvo.fichaId || "");
   if (!envio.fichaId) throw new ErroApi(H("fichaSemNumero"), "FICHA_SEM_ID");
@@ -4933,6 +4993,24 @@ async function salvarNoHistorico() {
   const fichaSalva = normFicha(salvo);
   if (fichaSalva.id) fichaLocal(fichaSalva);   /* entra já nas listas dela */
   invalidarDados(); guardarCacheLocal([...state.works.values()]); travarFicha();
+}
+/* Quantas fotos sobem juntas (2026-12-16: "ta demorando pra adicionar
+   foto"). Medido nas 10 fotos reais do caso, localmente: preparo ~0,7s no
+   total (navegador real pode variar) e 8,39 MB de base64 — compressao nao e o gargalo. O que demorava
+   era UMA por vez: cada foto pagava sozinha a viagem fixa inteira do Apps
+   Script (redirect, token, planilha, 2 arquivos no Drive; ~1,5-3,5s
+   medidos antes) antes de a seguinte comecar, ou seja 10 fotos = 10
+   viagens fixas em serie + transferencia. Tres pedidos individuais em
+   paralelo sobrepoem essa latencia (Drive fica fora da trava no servidor;
+   a trava curta so grava a linha), mantem 2048px, progresso foto a foto,
+   clientUuid e retry so das que faltam. Lote num pedido so foi recusado:
+   10 fotos passam do teto de pedido (7 milhoes de caracteres), o Drive
+   continuaria em serie la dentro e uma falha borraria o progresso/retry.
+   Rede fraca exposta (saveData/2G/3G) continua 1 por vez, para uma foto
+   nao disputar a pouca banda com outras duas e estourar o prazo. */
+function concorrenciaUpload() {
+  const c = navigator.connection;
+  return (c && (c.saveData || ["slow-2g", "2g", "3g"].includes(c.effectiveType))) ? 1 : 3;
 }
 /* Uma foto, o mesmo pedido nos dois caminhos. Nome claro do arquivo é
    gerado no servidor, na exportação; clientUuid estável = repetir não duplica. */
@@ -5002,8 +5080,7 @@ async function correrAdicao() {
     a.terminadas = a.itens.length - pendentes.length;
     atualizarGrade();
     let proxima = 0, subiu = false;
-    /* UMA por vez: 4G fraco + Apps Script não dividem banda nem trava */
-    await Promise.all(Array.from({ length: Math.min(1, pendentes.length) }, async () => {
+    await Promise.all(Array.from({ length: Math.min(concorrenciaUpload(), pendentes.length) }, async () => {
       while (proxima < pendentes.length) {
         const x = pendentes[proxima++];
         try {
@@ -5053,8 +5130,7 @@ async function subirFotos() {
     mostrarFotosNovas();
   };
   progresso();
-  /* UMA por vez (2026-12-15): cada foto fica com a banda toda e o prazo dela */
-  await Promise.all(Array.from({ length: Math.min(1, pendentes.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(concorrenciaUpload(), pendentes.length) }, async () => {
     while (proxima < pendentes.length) {
       const p = pendentes[proxima++];
       try {
@@ -5191,8 +5267,13 @@ async function enviarFichaCompleta(pularFotos) {
     }
     s.textContent = H(envio.fichaId ? "continuando" : "salvandoFicha");
     await salvarNoHistorico();               /* 1) ficha primeiro, sempre */
-    s.textContent = H("enviandoGrupo");
-    const r = await enviarGrupo();           /* 2) cartão do grupo */
+    /* Lancando por funcionario e SILENCIOSO (Max, 2026-12-16): nem cartao
+       no grupo, nem e-mail, nem markSent — so ficha + fotos no historico.
+       Flags de canal ficam como estao (nada fingido como enviado). */
+    const silencioso = !!envio.autorPorId;
+    if (!silencioso) s.textContent = H("enviandoGrupo");
+    const r = silencioso ? { dentroDoLine: false, emConversa: false, contexto: "", erroLine: "", erroEmail: "" }
+      : await enviarGrupo();                 /* 2) cartão do grupo */
     /* 3) fotos, 3 por vez, e 4) e-mail no fim — tentado mesmo com foto em
        falta. Fechar no meio das fotos não perde a ficha; o que fica fora
        deste envio (fotos por subir e, se ainda não foi, o e-mail) a tela
@@ -5204,13 +5285,13 @@ async function enviarFichaCompleta(pularFotos) {
       const canaisProntos = emailSent && (lineSent || !r.emConversa);
       s.textContent = H(canaisProntos ? "fichaRelatorioEnviados" : "fichaSalvaHistorico") + " " +
         H("agoraFotos") + "\n" + H(canaisProntos ? "seFecharRelatorio" : "seFecharSalva") +
-        H(emailSent ? "soFotosFora" : "fotosEmailFora");
+        H(silencioso || emailSent ? "soFotosFora" : "fotosEmailFora");
       falhas = await subirFotos();
     }
-    if (!emailSent) s.textContent = H("enviandoEmail");
-    r.erroEmail = await enviarEmailCanal();
-    const pronto = emailSent && (lineSent || !r.emConversa);
-    const faltou = [!lineSent && r.emConversa ? T("group") : "", !emailSent ? T("email") : ""]
+    if (!silencioso && !emailSent) s.textContent = H("enviandoEmail");
+    r.erroEmail = silencioso ? "" : await enviarEmailCanal();
+    const pronto = silencioso || (emailSent && (lineSent || !r.emConversa));
+    const faltou = silencioso ? [] : [!lineSent && r.emConversa ? T("group") : "", !emailSent ? T("email") : ""]
       .filter(Boolean).join(" / ");
     const motivo = [r.erroLine, r.erroEmail].filter(Boolean).join(" / ");
     if (falhas && !envio.semFotosFaltantes) {
@@ -5219,7 +5300,7 @@ async function enviarFichaCompleta(pularFotos) {
         (motivo ? "\n" + H("motivo", { x: motivo }) : "") +
         (r.erroLine && r.contexto ? "\n" + H("abertoDe", { x: r.contexto }) : "") +
         "\n" + H(pronto ? "toqueDeNovoFaltaPronto" : "toqueDeNovoFalta") +
-        (emailSent ? "" : "\n" + H("enviarDeNovoFaltaEmail"));
+        (silencioso || emailSent ? "" : "\n" + H("enviarDeNovoFaltaEmail"));
       $("enviar-sem-fotos").hidden = false;
       b.disabled = false; b.textContent = T("sendAgain");
       s.scrollIntoView({ behavior: "smooth" }); return;
@@ -5227,7 +5308,8 @@ async function enviarFichaCompleta(pularFotos) {
     $("enviar-sem-fotos").hidden = true;
     if (pronto && !envio.marcasPendentes.length) {
       envio.concluido = true;
-      s.textContent = falhas ? H("semFotosFaltavam")
+      s.textContent = silencioso ? H("fichaSalvaHistorico")
+        : falhas ? H("semFotosFaltavam")
         : lineSent ? T("sentBoth") : H("fichaSalvaHistorico");
       b.textContent = T("sentBtn"); $("voltar-historico").hidden = false;
     } else if (pronto) {
@@ -5320,6 +5402,13 @@ document.addEventListener("click", async e => {
       state.toast = H("fichaExcluida"); ir({ name: "hoje" }, { limpar: true, substituir: true });
     }
     else if (acao === "nova-obra") ir({ name: "nova", workId: id });
+    else if (acao === "lancar-por") { if (podeLancarPor()) ir({ name: "nova", autorId: id }); }
+    else if (acao === "lancar-por-obra") {
+      const autor = ($("autor-por-obra") || {}).value || "";
+      if (!podeLancarPor()) return;
+      if (!autor) { alert(H("escolhaFuncionario")); return; }
+      ir({ name: "nova", autorId: autor, workId: id });   /* obra existente pre-selecionada */
+    }
     else if (acao === "voltar-historico") { state.novaPronta = false; ir({ name: "hoje" }, { limpar: true, substituir: true }); }
     else if (acao === "arquivadas") ir({ name: "arquivadas" });
     else if (acao === "obra") ir({ name: "obra", id: id, tab: "fichas", month: mesAtual() });
