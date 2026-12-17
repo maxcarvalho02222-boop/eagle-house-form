@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-17.1</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-17.2</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -2163,7 +2163,7 @@ function nomeObra(f) {
    em voo é um só. Salvar/arquivar limpa o cache. */
 const CACHE_FRESCO_MS = 45000;
 /* Navegação primeiro (2026-12-12): chamada que a tela ESPERA conta aqui e
-   nenhuma pré-busca de fundo (prioridades 2/3) começa enquanto ela voar —
+   nenhuma pré-busca de fundo (prioridade 2) começa enquanto ela voar —
    cada chamada ao Apps Script custa segundos e a lista não fica atrás de
    foto nenhuma. Em voo não se aborta: api() tem o seu próprio prazo e um
    sinal externo complicaria todos os caminhos por uma foto já a caminho. */
@@ -2484,7 +2484,7 @@ let thumbsEmLote = true;   /* vira false se o servidor ainda for o antigo */
    reservados desde o pedido (grade, antecipada de hoje e mês nunca pedem
    a mesma foto duas vezes, mesmo com um toque a meio da viagem) e grade
    visível à frente de antecipada ainda na fila. Enquanto houver trabalho
-   de miniaturas (em voo ou na fila), nenhuma pré-busca de cheia 2/3 NOVA
+   de miniaturas (em voo ou na fila), nenhuma pré-busca de cheia 2 NOVA
    começa (bombearTrabalhos) — cheia já em voo de tela anterior termina,
    não se finge cancelamento de viagem já paga. */
 const _miniaturasPedidas = new Set(), _filaMiniaturas = [];
@@ -2498,9 +2498,8 @@ function porMiniatura(x, base64) {
 }
 /* Lote de miniaturas entra SÓ nas células dele: reconstruir a grade toda
    (innerHTML) a cada lote de 24 repintava o álbum inteiro e trocava todas
-   as células debaixo do dedo/observer. Célula re-observada para o
-   IntersectionObserver disparar outra vez já com miniatura (é ele que
-   solta a pré-busca da cheia). Lote antecipado pode trazer fotos de
+   as células debaixo do dedo. Abrir a grade NÃO busca cheia nenhuma
+   (2026-12-17). Lote antecipado pode trazer fotos de
    outra ficha: entram só as células que a grade ATUAL tem, sem
    reconstruir a grade nem perder seleção/dedo. */
 function atualizarCelulasGrade(fotos) {
@@ -2513,10 +2512,6 @@ function atualizarCelulasGrade(fotos) {
       const img = document.createElement("img");
       img.src = x.thumb; img.alt = ""; img.loading = "lazy";
       celula.insertBefore(img, celula.firstChild);   /* mesma ordem da grade */
-    }
-    if (_observadorGrade) {
-      if (_observadorGrade.unobserve) _observadorGrade.unobserve(celula);
-      _observadorGrade.observe(celula);
     }
   });
 }
@@ -2639,7 +2634,7 @@ function carregarMiniaturas(fotos, seq, opcoes) {
   /* Sem bloquear a tela: texto e botões já estão de pé e as miniaturas
      entram quando chegam. Cache do aparelho/inline já entraram em
      normFoto; já pedida (em voo ou na fila) não duplica. Pedido VISÍVEL
-     com miniatura em falta deita fora a fila de fundo de cheias 2/3 (só
+     com miniatura em falta deita fora a fila de fundo de cheias 2 (só
      fila: toque/seleção 0/1 e o que já voa ficam intactos) */
   opcoes = opcoes || {};
   if (!opcoes.antecipada && fotos.some(x => !x.thumb))
@@ -2736,7 +2731,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-17.1";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-17.2";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -3178,7 +3173,6 @@ function casca(titulo, sub, corpo, grande) {
     (grande !== false && pode("saveFicha")
       ? "<button class=\"big\" data-action=\"nova\">+ " + esc(H("novaFicha")) + "</button>" : "");
   state.toast = "";
-  observarGrade();   /* grade nova: 1 observer só; sem grade, a fila da grade cai */
 }
 function abas(ativa) {
   /* Líderes sempre à vista (salvo se o servidor negar); Hoje/Obras simples. */
@@ -3388,7 +3382,7 @@ function conteudoGrade() {
 function atualizarGrade() {
   const g = $("grade-fotos"); if (!g) return;
   g.innerHTML = conteudoGrade();
-  observarGrade(); observarMiniaturasAdiadas();   /* disconnect + células novas: nunca acumula observers */
+  observarMiniaturasAdiadas();   /* só miniaturas adiadas; grade não busca cheias */
 }
 function seletorMes(m) {
   return "<div class=\"month\"><h2>" + esc(mesRotulo(m)) + "</h2><div>" +
@@ -3892,8 +3886,9 @@ function compartilhaArquivos() {
 }
 /* Fila única de fotos cheias/tokens, com prioridades (2026-12-12: a foto
    demorava a abrir). 0 = foto tocada/aberta, 1 = selecionada/enviar/salvar,
-   2 = vizinhas da aberta, 3 = grade visível/perto. Teto de sempre: 4 viagens
-   juntas. Pré-busca (2/3) é só fundo: no máximo 2 juntas — ficam sempre
+   2 = as duas vizinhas da aberta (a grade, desde 2026-12-17, não
+   pré-busca cheia nenhuma). Teto de sempre: 4 viagens juntas. Pré-busca
+   (2) é só fundo: no máximo 2 juntas — ficam sempre
    vagas para o toque começar na hora — e nenhuma nova começa enquanto houver
    trabalho 0/1 em curso, para não competir com a foto que a pessoa espera.
    Em voo não se cancela (o Apps Script já está a trabalhar); na fila, toque
@@ -3905,7 +3900,7 @@ function bombearTrabalhos() {
   while (_trabalhosEmCurso.size < 4 && _filaTrabalhos.length) {
     const emCurso = [..._trabalhosEmCurso];
     const baixaPode = state.view.name !== "nova" && _navegacaoEmVoo === 0 &&
-      _miniaturasPendentes === 0 &&   /* miniatura primeiro: fundo 2/3 novo espera */
+      _miniaturasPendentes === 0 &&   /* miniatura primeiro: fundo 2 novo espera */
       !emCurso.some(t => t.prioridade < 2) &&
       emCurso.filter(t => t.prioridade >= 2).length < 2;
     const t = _filaTrabalhos.filter(x => x.prioridade < 2 || baixaPode)
@@ -3951,7 +3946,7 @@ function nomeFoto(p) {
   return nomeArquivoSeguro("foto_" + (p.date || "obra") + "_" +
     String(p.id || "").replace(/[^A-Za-z0-9]/g, "").slice(-8) + ".jpg", "foto.jpg");
 }
-const _fotosEmLote = new Map(), _loteFichaEmCurso = new Set(), _prioridadeBusca = new Map();
+const _prioridadeBusca = new Map();
 let _ordemLote = 0;
 function porFotoCheia(p, file) {
   if (_miniaturasApagadas.has(p.id)) return file;   /* apagada a meio não volta */
@@ -3963,9 +3958,6 @@ function buscarFotoCheia(p, prioridade) {
   prioridade = [0, 1, 2, 3].includes(prioridade) ? prioridade : 1;
   if (state.fotoFiles.has(p.id)) return Promise.resolve(state.fotoFiles.get(p.id));
   if (prioridade < 2) _fotoSemPrefetch.delete(p.id);   /* toque/seleção tentam de novo */
-  /* Fundo reaproveita o lote; toque/seleção NÃO esperam pelas outras fotos
-     do lote — saem sozinhos e primeiro, mesmo duplicando os bytes desta. */
-  if (prioridade >= 2 && _fotosEmLote.has(p.id)) return _fotosEmLote.get(p.id);
   if (state.fotoBuscas.has(p.id)) {
     const pedido = _prioridadeBusca.get(p.id);
     if (pedido) pedido.prioridade = Math.min(pedido.prioridade, prioridade);
@@ -3999,18 +3991,13 @@ function buscarFotoCheia(p, prioridade) {
   state.fotoBuscas.set(p.id, promessa);
   return promessa;
 }
-/* Cheias de uma ficha em LOTE (2026-12-14): uma viagem pelo resto da ficha
-   em vez de uma por foto. Só ficha normal (até 12, todas da mesma ficha) —
-   álbum do mês/histórico e ficha grande ficam na pré-busca individual do
-   que está perto, sem baixar tudo em dados móveis. Só com
-   canBatchPhotos (backend antigo nem tenta), só em fundo (a fila já trava
-   2/3 atrás de miniaturas, navegação e toque/seleção) e nunca em
-   3G/saveData (prefetchPermitido). Tetos iguais aos do servidor: 10 por
-   pedido e 8 MiB originais, repartidos pelo sizeBytes que o servidor
-   mandou. Antes da rede, o aparelho responde o que já tem. Foto omitida
-   (sem acesso, sumida, não coube) não derruba as outras e o toque tenta
-   sozinha. A primeira foto fria tocada na hora continua pagando a viagem
-   dela; o ganho é as seguintes e a segunda abertura. */
+/* Repartição do lote de cheias — desde 2026-12-17 SÓ para fotos que a
+   pessoa SELECIONOU para enviar/salvar (buscarFotosSelecionadas), nunca
+   por abrir a grade ou uma foto: antes, ver a grade de uma ficha normal
+   baixava todas as cheias 2048px (até 10 fotos/8 MiB originais por pedido,
+   ~10,7 MiB em base64, JSON+atob de tudo no iPhone) e o toque a meio ainda
+   duplicava os bytes da tocada a competir com o lote. Tetos iguais aos do
+   servidor: 10 por pedido e 8 MiB originais, repartidos pelo sizeBytes. */
 function lotesCheias(fotos) {
   const lotes = [];
   let atual = [], bytes = 0;
@@ -4023,66 +4010,6 @@ function lotesCheias(fotos) {
   });
   if (atual.length) lotes.push(atual);
   return lotes;
-}
-function correrLoteCheias(fotos, prioridade) {
-  const esperas = new Map();
-  fotos.forEach(p => {
-    let ok, erro;
-    const promessa = new Promise((o, e) => { ok = o; erro = e; });
-    promessa.catch(() => {});   /* fundo sem dono não vira erro solto */
-    esperas.set(p.id, { ok: ok, erro: erro, promessa: promessa });
-    _fotosEmLote.set(p.id, promessa);
-  });
-  const limpar = () => fotos.forEach(p => {
-    if (_fotosEmLote.get(p.id) === esperas.get(p.id).promessa) _fotosEmLote.delete(p.id);
-  });
-  comLimite(async () => {
-      const d = await api("getPhotos", { photoIds: fotos.map(p => p.id) },
-        { timeoutMs: 120000 });
-      fotos.forEach(p => {
-        const b64 = (d.photos || {})[p.id];
-        if (typeof b64 === "string" && b64) {
-          const blob = base64ParaBlob(b64, "image/jpeg");
-          esperas.get(p.id).ok(porFotoCheia(p,
-            new File([blob], nomeFoto(p), { type: "image/jpeg" })));
-        } else {
-          _fotoSemPrefetch.add(p.id);   /* omitida: fundo não martela, toque tenta */
-          esperas.get(p.id).erro(new Error("foto fora do lote"));
-        }
-      });
-    }, prioridade, "lote:" + (++_ordemLote), limpar)
-    .catch(e => fotos.forEach(p => {
-      if (!(e && e.prefetchCancelado)) _fotoSemPrefetch.add(p.id);
-      esperas.get(p.id).erro(e);
-    }))
-    .finally(limpar);
-}
-function adiantarLoteFicha(fotos, prioridade) {
-  fotos = (fotos || []).filter(p => p && p.id);
-  const fichaId = fotos.length && fotos[0].fichaId;
-  if (!state.capabilities || state.capabilities.canBatchPhotos !== true ||
-      !prefetchPermitido() || !fichaId || fotos.length > 12 ||
-      fotos.some(p => p.fichaId !== fichaId)) return false;
-  if (_loteFichaEmCurso.has(fichaId)) return true;
-  _loteFichaEmCurso.add(fichaId);
-  (async () => {
-    try {
-      const faltam = [];
-      for (const p of fotos) {
-        if (state.fotoFiles.has(p.id) || state.fotoBuscas.has(p.id) ||
-            _fotosEmLote.has(p.id) || _fotoSemPrefetch.has(p.id) ||
-            _miniaturasApagadas.has(p.id)) continue;
-        const guardada = await fotoCheiaGuardada(p).catch(() => null);
-        if (guardada) state.fotoFiles.set(p.id, guardada);
-        else faltam.push(p);
-      }
-      if (!prefetchPermitido()) return;   /* entrou na ficha nova a meio */
-      lotesCheias(faltam.filter(p => !state.fotoFiles.has(p.id) &&
-        !state.fotoBuscas.has(p.id) && !_fotosEmLote.has(p.id)))
-        .forEach(lote => correrLoteCheias(lote, prioridade));
-    } finally { _loteFichaEmCurso.delete(fichaId); }
-  })().catch(() => {});
-  return true;
 }
 /* Fallback fora do LINE: o resgate privado de uso único também é adiantado
    em segundo plano (vale 10 min no servidor; aqui só se reusa por 8), para o
@@ -4181,18 +4108,22 @@ function adiantarFotos() {
   else fotos.forEach(adiantarFoto);   /* tokens de fora: caminho de sempre */
 }
 /* Pré-busca das CHEIAS (a mesma 2048px do cliente, sem versão média nem
-   miniatura maior) só do que está na tela ou a ~2 fileiras dela. Miniatura
-   primeiro, foto a foto: a cheia de uma foto só entra depois de a miniatura
-   dela chegar, por isso nenhuma cheia disputa com o lote getThumbs da
-   própria foto (lotes seguintes de um álbum grande podem coincidir com no
-   máximo 2 cheias) — e não se espera pelas miniaturas todas, só pela dela. Saiu da margem ou a grade sumiu: o que ainda estava na fila
-   é cancelado, rolar o álbum inteiro não o baixa inteiro. Erro de fundo é
-   silencioso e não repete (apagada/sem acesso/rede); o toque tenta de novo.
-   Cheia que chega fica no aparelho (IndexedDB amarrado à pessoa, acima);
-   ficha normal vai em lote, álbum grande continua foto a foto do perto.
-   Economia de dados só onde o aparelho a expõe (saveData/2G/3G): cheia
+   miniatura maior) SÓ das duas vizinhas da foto aberta (2026-12-17:
+   Max sentiu fotos/página pesadas no iPhone). Abrir/rolar a grade mostra
+   miniaturas 360px (cache/lazy, como antes) e não baixa cheia nenhuma —
+   nem o lote da ficha, nem as visíveis uma a uma. Intenção clara é o que
+   busca cheia: dedo/toque na foto (0, miniatura grande na hora), as
+   vizinhas anterior/seguinte atrás dela (2; a fila não começa fundo
+   com trabalho 0/1 em curso) e seleção/enviar/salvar (1,
+   qualidade cheia, lote só das selecionadas). Preço honesto: a primeira
+   foto fria, que antes podia já ter chegado no lote de fundo, paga agora a
+   viagem dela — sozinha, sem lote a competir nem bytes duplicados.
+   Erro de fundo é silencioso e não repete; o toque tenta de novo. Cheia
+   que chega fica no aparelho (IndexedDB amarrado à pessoa, acima), por
+   isso a segunda abertura da mesma foto continua com 0 viagem.
+   Economia de dados só onde o aparelho a expõe (saveData/2G/3G): vizinha
    de 2048px em rede fraca só disputa com o toque. Sem essa informação, ou
-   em 4G, a pré-busca fica ligada — effectiveType é uma estimativa e não
+   em 4G, as vizinhas ficam ligadas — effectiveType é uma estimativa e não
    deve desligar o 4G normal por engano. */
 function prefetchPermitido() {
   if (state.view.name === "nova") return false;
@@ -4201,42 +4132,20 @@ function prefetchPermitido() {
 }
 function prefetchFoto(p, prioridade) {
   if (!p || !prefetchPermitido() || _fotoSemPrefetch.has(p.id) || state.fotoFiles.has(p.id)) return;
-  if (prioridade === 3 && !p.thumb) return;   /* vizinha (2) já é intenção clara, dispensa */
   buscarFotoCheia(p, prioridade).catch(() => {});
-}
-let _observadorGrade = null;
-function observarGrade() {
-  if (_observadorGrade) _observadorGrade.disconnect();
-  const g = $("grade-fotos");
-  if (!g || state.view.name === "nova") { cancelarTrabalhos(t => t.prioridade === 3); return; }
-  if (typeof IntersectionObserver === "undefined") return;   /* sem observer: como antes */
-  if (!_observadorGrade) _observadorGrade = new IntersectionObserver(entradas => {
-    entradas.forEach(en => {
-      const id = en.target.dataset.id || "";
-      const p = ((state.selecao && state.selecao.fotos) || []).find(x => x.id === id) ||
-        state.photos.get(id);
-      if (en.isIntersecting) {
-        /* grade da ficha à vista: o resto dela numa viagem só (miniatura
-           desta já cá; a fila trava o fundo atrás das miniaturas) */
-        if (!(state.selecao && state.selecao.fichaId && p && p.thumb &&
-            adiantarLoteFicha(state.selecao.fotos, 3))) prefetchFoto(p, 3);
-      }
-      else cancelarTrabalhos(t => t.prioridade === 3 && t.chave === "full:" + id);
-    });
-  }, { rootMargin: "240px 0px" });
-  g.querySelectorAll(".ph[data-id]").forEach(el => _observadorGrade.observe(el));
 }
 function pararPrefetch() {
   /* nova ficha/lançamento: nenhuma pré-busca nova; as no máximo 2 já em voo
      terminam sozinhas, a fila de fundo cai toda */
-  if (_observadorGrade) _observadorGrade.disconnect();
   cancelarTrabalhos(t => t.prioridade >= 2);
 }
 function adiantarVizinhas(p, colecao) {
   const fotos = colecao || (state.selecao && state.selecao.fotos) || [];
-  if (adiantarLoteFicha(fotos, 2)) return;   /* resto da ficha, uma viagem */
   const i = fotos.findIndex(x => x.id === p.id);
   if (i < 0) return;
+  /* a fila de fundo é só das vizinhas ATUAIS: deslizar depressa não
+     acumula cheias de fotos por onde a pessoa só passou (em voo termina) */
+  cancelarTrabalhos(t => t.prioridade >= 2);
   [fotos[i - 1], fotos[i + 1]].forEach(x => { if (x) prefetchFoto(x, 2); });
 }
 function abrirForaDoLine(hash) {
@@ -5388,8 +5297,8 @@ $("fotos-ficha-input").addEventListener("change", async e => {
 
 /* ---------- ações (delegadas; só IDs) ---------- */
 /* Dedo na foto já promove/começa a cheia, sem esperar o clique fechar; não
-   mexe no clique nem na seleção. Se era só o começo de uma rolagem, foi uma
-   foto visível que já era candidata à pré-busca, promovida uma vez. */
+   mexe no clique nem na seleção. Se era só o começo de uma rolagem, é uma
+   cheia só, a da foto debaixo do dedo — nunca a grade toda. */
 document.addEventListener("pointerdown", e => {
   const botao = e.target.closest && e.target.closest('[data-action="foto"]');
   if (!botao) return;
