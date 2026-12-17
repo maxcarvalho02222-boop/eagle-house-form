@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-17.2</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-17.3</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -343,7 +343,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
    não confundir. Campos/opções/números saem traduzidos; texto livre vai como
    escrito (sem serviço de tradução, nada é mandado pra fora).
    CONFIG: depois do registro no LINE Developers, trocar SÓ
-   2013135548-gUEyYZjQ pelo LIFF ID. NUNCA pôr segredo ou token aqui. */
+   COLAR_AQUI_O_LIFF_ID pelo LIFF ID. NUNCA pôr segredo ou token aqui. */
 const CONFIG = {
   liffId: "2013135548-gUEyYZjQ",
   formSubmitUrl: "https://formsubmit.co/ajax/eaglehouse@mdc-inc.jp",
@@ -1380,7 +1380,7 @@ function comPrazo(promessa, ms, mensagem) {
 }
 let liffInitBruta = null, liffInitPromise = null;
 async function initLiff() {
-  if (CONFIG.liffId === "2013135548-gUEyYZjQ") return;
+  if (CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
   if (!window.liff) {
     liffInitError = H("lineNaoCarregou");
     return;
@@ -2731,7 +2731,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-17.2";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-17.3";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
