@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-16.1</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-17.1</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -343,9 +343,9 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
    não confundir. Campos/opções/números saem traduzidos; texto livre vai como
    escrito (sem serviço de tradução, nada é mandado pra fora).
    CONFIG: depois do registro no LINE Developers, trocar SÓ
-   COLAR_AQUI_O_LIFF_ID pelo LIFF ID. NUNCA pôr segredo ou token aqui. */
+   2013135548-gUEyYZjQ pelo LIFF ID. NUNCA pôr segredo ou token aqui. */
 const CONFIG = {
-  liffId: "2013135548-gUEyYZjQ",
+  liffId: "2013135548-dg65KFaK",
   formSubmitUrl: "https://formsubmit.co/ajax/eaglehouse@mdc-inc.jp",
   /* Relatório interno do e-mail (o grupo recebe só o cartão escondido): "ja-pt" (padrão), "ja" ou "pt".
      Trocar só aqui, a pedido do Max; o funcionário não vê nem escolhe. */
@@ -1380,7 +1380,7 @@ function comPrazo(promessa, ms, mensagem) {
 }
 let liffInitBruta = null, liffInitPromise = null;
 async function initLiff() {
-  if (CONFIG.liffId === "COLAR_AQUI_O_LIFF_ID") return;
+  if (CONFIG.liffId === "2013135548-gUEyYZjQ") return;
   if (!window.liff) {
     liffInitError = H("lineNaoCarregou");
     return;
@@ -1807,10 +1807,14 @@ function normObra(w) {
 }
 function normLider(l) {
   l = l || {};
+  const antes = state.leaders.get(String(l.userId || "")) || {};
   const o = { id: String(l.userId || ""), name: String(l.displayName || H("semNome")),
+    /* role que o servidor manda em leaders (p/ o gerente nao ver admin
+       como autor); retrato antigo sem ele nao apaga um role ja conferido */
+    role: String(l.role || antes.role || ""),
     fichaCount: numero(l.fichaCount), workCount: numero(l.workCount),
     photoCount: numero(l.photoCount), lastDate: String(l.lastDate || "").slice(0, 10) };
-  if (o.id) state.leaders.set(o.id, Object.assign({}, state.leaders.get(o.id), o));
+  if (o.id) state.leaders.set(o.id, Object.assign({}, antes, o));
   return o;
 }
 /* Miniaturas guardadas no aparelho (2026-12-14), registo SEPARADO do
@@ -2732,7 +2736,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-16.1";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-17.1";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -2774,7 +2778,7 @@ async function guardarCacheLocal(obras) {
   if (!subHash || !state.me || state.me.status !== "aprovado") return;
   const idHash = state.me.userId ? await sha256(state.me.userId) : idHashCache;
   const caps = {};
-  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos", "canEditFichas", "canSaveFichaFor"]
+  ["canReadAll", "canWriteFichas", "canArchive", "canCreateWork", "isAdmin", "canExport", "canDeletePhotos", "canTranslateFicha", "canBatchPhotos", "canEditFichas", "canSaveFichaFor", "canManageFichas"]
     .forEach(k => { caps[k] = !!(state.capabilities || {})[k]; });
   const guardado = {
     versao: CACHE_LOCAL_VERSAO, subHash: subHash,
@@ -3024,7 +3028,7 @@ function aplicarAbertura(d, dia) {
     if (Array.isArray(d.obras)) aberturaBruta.obras = d.obras.map(w =>
       soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate","lastLeaderName","dayCount"]));
     if (Array.isArray(d.leaders)) aberturaBruta.lideres = d.leaders.map(l =>
-      soCampos(l, ["userId","displayName","fichaCount","workCount","photoCount","lastDate"]));
+      soCampos(l, ["userId","displayName","role","fichaCount","workCount","photoCount","lastDate"]));
     if (d.hoje && Array.isArray(d.hoje.fichas)) aberturaBruta.hoje = d.hoje.fichas.map(f =>
       soCampos(f, CAMPOS_FICHA_RETRATO));
   }
@@ -3199,25 +3203,48 @@ function ehAdminAtual() {
      Excluir a quem hoje nao e admin. Servidor continua sendo a autoridade. */
   return !!(state.me && state.me.role === "admin");
 }
+function gereFichasAtual() {
+  /* Gerente (2026-12-17): papel atual do cadastro E a capability nova do
+     servidor. Backend antigo nao manda canManageFichas (e retrato anterior
+     a ela tambem nao), logo nenhum botao de gerente aparece contra um
+     servidor que o recusaria; a conferencia com o servidor atualiza papel
+     e capabilities antes de qualquer escrita. Admin fica como sempre foi,
+     sem depender da capability nova. Gerente gere fichas e so: arquivar
+     continua em canArchive e usuarios/ligacoes nao tem tela nem botao. */
+  if (ehAdminAtual()) return true;
+  return !!(state.me && state.me.role === "gerente" &&
+    state.capabilities && state.capabilities.canManageFichas);
+}
 function podeEditarFicha(f) {
-  /* Autor (lider) nas proprias ou admin em qualquer uma. Escritorio so ve.
+  /* Autor (lider) nas proprias, admin/gerente em qualquer uma. Escritorio so ve.
      Sem porta de canEditFichas: retrato velho nao traz a flag. Ficha do
      aparelho ainda sem resposta fresca: sem Editar/Excluir, papel velho
      nao escreve. */
   if (!f || !state.me || f.id === _fichaAparelhoId) return false;
-  if (ehAdminAtual()) return true;
+  if (gereFichasAtual()) return true;
   return state.me.role === "lider" &&
     !!(state.me.userId && f.leaderId && f.leaderId === state.me.userId);
 }
-function podeExcluirFicha() { return ehAdminAtual(); } /* so Max/admin (2026-12-15) */
+function podeExcluirFicha() { return gereFichasAtual(); } /* so admin + gerente (2026-12-17), mesma confirmacao */
+function autorPermitidoNaTela(l) {
+  /* Espelho da regra do servidor, so p/ nao oferecer o que ele recusaria:
+     admin mantem lider/gerente/admin; gerente so lider/gerente, nunca
+     admin como autor. Retrato antigo sem role: o admin continua a ver as
+     opcoes de sempre (nao quebrar quem ja lancava), o gerente so ve autor
+     com role conhecido ate a conferencia trazer os leaders frescos.
+     Quem vale e sempre o servidor, na hora de gravar. */
+  if (!l || !l.id) return false;
+  if (ehAdminAtual()) return !l.role || ["lider", "gerente", "admin"].includes(l.role);
+  return l.role === "lider" || l.role === "gerente";
+}
 function caixaLancarPorObra(w) {
   /* Da obra existente (Max, 2026-12-16): escolher o funcionario aqui abre a
      ficha com ESTA obra pre-selecionada — nunca cria obra nova nem mexe no
      nome/endereco cadastrados. Lista = lideres que o servidor ja mandou a
-     este admin; quem vale e o servidor, na hora de gravar. */
+     quem gere fichas; quem vale e o servidor, na hora de gravar. */
   if (!podeLancarPor() || w.status !== "active") return "";
   const pessoas = [...state.leaders.values()]
-    .filter(l => l.id && l.id !== state.me.userId)
+    .filter(l => autorPermitidoNaTela(l) && l.id !== state.me.userId)
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!pessoas.length) return "";
   return "<h2>" + esc(H("lancarPorFuncionario")) + "</h2>" +
@@ -3228,10 +3255,10 @@ function caixaLancarPorObra(w) {
     "\">" + esc(H("lancarPorFuncionario")) + "</button>";
 }
 function podeLancarPor() {
-  /* So admin E so com a capability do backend novo: backend antigo nem
-     mostra o botao (e a acao separada seria UNKNOWN_ACTION, nunca gravar
-     o admin como autor). O servidor confere tudo outra vez. */
-  return ehAdminAtual() && !!(state.capabilities && state.capabilities.canSaveFichaFor);
+  /* So admin/gerente E so com a capability do backend novo: backend antigo
+     nem mostra o botao (ao gerente manda canSaveFichaFor false, e a acao
+     separada nunca grava quem lanca como autor). Servidor confere de novo. */
+  return gereFichasAtual() && !!(state.capabilities && state.capabilities.canSaveFichaFor);
 }
 function botoesEditarExcluir(f) {
   if (!podeEditarFicha(f)) return "";
@@ -3256,16 +3283,17 @@ function cartaoFicha(f, mostrarLider) {
     botoesEditarExcluir(f) + "</div>";
 }
 /* Apagar foto salva: autor da ficha/foto apaga as próprias, admin qualquer
-   uma, ninguém a de outro. Isto só decide o botão; quem vale é o servidor.
-   Sem canDeletePhotos (backend antigo) o botão nem aparece. */
+   uma, ninguém a de outro. Gerente NÃO alarga isto: apaga a que ele subiu
+   ou a da ficha dele, não a foto alheia de ficha alheia. Isto só decide o
+   botão; quem vale é o servidor. Sem canDeletePhotos o botão nem aparece. */
 function podeApagarFoto(p) {
   if (!pode("deletePhotos") || p.fichaId === _fichaAparelhoId) return false;
-  if (state.capabilities.isAdmin) return true;
+  if (ehAdminAtual()) return true;   /* papel atual, nunca isAdmin guardado */
   const eu = state.me && state.me.userId, ficha = state.fichas.get(p.fichaId);
   return !!(eu && (p.createdBy === eu || (ficha && ficha.leaderId === eu)));
 }
 /* Adicionar fotos a uma ficha já salva (Max, 2026-12-12). O servidor já
-   permitia (uploadPhoto: autor da ficha OU admin, FORBIDDEN para os outros,
+   permitia (uploadPhoto: autor da ficha, gerente ou admin, FORBIDDEN aos outros,
    clientUuid idempotente) e manda cá o que basta para saber com segurança:
    autorUserId da ficha, o nosso userId e isAdmin. Por isso o botão só
    aparece a quem pode mesmo — escritório só-leitura e líder de outra ficha
@@ -3275,7 +3303,7 @@ function podeApagarFoto(p) {
    quando a conferência com o servidor acabar (telaFicha redesenha). */
 function podeAdicionarFotos(ficha) {
   if (!ficha || !state.me || ficha.id === _fichaAparelhoId) return false;
-  if (state.capabilities.isAdmin) return true;
+  if (gereFichasAtual()) return true;
   return !!(state.me.userId && ficha.leaderId && ficha.leaderId === state.me.userId);
 }
 function botaoAdicionarFotos(sel) {
@@ -3577,7 +3605,7 @@ async function telaLider(v, seq) {
       .map(x => "<button class=\"tab " + (v.mode === x[0] ? "on" : "") +
         "\" data-action=\"lider-modo\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
     "</div>" +
-    (podeLancarPor() && state.me.userId !== l.id
+    (podeLancarPor() && autorPermitidoNaTela(l) && state.me.userId !== l.id
       ? "<button class=\"green\" data-action=\"lancar-por\" data-id=\"" + esc(l.id) + "\">" +
         esc(H("lancarPor", { x: l.name })) + "</button>" : "") +
     (fichas
@@ -4758,7 +4786,9 @@ async function telaNova(v, seq) {
     /* Autor por funcionario nao atravessa telas: nova normal depois de um
        lancamento por outro (ou outro funcionario) comeca limpa; o mesmo
        autor num redesenho mantem o digitado. */
-    const autorPedido = podeLancarPor() ? String(v.autorId || "") : "";
+    const autorBruto = podeLancarPor() ? String(v.autorId || "") : "";
+    const autorPedido = autorBruto && autorPermitidoNaTela(state.leaders.get(autorBruto))
+      ? autorBruto : "";
     if ((envio.autorPorId || "") !== autorPedido) {
       reiniciarNova();
       if (autorPedido) {
@@ -4979,7 +5009,10 @@ async function salvarNoHistorico() {
   envio.fields = f; envio.reportText = montarRelatorio(f);   /* completo só p/ o e-mail interno */
   /* dados = as 36 chaves exatas da folha; o PDF JP+PT é gerado no servidor
      a partir delas (uma fonte só, sem reportText guardado à parte) */
-  if (envio.autorPorId && !podeLancarPor()) throw new ErroApi(H("erro_FORBIDDEN"), "FORBIDDEN");
+  /* depois da conferencia (roles frescos); o servidor confere outra vez */
+  if (envio.autorPorId && (!podeLancarPor() ||
+      !autorPermitidoNaTela(state.leaders.get(envio.autorPorId))))
+    throw new ErroApi(H("erro_FORBIDDEN"), "FORBIDDEN");
   const d = await api(envio.autorPorId ? "adminSaveFichaFor" : "saveFicha",
     Object.assign({ clientUuid: envio.clientUuid, obraId: envio.workId, dados: f },
       envio.autorPorId ? { authorUserId: envio.autorPorId } : {}),
@@ -5402,11 +5435,15 @@ document.addEventListener("click", async e => {
       state.toast = H("fichaExcluida"); ir({ name: "hoje" }, { limpar: true, substituir: true });
     }
     else if (acao === "nova-obra") ir({ name: "nova", workId: id });
-    else if (acao === "lancar-por") { if (podeLancarPor()) ir({ name: "nova", autorId: id }); }
+    else if (acao === "lancar-por") {
+      if (podeLancarPor() && autorPermitidoNaTela(state.leaders.get(id)))
+        ir({ name: "nova", autorId: id });
+    }
     else if (acao === "lancar-por-obra") {
       const autor = ($("autor-por-obra") || {}).value || "";
       if (!podeLancarPor()) return;
-      if (!autor) { alert(H("escolhaFuncionario")); return; }
+      if (!autor || !autorPermitidoNaTela(state.leaders.get(autor))) {
+        alert(H("escolhaFuncionario")); return; }
       ir({ name: "nova", autorId: autor, workId: id });   /* obra existente pre-selecionada */
     }
     else if (acao === "voltar-historico") { state.novaPronta = false; ir({ name: "hoje" }, { limpar: true, substituir: true }); }
