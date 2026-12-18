@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer}.tab,.pill{border:1.5px solid #cbd6e0;backgro
 .money small{color:#9d1c1c;font-weight:900;letter-spacing:.4px}.money b{display:block;color:#c81e1e;font-size:31px;margin-top:2px}
 h2{font-size:20px;margin:18px 0 10px}.card{width:100%;text-align:left;background:#fff;border:1.5px solid #d5dee7;border-radius:15px;padding:15px 16px;margin:0 0 10px;display:block;color:#142634}
 .card:active{background:#edf7f0}.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.t{font-size:18px;font-weight:850}.obra-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.obra-topo .t{min-width:0;overflow-wrap:anywhere}.lider-obra{background:#e7f6ec;color:#087a38;border:1px solid #bfe6cc;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}.dias-obra{background:#e6edf4;color:#0d2d45;border:1px solid #cbd6e0;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;white-space:nowrap}.obra-fotos{margin-left:auto;white-space:nowrap}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
+.t{font-size:18px;font-weight:850}.obra-topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.obra-topo .t{min-width:0;overflow-wrap:anywhere}.lider-obra{background:#e7f6ec;color:#087a38;border:1px solid #bfe6cc;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}.lideres-obra{display:contents}.lideres-linha{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.dias-obra{background:#e6edf4;color:#0d2d45;border:1px solid #cbd6e0;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:850;line-height:1.25;white-space:nowrap}.obra-fotos{margin-left:auto;white-space:nowrap}.d{color:#617384;margin-top:4px;line-height:1.35}.yen{color:#c81e1e;font-weight:900;white-space:nowrap}
 .big{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(528px,calc(100% - 32px));border:0;background:#06c755;color:#fff;border-radius:15px;padding:18px;font-size:19px;font-weight:900;box-shadow:0 8px 24px #0003;z-index:6}
 .back{background:none;border:0;color:#087a38;font-weight:900;padding:0 0 12px;font-size:17px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat{background:#fff;border:1.5px solid #d5dee7;border-radius:14px;text-align:center;padding:13px 4px}.stat b{font-size:26px;display:block}.stat span{color:#617384}
@@ -175,7 +175,7 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
      Telas Hoje/Obras/Líderes: protótipo ../../publicar/ficha-lider-previa/index.html,
      aqui com dados reais da API. Contrato e limites: README.md -->
 <!-- Primeira tela no HTML (mesmo desenho de carregando()): pinta antes de script/SDK/Google. -->
-<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-17.3</small></p></main></div>
+<div id="app"><header><h1>Fichas dos líderes</h1><div class="sub">histórico</div></header><main><p class="mut" role="status">Carregando… <small>v 2026-12-18.1</small></p></main></div>
 <!-- SDK async: paralelo, não trava parser/pintura. `liff` só é usado em arrancar(), pós-load. -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" async></script>
 <input id="fotos-ficha-input" type="file" accept="image/*" multiple hidden>
@@ -1657,7 +1657,7 @@ const state = {
   capabilities: {}, currentPhoto: null, novaPronta: false, adicao: null, adicaoAlvo: "",
   selecao: null, fotoFiles: new Map(), fotoBuscas: new Map(),
   fotoTokens: new Map(), fotoTokenBuscas: new Map(), cache: new Map(),
-  lideresObras: new Map()
+  lideresObras: new Map(), lideresObrasTodos: new Map()
 };
 let idToken = "";   /* nunca guardado em storage, nunca mostrado */
 
@@ -1785,6 +1785,13 @@ function normObra(w) {
      sessão. Criar/arquivar/restaurar e backend/retrato velhos OMITEM o
      campo: omissão não é "" e não apaga o que a sessão já provou. */
   const presente = Object.prototype.hasOwnProperty.call(w, "lastLeaderName");
+  /* leaderNames (Max, 2026-12-18): TODOS os líderes da obra, na mesma
+     regra do lastLeaderName — bootstrap/listWorks trazem sempre (mesmo
+     []), o resto omite e omissão não apaga o que a sessão já provou. */
+  const lideresPresente = Array.isArray(w.leaderNames);
+  const leaderNames = lideresPresente
+    ? w.leaderNames.map(x => String(x || "")).filter(Boolean)
+    : (antes.leaderNames || []);
   /* Dias lançados idem: só bootstrap/listWorks os trazem. Retrato/backend
      velhos e criar/arquivar/restaurar omitem — omissão é "não sei" (null,
      sem pílula inventada), nunca 0, e não apaga o que a sessão já provou. */
@@ -1795,6 +1802,8 @@ function normObra(w) {
     address: String(w.endereco || ""),
     status: w.status === "arquivada" ? "archived" : "active",
     leaderName: presente ? lider : String(antes.leaderName || ""),
+    leaderNames: leaderNames,
+    leaderNamesPresente: lideresPresente || !!antes.leaderNamesPresente,
     liderServidor: lider,
     liderServidorPresente: presente || !!antes.liderServidorPresente,
     photoCount: numero(w.photoCount), fichaCount: numero(w.fichaCount),
@@ -2080,9 +2089,12 @@ function normFoto(p, ficha) {
      grade é o mesmo objeto, por isso a miniatura que chega de uma viagem
      antecipada entra na grade atual sem duplicar pedido nem cópia velha */
   const o = (id && state.photos.get(id)) || { id: id, fichaId: "", date: "",
-    filename: "", mimeType: "image/jpeg", createdBy: "", thumb: "", sizeBytes: 0 };
+    filename: "", mimeType: "image/jpeg", createdBy: "", thumb: "", sizeBytes: 0, leaderName: "" };
   if (p.fichaId || (ficha && ficha.id)) o.fichaId = String(p.fichaId || ficha.id);
   if (ficha && ficha.date) o.date = String(ficha.date).slice(0, 10);
+  /* Autor do dia da ficha dona da foto (Max, 2026-12-18): a legenda da
+     grade mostra o líder quando a obra tem dias de líderes diferentes */
+  if (ficha && ficha.leaderName) o.leaderName = String(ficha.leaderName);
   if (p.mime) o.mimeType = String(p.mime);
   if (p.createdBy) o.createdBy = String(p.createdBy);
   if (numero(p.sizeBytes)) o.sizeBytes = numero(p.sizeBytes);   /* repartir o lote de cheias */
@@ -2132,12 +2144,44 @@ function normFicha(f) {
    isso ninguém vê nome de ficha que não pode ver. */
 function registrarLiderFicha(f) {
   if (!f.workId || !f.leaderName || !f.date) return;
-  const antes = state.lideresObras.get(f.workId);
   const chave = f.date + " " + (f.createdAt || "");
+  /* Todos os líderes (Max, 2026-12-18): a última ficha de CADA autor fica
+     guardada, para o cartão e o álbum mostrarem os dois (ou mais) nomes
+     quando a obra teve dias de líderes diferentes. */
+  let todos = state.lideresObrasTodos.get(f.workId);
+  if (!todos) { todos = new Map(); state.lideresObrasTodos.set(f.workId, todos); }
+  const ant = todos.get(f.leaderName);
+  if (!ant || chave > ant.chave) todos.set(f.leaderName,
+    { nome: f.leaderName, data: f.date, chave: chave, fichaId: f.id });
+  const antes = state.lideresObras.get(f.workId);
   if (antes && antes.fichaId !== f.id && chave < antes.chave) return;
   if (antes && antes.fichaId !== f.id && chave === antes.chave) return;
   state.lideresObras.set(f.workId,
     { nome: f.leaderName, data: f.date, chave: chave, fichaId: f.id });
+}
+/* Líderes da obra, mais recente primeiro: o leaderNames do servidor é a
+   autoridade quando o campo veio; sem ele (backend/retrato velhos), vale
+   o que a sessão já viu ficha a ficha. Com o campo presente, da sessão só
+   entra nome mais novo que a última data que o servidor conhece (ficha
+   salva agora mesmo, ainda não revalidada) — nome velho que o servidor
+   já não conta (ficha excluída noutro aparelho) não ressuscita. */
+function lideresDaObra(w) {
+  if (!w) return [];
+  const entradas = [...(state.lideresObrasTodos.get(w.id) || new Map()).values()]
+    .sort((a, b) => b.chave.localeCompare(a.chave));
+  const vistos = entradas.map(x => x.nome);
+  if (!w.leaderNamesPresente) {
+    const ultimo = String(w.liderServidor || w.leaderName || "");
+    return (ultimo && !vistos.includes(ultimo) ? [ultimo] : []).concat(vistos);
+  }
+  const doServidor = w.leaderNames || [];
+  const extras = entradas.filter(x => !doServidor.includes(x.nome) &&
+    x.data > (w.lastDate || "")).map(x => x.nome);
+  return extras.concat(doServidor);
+}
+function pilulasLideres(w) {
+  return lideresDaObra(w).map(n =>
+    "<span class=\"lider-obra\">" + esc(n) + "</span>").join("");
 }
 function nomeLiderObra(w) {
   const l = state.lideresObras.get(w.id);
@@ -2373,12 +2417,10 @@ function completarLideresObras(obras, seq) {
   if (!velhas.some(w => w.fichaCount > 0 && !nomeLiderObra(w))) return;
   const pintar = () => document.querySelectorAll('[data-action="obra"]').forEach(cartao => {
     const w = obras.find(x => x.id === cartao.dataset.id);
-    const pilula = cartao.querySelector(".lider-obra");
-    if (!w || !pilula) return;
-    const nome = nomeLiderObra(w);
-    pilula.textContent = nome;
-    pilula.hidden = !nome;
-    cartao.dataset.s = (w.name + " " + w.address + " " + nome).toLowerCase();
+    const caixa = cartao.querySelector(".lideres-obra");
+    if (!w || !caixa) return;
+    caixa.innerHTML = pilulasLideres(w);
+    cartao.dataset.s = (w.name + " " + w.address + " " + lideresDaObra(w).join(" ")).toLowerCase();
   });
   const correr = async jaEsperou => {
     if (_mesAdiantado) {
@@ -2731,7 +2773,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-17.3";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-18.1";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -3021,7 +3063,7 @@ function aplicarAbertura(d, dia) {
   if (Array.isArray(d.obras) || Array.isArray(d.leaders) || (d.hoje && Array.isArray(d.hoje.fichas))) {
     aberturaBruta = { quando: Date.now(), dia: dia };
     if (Array.isArray(d.obras)) aberturaBruta.obras = d.obras.map(w =>
-      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate","lastLeaderName","dayCount"]));
+      soCampos(w, ["obraId","nome","endereco","status","photoCount","fichaCount","lastDate","lastLeaderName","leaderNames","dayCount"]));
     if (Array.isArray(d.leaders)) aberturaBruta.lideres = d.leaders.map(l =>
       soCampos(l, ["userId","displayName","role","fichaCount","workCount","photoCount","lastDate"]));
     if (d.hoje && Array.isArray(d.hoje.fichas)) aberturaBruta.hoje = d.hoje.fichas.map(f =>
@@ -3346,6 +3388,9 @@ function conteudoGrade() {
       "<button class=\"pill\" data-action=\"cancelar-selecao\">" + esc(H("cancelar")) + "</button>" +
       "<button class=\"pill\" data-action=\"selecionar-tudo\">" + esc(H("selecionarTudo")) + "</button>" +
       "<span class=\"sel-contador\">" + esc(H("selecionadasN", { n: n })) + "</span></div>";
+  /* Com mais de um líder na grade, a legenda diz também quem lançou
+     aquele dia (Max, 2026-12-18); com um só, fica só a data, como sempre */
+  const variosLideres = new Set(sel.fotos.map(p => p.leaderName).filter(Boolean)).size > 1;
   const grade = "<div class=\"photos\">" + sel.fotos.map(p => {
     const marcada = sel.ids.has(p.id);
     return "<button class=\"ph foto-real" + (marcada ? " marcada" : "") + "\" data-action=\"" +
@@ -3354,7 +3399,8 @@ function conteudoGrade() {
       esc(H(sel.ativa ? "selecionarFotoDe" : "abrirFotoDe", { d: dataCurta(p.date) })) + "\">" +
       (p.thumb ? "<img src=\"" + esc(p.thumb) + "\" alt=\"\" loading=\"lazy\">" : "") +
       (sel.ativa ? "<span class=\"marca\">" + (marcada ? "✓" : "") + "</span>" : "") +
-      "<span>" + esc(dataCurta(p.date)) + "</span></button>";
+      "<span>" + esc(dataCurta(p.date)) +
+      (variosLideres && p.leaderName ? " · " + esc(p.leaderName) : "") + "</span></button>";
   }).join("") + "</div>";
   if (!sel.ativa || !n) return barra + painel + grade;
   /* as cheias já vêm vindo em segundo plano desde o toque de marcar, para o
@@ -3495,10 +3541,10 @@ async function telaObras(v, seq) {
     (arq ? "<button class=\"back\" data-action=\"voltar\">‹ " + esc(H("obras")) + "</button>" : abas("obras")) + botaoAtualizar() +
     "<input class=\"search\" id=\"busca\" type=\"search\" placeholder=\"" + esc(H("buscarObra")) + "\" aria-label=\"" + esc(H("buscarObra")) + "\">" +
     "<div>" + (obras.map(w =>
-      "<button class=\"card item\" data-s=\"" + esc((w.name + " " + w.address + " " + w.leaderName).toLowerCase()) +
+      "<button class=\"card item\" data-s=\"" + esc((w.name + " " + w.address + " " + lideresDaObra(w).join(" ")).toLowerCase()) +
       "\" data-action=\"obra\" data-id=\"" + esc(w.id) + "\">" +
       "<div class=\"obra-topo\"><span class=\"t\">" + esc(w.name) + "</span>" +
-      "<span class=\"lider-obra\"" + (w.leaderName ? "" : " hidden") + ">" + esc(w.leaderName) + "</span>" +
+      "<span class=\"lideres-obra\">" + pilulasLideres(w) + "</span>" +
       (w.dayCount == null ? "" : "<span class=\"dias-obra\">" +
         esc(H("diasN", { n: w.dayCount })) + "</span>") +
       "<span class=\"mut obra-fotos\">" + esc(H("fotosN", { n: w.photoCount })) + "</span></div><div class=\"d\">" +
@@ -3531,7 +3577,7 @@ async function telaObra(v, seq) {
     if (v.tab === "dados")
       /* Dados não espera fichas nenhumas: é tudo o que já está em mãos */
       corpo = "<h2>" + esc(H("dados")) + "</h2><div class=\"kv\">" +
-        [[H("obra"), w.name], [H("endereco"), w.address || "—"], [H("lider"), nomeLiderObra(w) || "—"],
+        [[H("obra"), w.name], [H("endereco"), w.address || "—"], [H("lider"), lideresDaObra(w).join(", ") || "—"],
          [H("situacao"), H(w.status === "active" ? "ativa" : "arquivada")]]
           .map(x => "<div><small>" + esc(x[0]) + "</small><b>" + esc(x[1]) + "</b></div>").join("") + "</div>";
     else if (!fichas) corpo = contagensConhecidas(w.fichaCount, w.photoCount) + listaEsperando(erro);
@@ -3548,7 +3594,13 @@ async function telaObra(v, seq) {
       "<div class=\"tabs\">" + [["fichas", H("fichas")], ["fotos", H("fotos")], ["dados", H("dados")]]
         .map(x => "<button class=\"tab " + (v.tab === x[0] ? "on" : "") +
           "\" data-action=\"obra-aba\" data-id=\"" + esc(x[0]) + "\">" + esc(x[1]) + "</button>").join("") +
-      "</div>" + (fichas || v.tab === "dados" ? botaoAtualizar() : "") + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
+      "</div>" +
+      /* Cabeçalho do álbum com TODOS os líderes (Max, 2026-12-18): a obra
+         pode ter dias de líderes diferentes; cada ficha continua mostrando
+         o seu autor na aba Fichas. */
+      (lideresDaObra(w).length
+        ? "<div class=\"lideres-linha\">" + pilulasLideres(w) + "</div>" : "") +
+      (fichas || v.tab === "dados" ? botaoAtualizar() : "") + corpo + botoesExportar(H("exportarMesObra"), "exportar-mes") +
       (w.status === "active" && pode("saveFicha")
         ? "<button class=\"green\" data-action=\"nova-obra\" data-id=\"" + esc(w.id) + "\">" + esc(H("fichaFotosHoje")) + "</button>" : "") +
       caixaLancarPorObra(w) +
@@ -4147,6 +4199,10 @@ function adiantarVizinhas(p, colecao) {
      acumula cheias de fotos por onde a pessoa só passou (em voo termina) */
   cancelarTrabalhos(t => t.prioridade >= 2);
   [fotos[i - 1], fotos[i + 1]].forEach(x => { if (x) prefetchFoto(x, 2); });
+  /* Segunda vizinha em cada direção (Max, 2026-12-18): quem desliza por
+     várias fotos seguidas também acha a cheia pronta; a prioridade 3 fica
+     atrás da vizinha imediata e qualquer toque novo cancela as duas. */
+  [fotos[i - 2], fotos[i + 2]].forEach(x => { if (x) prefetchFoto(x, 3); });
 }
 function abrirForaDoLine(hash) {
   const url = new URL(CONFIG.downloadPage, window.location.href);
