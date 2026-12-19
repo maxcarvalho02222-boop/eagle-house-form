@@ -2811,7 +2811,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-19.2";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-19.3";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
@@ -3334,6 +3334,22 @@ function podeLancarPor() {
      separada nunca grava quem lanca como autor). Servidor confere de novo. */
   return gereFichasAtual() && !!(state.capabilities && state.capabilities.canSaveFichaFor);
 }
+function podeTrocarAutorEdicao() {
+  /* Trocar o autor na EDICAO (Max, 2026-12-19): so admin/gerente E so com
+     a capability da Versao 14 — backend antigo nem tem a acao
+     changeFichaAuthor, entao sem a capability o seletor nem aparece na
+     edicao e o autor fica preservado exatamente como sempre. */
+  return gereFichasAtual() && !!(state.capabilities && state.capabilities.canChangeFichaAuthor);
+}
+function nomeAutorEdicaoAtual() {
+  /* Nome a mostrar na edicao: o autor escolhido no seletor, quando houve
+     troca; senao o lider original da ficha. */
+  if (envio.autorEdicaoId && envio.autorEdicaoId !== envio.autorOriginalId) {
+    const l = state.leaders.get(envio.autorEdicaoId);
+    if (l && l.name) return l.name;
+  }
+  return envio.liderOriginal;
+}
 function sincronizarSeletorAutor() {
   /* Seletor de autor DENTRO do formulario normal de nova ficha (Max,
      2026-12-19): quem ja lancava por funcionario pelos caminhos separados
@@ -3346,12 +3362,44 @@ function sincronizarSeletorAutor() {
      silencioso e auditado como nos caminhos que ja existiam; voltar para
      eu mesmo volta ao saveFicha normal, sem mudar mais nada. Lista = a
      mesma regra da tela (autorPermitidoNaTela: gerente nunca ve admin
-     como autor); quem vale e o servidor, na hora de gravar. */
+     como autor); quem vale e o servidor, na hora de gravar.
+     EDICAO (Max, 2026-12-19, tela .3): a mesma caixa aparece tambem no
+     Editar ficha, mas so com a capability da Versao 14
+     (podeTrocarAutorEdicao) — contra backend antigo ela nem aparece e a
+     edicao segue preservando o autor. Na edicao o padrao e o autor ATUAL
+     da ficha (nao "eu mesmo"); escolher outro guarda em
+     envio.autorEdicaoId e a troca vai pela acao separada
+     changeFichaAuthor no salvar — o updateFicha em si nunca troca autor. */
   const caixa = $("autor-caixa"), sel = $("autor-escolha");
   if (!caixa || !sel) return;
-  const visivel = podeLancarPor() && !envio.editandoId && !envio.fichaId;
+  const editando = !!envio.editandoId;
+  const visivel = editando ? podeTrocarAutorEdicao()
+    : (podeLancarPor() && !envio.fichaId);
   caixa.hidden = !visivel;
   if (!visivel) return;
+  if (editando) {
+    const atualId = envio.autorEdicaoId || envio.autorOriginalId || "";
+    const outrosE = [...state.leaders.values()]
+      .filter(l => autorPermitidoNaTela(l) && l.id !== envio.autorOriginalId)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    sel.textContent = "";
+    const opAtual = document.createElement("option");
+    opAtual.value = envio.autorOriginalId || "";
+    const lAtual = state.leaders.get(envio.autorOriginalId);
+    opAtual.textContent = (lAtual && lAtual.name) || envio.liderOriginal || envio.autorOriginalId;
+    sel.appendChild(opAtual);
+    outrosE.forEach(l => {
+      const o = document.createElement("option");
+      o.value = l.id; o.textContent = l.name; sel.appendChild(o);
+    });
+    if (atualId && atualId !== envio.autorOriginalId && !outrosE.some(l => l.id === atualId)) {
+      /* Escolhido ainda fora da lista fresca: mantem a opcao com o nome. */
+      const o = document.createElement("option");
+      o.value = atualId; o.textContent = nomeAutorEdicaoAtual(); sel.appendChild(o);
+    }
+    sel.value = atualId;
+    return;
+  }
   const eu = state.me || {};
   const outros = [...state.leaders.values()]
     .filter(l => autorPermitidoNaTela(l) && l.id !== eu.userId)
@@ -3377,6 +3425,21 @@ function sincronizarSeletorAutor() {
 function autorEscolhidoMudou() {
   const sel = $("autor-escolha"); if (!sel) return;
   const id = sel.value || "";
+  if (envio.editandoId) {
+    /* Edicao: voltar ao autor atual = sem troca (nenhuma chamada nova no
+       salvar); outro autor fica em autorEdicaoId e a troca vai pela acao
+       separada changeFichaAuthor. Nome grande e campo Lider acompanham. */
+    if (!id || id === envio.autorOriginalId) {
+      envio.autorEdicaoId = envio.autorOriginalId;
+      aplicarAutorEdicao(envio.liderOriginal);
+      return;
+    }
+    const le = state.leaders.get(id);
+    if (!le || !autorPermitidoNaTela(le)) { sincronizarSeletorAutor(); return; }
+    envio.autorEdicaoId = id;
+    aplicarAutorEdicao(le.name);
+    return;
+  }
   if (!id) { envio.autorPorId = ""; envio.autorPorNome = ""; }
   else {
     const l = state.leaders.get(id);
@@ -4671,7 +4734,7 @@ function envioNovo() {
     /* barreira do preparo: promessa encadeada (câmera/galeria serializadas),
        lotes ainda a preparar e escolhidas que NÃO entraram (filtro/decode) */
     preparo: Promise.resolve(), preparosPendentes: 0, fotosFora: 0, avisoFotosFora: false, editandoId: "", liderOriginal: "",
-    autorPorId: "", autorPorNome: "" };
+    autorPorId: "", autorPorNome: "", autorOriginalId: "", autorEdicaoId: "" };
 }
 let envio = envioNovo();
 
@@ -4683,7 +4746,7 @@ function mostrarAutorPor() {
 function aplicarIdentidade() {
   mostrarAutorPor();
   sincronizarSeletorAutor();
-  if (envio.editandoId && envio.liderOriginal) return aplicarAutorEdicao(envio.liderOriginal);
+  if (envio.editandoId && envio.liderOriginal) return aplicarAutorEdicao(nomeAutorEdicaoAtual());
   /* Lancando por outro: nome grande e campo sao do AUTOR escolhido, nunca
      do admin que esta a digitar (o servidor sobrescreve do cadastro). */
   if (envio.autorPorId && envio.autorPorNome) return aplicarAutorEdicao(envio.autorPorNome);
@@ -4776,7 +4839,7 @@ function tituloNova(editar) {
   if (t) { t.dataset.h = editar ? "editarFicha" : "novaFicha"; t.textContent = H(t.dataset.h); }
 }
 function aplicarAutorEdicao(nome) {
-  sincronizarSeletorAutor();   /* na edicao a caixa do seletor some: autor original fica */
+  sincronizarSeletorAutor();   /* a sincronia decide: na edicao a caixa so aparece p/ gerente/admin com a Versao 14 */
   const caixa = $("pessoa-nome");
   if (caixa) { caixa.textContent = nome;
     caixa.className = larguraNome(nome) > 32 ? "muito-longo" : larguraNome(nome) > 20 ? "longo" : ""; }
@@ -4799,6 +4862,8 @@ async function fichaFrescaEdicao(id) {
 function preencherEdicao(f, obras) {
   envio._editandoPronto = true;
   envio.liderOriginal = f.fields["Líder"] || f.leaderName;
+  envio.autorOriginalId = f.leaderId || "";
+  envio.autorEdicaoId = f.leaderId || "";
   let obra = state.works.get(f.workId);
   if (!obra) {
     obra = { id: f.workId, name: f.workName || f.fields["Nome da obra e endereço"] || H("obra"),
@@ -4857,7 +4922,7 @@ async function telaNova(v, seq) {
     /* ERRO 2026-12-15 (Shigeo/Ramis): um 2o render (revalidacao) corria o
        generico preencherObrasNova("") + aplicarIdentidade() de quem edita
        e saltava o preenchimento por ja estar pronto. Pronto = DOM intacto. */
-    tituloNova(true); aplicarAutorEdicao(envio.liderOriginal);
+    tituloNova(true); aplicarAutorEdicao(nomeAutorEdicaoAtual());
     $("fotos-obra").hidden = true; $("send").textContent = H("salvarAlteracoes");
     $("app").hidden = true; $("nova-wrap").hidden = false; state.novaPronta = true;
     return;
@@ -5324,7 +5389,18 @@ async function enviarFichaCompleta(pularFotos) {
     try {
       await garantirValidacao();
       const d = await api("updateFicha", { fichaId: envio.editandoId, obraId: $("obra-escolha").value, dados: lerFicha() }, { timeoutMs: 60000 });
-      const f = normFicha(d.ficha); state.cache.set("ficha:" + f.id, { dados: f, em: Date.now() });
+      let brutaFinal = d.ficha;
+      /* Troca de autor escolhida no seletor da edicao: acao separada
+         DEPOIS do update (o update preserva o autor, como sempre). Se
+         ela falhar, o erro aparece e a pessoa tenta de novo — o conteudo
+         ja salvo nao se perde nem se duplica. */
+      if (podeTrocarAutorEdicao() && envio.autorEdicaoId &&
+          envio.autorEdicaoId !== envio.autorOriginalId) {
+        const d2 = await api("changeFichaAuthor",
+          { fichaId: envio.editandoId, authorUserId: envio.autorEdicaoId }, { timeoutMs: 60000 });
+        brutaFinal = d2.ficha;
+      }
+      const f = normFicha(brutaFinal); state.cache.set("ficha:" + f.id, { dados: f, em: Date.now() });
       invalidarDados(); aberturaBruta = null; guardarCacheLocal([...state.works.values()]);
       state.novaPronta = false; state.toast = H("fichaAtualizada");
       ir({ name: "ficha", id: f.id }, { limpar: true, substituir: true });
