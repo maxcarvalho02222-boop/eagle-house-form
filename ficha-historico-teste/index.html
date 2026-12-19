@@ -102,6 +102,15 @@ label{font-weight:850}.photos{display:grid;grid-template-columns:repeat(3,1fr);g
 .foto-nav:disabled{opacity:.22}
 .foto-contador{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.68);color:#fff;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:900;pointer-events:none;z-index:2}
 .foto-esperando{min-height:320px;display:flex;align-items:center;justify-content:center;background:#d5dee7;border-radius:14px;color:#435363;font-weight:800;padding:20px;text-align:center}
+/* Moldura ÚNICA do visualizador (Max, 2026-12-19): a caixa da foto tem
+   tamanho fixo qualquer que seja a orientação da foto — antes a paisagem
+   abria numa caixa larga e baixa e o retrato numa alta, e a página pulava
+   a cada troca. Foto inteira sempre visível (contain, sem corte: foto de
+   obra é evidência) sobre fundo escuro neutro; setas, contador e botões
+   ficam parados. O zoom de tela cheia continua como está. */
+.foto-palco{aspect-ratio:4/5;background:#142634;border-radius:14px;overflow:hidden}
+.foto-grande{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
+.foto-esperando{position:absolute;inset:0;min-height:0;border-radius:0}
 /* Zoom em tela cheia (Max, 2026-12-14): tocar na foto grande abre; pinca,
    arrastar e toque duplo sao nossos (touch-action:none), sem o navegador
    rolar a pagina atras nem fazer o zoom dele por cima. */
@@ -2516,10 +2525,15 @@ function adiantarMesAtual() {
 }
 function carregarFicha(id, seq) {
   return comCache("ficha:" + id, async () => {
-    const bruta = (await api("getFicha", { fichaId: id })).ficha;
+    /* includeThumbs (2026-12-19): o backend (Versão 13) devolve as
+       miniaturas da ficha na MESMA viagem (tetos dele: 30 fotos/2 MiB) e
+       normFoto já as aproveita — abrir a ficha não paga a viagem separada
+       do getThumbs, que era a espera dos placeholders. Backend antigo
+       ignora o campo; o que faltar cai no getThumbs de sempre. */
+    const bruta = (await api("getFicha", { fichaId: id, includeThumbs: true })).ficha;
     if (registrarFichasRetrato([bruta])) agendarGuardarCacheLocal();
     return normFicha(bruta);
-  }, seq); /* texto primeiro; miniaturas depois */
+  }, seq); /* texto e miniaturas inline; o resto das fotos depois */
 }
 let thumbsEmLote = true;   /* vira false se o servidor ainda for o antigo */
 /* Fila ÚNICA de miniaturas: uma viagem getThumbs de cada vez, IDs
@@ -2594,12 +2608,24 @@ function lotesMiniaturas(n, antecipada) {
   for (let resto = n - primeiro; resto > 0; resto -= 24) lotes.push(Math.min(24, resto));
   return lotes;
 }
+function lotesDaGrade(n, trabalho) {
+  /* Lotes da grade VISÍVEL (2026-12-19): 6 por viagem, pintando a cada
+     lote — antes um lote único de até 24 deixava a grade inteira em
+     placeholder até a viagem mais lenta voltar (e, se ela morria, nada
+     aparecia). Antecipada (fundo, teto de 24 numa viagem) e álbum grande
+     (primeiras 24 + resto por vista) guardam o plano deles, que já é
+     progressivo por desenho. */
+  if (trabalho.antecipada || trabalho.albumGrande) return lotesMiniaturas(n, trabalho.antecipada);
+  const lotes = [];
+  for (let resto = n; resto > 0; resto -= 6) lotes.push(Math.min(6, resto));
+  return lotes;
+}
 async function correrMiniaturas(trabalho) {
   const faltam = trabalho.fotos;
   if (!miniaturasAindaValem(trabalho)) { soltarMiniaturas(faltam); return retomarGrade(); }
   if (!thumbsEmLote) return miniaturasUmaAUma(faltam, trabalho);
   let i = 0;
-  for (const tamanho of lotesMiniaturas(faltam.length, trabalho.antecipada)) {
+  for (const tamanho of lotesDaGrade(faltam.length, trabalho)) {
     /* saiu da tela: os lotes seguintes não saem (o em voo termina, é uma
        viagem já paga; a tela nova não fica atrás do álbum velho) */
     if (!miniaturasAindaValem(trabalho)) {
@@ -2608,9 +2634,11 @@ async function correrMiniaturas(trabalho) {
     const lote = faltam.slice(i, i + tamanho); i += tamanho;
     try {
       const d = await api("getThumbs", { photoIds: lote.map(x => x.id) }, { timeoutMs: 60000 });
-      /* resposta parcial: quem veio entra e fica guardado; quem faltou é
-         solto sem martelar outra vez nesta rodada */
       lote.forEach(x => porMiniatura(x, (d.thumbs || {})[x.id]));
+      /* resposta parcial (2026-12-19): quem faltou NÃO é mais solto em
+         silêncio — resgate foto a foto (getPhoto) antes de fechar o lote */
+      const faltaram = lote.filter(x => !x.thumb && !_miniaturasApagadas.has(x.id));
+      if (faltaram.length) await miniaturasUmaAUma(faltaram, trabalho);
       soltarMiniaturas(lote);
       atualizarCelulasGrade(lote);
     } catch (e) {
@@ -2618,10 +2646,12 @@ async function correrMiniaturas(trabalho) {
         thumbsEmLote = false;
         return miniaturasUmaAUma(faltam.slice(i - tamanho), trabalho);
       }
+      /* erro/timeout do lote (2026-12-19): resgate foto a foto do lote
+         falho em vez de abandonar as fotos em silêncio nesta visita */
+      await miniaturasUmaAUma(lote, trabalho);
       if (trabalho.albumGrande) {   /* 1o erro de rede para a rodada do album */
-        soltarMiniaturas(faltam.slice(i - tamanho)); return;
+        soltarMiniaturas(faltam.slice(i)); return;
       }
-      soltarMiniaturas(lote);   /* ficha normal: como antes, sem foto a foto */
     }
   }
 }
@@ -2773,7 +2803,7 @@ function preencherGradeFotos(fichas, seq, chave) {
    pendente/bloqueado ou outra pessoa apagam o cache na hora. As fichas
    recentes do botão azul (48 h) vivem neste mesmo registo, ver abaixo. */
 const CACHE_LOCAL_CHAVE = "ficha-historico-abertura", CACHE_LOCAL_VERSAO = 1;
-const VERSAO_TELA = "2026-12-18.1";   /* discreta no pe: prova que versao o celular abriu */
+const VERSAO_TELA = "2026-12-19.1";   /* discreta no pe: prova que versao o celular abriu */
 let subHash = "", idHashCache = "", validadoServidor = false, validacaoEmCurso = null;
 let aberturaBruta = null, aparelhoQuando = 0, aparelhoSemLigacao = false;
 async function sha256(texto) {
